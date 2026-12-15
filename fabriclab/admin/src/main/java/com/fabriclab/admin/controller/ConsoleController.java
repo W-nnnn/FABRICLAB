@@ -30,6 +30,7 @@ public class ConsoleController {
     public String console(Model model) {
         ConsoleService.Dashboard d = consoleService.dashboard();
         model.addAttribute("modules", consoleService.modules());
+        model.addAttribute("workboard", consoleService.workboard());
         model.addAttribute("featured", d.featured());
         model.addAttribute("statLive", d.live());
         model.addAttribute("statDraft", d.draft());

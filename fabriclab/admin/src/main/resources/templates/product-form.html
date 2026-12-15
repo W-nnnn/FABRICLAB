@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag()}">
 <head th:replace="~{fragments :: head('admin.prod.title')}"></head>
-<body class="catalog-ops">
-<link rel="stylesheet" th:href="@{/css/catalog-ops.css}" />
+<body class="catalog-ops catalog-editor">
+<link rel="stylesheet" th:href="@{/css/catalog-ops.css?v=20261216b}" />
 <a class="skip" href="#main" th:text="#{admin.skip}">跳到主要内容</a>
 <div class="shell">
     <div th:replace="~{fragments :: side('products')}"></div>
@@ -12,23 +12,20 @@
         <main class="main" id="main">
             <div class="page">
                 <div th:replace="~{fragments :: notice}"></div>
-                <div class="ph">
+                <header class="co-board-header co-editor-header">
                     <div>
-                        <div class="ph__eyebrow"><em>02 / 01</em><span>Style dossier</span></div>
+                        <a class="co-board-index" th:href="${returnTo != null ? returnTo : '/admin/products'}"><span aria-hidden="true">←</span> <span th:text="#{admin.prod.title}">款号维护</span></a>
                         <h1 th:text="${editing} ? #{admin.prod.editTitle} : #{admin.prod.newTitle}">编辑款号</h1>
-                        <p th:text="#{admin.prod.note}">维护款号、面料工艺、价格与上架状态。</p>
+                        <p th:if="${editing}" class="co-editor-reference"><span th:text="${form.sku}">FL-HM-01A</span> · <span th:text="${form.name}">山羊绒高领衫</span></p>
+                        <p th:unless="${editing}" th:text="${#locale.language == 'zh'} ? '先创建款号档案，再核对销售资料与可见状态。' : 'Start with the style record, then review the sale details and visibility.'">先创建款号档案，再核对销售资料与可见状态。</p>
                     </div>
-                    <div class="ph__act">
-                        <span class="ph__count" th:if="${editing}" th:text="${form.sku}">FL-HM-01A</span>
-                        <a class="btn btn--line" th:href="${returnTo != null ? returnTo : '/admin/products'}" th:text="#{admin.prod.title}">款号维护</a>
-                    </div>
-                </div>
-                <nav class="co-tabs co-section-links" th:aria-label="#{admin.prod.title}">
-                    <a href="#basics" th:text="#{admin.prod.section.basics}">基本信息</a>
-                    <a href="#fabric-panel" th:text="#{admin.prod.section.fabric}">面料与工艺</a>
-                    <a href="#copy-panel" th:text="#{admin.prod.section.copy}">商品文案</a>
-                    <a href="#assets" th:text="#{admin.prod.f.cover}">封面</a>
-                    <a href="#publishing" th:text="#{admin.prod.section.publish}">上架状态</a>
+                </header>
+                <nav class="co-editor-steps" th:aria-label="${#locale.language == 'zh'} ? '编辑步骤' : 'Editing steps'">
+                    <a href="#basics"><b>01</b><span th:text="#{admin.prod.section.basics}">基本信息</span></a>
+                    <a href="#assets"><b>02</b><span th:text="#{admin.prod.f.cover}">封面</span></a>
+                    <a href="#fabric-panel"><b>03</b><span th:text="${#locale.language == 'zh'} ? '面料与文案' : 'Fabric &amp; copy'">面料与文案</span></a>
+                    <a href="#commercial"><b>04</b><span th:text="${#locale.language == 'zh'} ? '销售资料' : 'Sale details'">销售资料</span></a>
+                    <a href="#publishing"><b>05</b><span th:text="${#locale.language == 'zh'} ? '核对与保存' : 'Review &amp; save'">核对与保存</span></a>
                 </nav>
 
                 <div class="alert alert--err" th:if="${error != null and errorField == null}" role="alert">
@@ -36,8 +33,7 @@
                     <span th:text="${error}">错误</span>
                 </div>
 
-                <div class="cols">
-                    <div>
+                <div class="cols co-editor-work">
                         <form id="productForm" method="post"
                               th:action="${editing} ? @{/admin/products/{id}/edit(id=${form.id})} : @{/admin/products/new}">
                             <input type="hidden" name="_csrf" th:value="${csrfToken}" />
@@ -82,31 +78,6 @@
                                     <div class="help"><span th:text="#{admin.prod.f.nameHint}">尺码与配色写在名称里</span></div>
                                     <div class="errmsg" th:if="${errorField == 'name'}" th:text="${error}">错误</div>
                                 </div>
-                                <div class="frow">
-                                    <div class="field">
-                                        <label th:for="price"><span th:text="#{admin.prod.f.price}">价格（元）</span><em>*</em></label>
-                                        <input class="ctl" id="price" name="price" inputmode="decimal" th:value="${form.price}"
-                                               th:classappend="${errorField == 'price'} ? 'error'"
-                                               th:attr="aria-invalid=${errorField == 'price'} ? 'true' : null,autofocus=${errorField == 'price'} ? 'autofocus' : null" />
-                                        <div class="help"><span th:text="#{admin.prod.f.priceHint}">两位小数</span></div>
-                                        <div class="errmsg" th:if="${errorField == 'price'}" th:text="${error}">错误</div>
-                                    </div>
-                                    <div class="field">
-                                        <label th:for="sortOrder"><span th:text="#{admin.prod.f.sort}">排序</span></label>
-                                        <input class="ctl" id="sortOrder" name="sortOrder" type="number" min="0" th:value="${form.sortOrder}"
-                                               th:classappend="${errorField == 'sortOrder'} ? 'error'" />
-                                        <div class="help"><span th:text="#{admin.prod.f.sortHint}">数值越小越靠前</span></div>
-                                        <div class="errmsg" th:if="${errorField == 'sortOrder'}" th:text="${error}">错误</div>
-                                    </div>
-                                </div>
-                                <div class="field" th:unless="${editing}">
-                                    <label th:for="stock"><span th:text="#{admin.prod.f.stock}">当前库存</span></label>
-                                    <input class="ctl" id="stock" name="stock" type="number" min="0" th:value="${form.stock}"
-                                           th:classappend="${errorField == 'stock'} ? 'error'" />
-                                    <div class="help"><span th:text="#{admin.prod.f.stockHint}">编辑页不提供直接改写</span></div>
-                                    <div class="errmsg" th:if="${errorField == 'stock'}" th:text="${error}">错误</div>
-                                </div>
-
                             </section>
 
                             <section class="block co-panel" id="assets">
@@ -172,36 +143,75 @@
                                         <input class="ctl" id="craftNote" name="craftNote" th:value="${form.craftNote}" />
                                     </div>
                                 </div>
+                                <section class="co-editor-copy" id="copy-panel">
+                                    <h3 th:text="#{admin.prod.section.copy}">商品文案</h3>
+                                    <div class="field">
+                                        <label for="sum" th:text="#{admin.prod.f.summary}">摘要</label>
+                                        <input class="ctl" id="sum" name="summary" th:value="${form.summary}" />
+                                    </div>
+                                    <div class="field">
+                                        <label for="summary" th:text="#{admin.prod.f.description}">描述</label>
+                                        <textarea class="ctl" id="summary" name="descriptionExtra" rows="5"
+                                                  th:text="${form.descriptionExtra}">描述</textarea>
+                                        <div class="help" th:text="#{admin.prod.f.descriptionHint}">保留换行</div>
+                                    </div>
+                                </section>
                             </section>
 
-                            <section class="block co-panel" id="copy-panel">
+                            <section class="block co-panel" id="commercial">
                                 <div class="block__head">
                                     <span class="block__no">04</span>
-                                    <div><h2 th:text="#{admin.prod.section.copy}">商品文案</h2>
-                                        <p th:text="#{admin.prod.f.descriptionHint}">保留换行</p></div>
+                                    <div><h2 th:text="${#locale.language == 'zh'} ? '销售资料' : 'Sale details'">销售资料</h2>
+                                        <p th:text="${#locale.language == 'zh'} ? '设置售价与展示顺序。' : 'Set the price and display order.'">设置售价与展示顺序。</p></div>
                                 </div>
-                                <div class="field">
-                                    <label th:for="summary"><span th:text="#{admin.prod.f.description}">描述</span></label>
-                                    <textarea class="ctl" id="summary" name="descriptionExtra" rows="5"
-                                              th:text="${form.descriptionExtra}">描述</textarea>
+                                <div class="frow">
+                                    <div class="field">
+                                        <label for="price"><span th:text="#{admin.prod.f.price}">价格（元）</span><em>*</em></label>
+                                        <input class="ctl" id="price" name="price" inputmode="decimal" th:value="${form.price}"
+                                               th:classappend="${errorField == 'price'} ? 'error'"
+                                               th:attr="aria-invalid=${errorField == 'price'} ? 'true' : null,autofocus=${errorField == 'price'} ? 'autofocus' : null" />
+                                        <div class="help" th:text="#{admin.prod.f.priceHint}">两位小数</div>
+                                        <div class="errmsg" th:if="${errorField == 'price'}" th:text="${error}">错误</div>
+                                    </div>
+                                    <div class="field">
+                                        <label for="sortOrder" th:text="#{admin.prod.f.sort}">排序</label>
+                                        <input class="ctl" id="sortOrder" name="sortOrder" type="number" min="0" th:value="${form.sortOrder}"
+                                               th:classappend="${errorField == 'sortOrder'} ? 'error'" />
+                                        <div class="help" th:text="#{admin.prod.f.sortHint}">数值越小越靠前</div>
+                                        <div class="errmsg" th:if="${errorField == 'sortOrder'}" th:text="${error}">错误</div>
+                                    </div>
                                 </div>
-                                <div class="field">
-                                    <label th:for="sum"><span th:text="#{admin.prod.f.summary}">摘要</span></label>
-                                    <input class="ctl" id="sum" name="summary" th:value="${form.summary}" />
+                                <div class="field" th:unless="${editing}">
+                                    <label for="stock" th:text="#{admin.prod.f.stock}">当前库存</label>
+                                    <input class="ctl" id="stock" name="stock" type="number" min="0" th:value="${form.stock}"
+                                           th:classappend="${errorField == 'stock'} ? 'error'" />
+                                    <div class="help" th:text="#{admin.prod.f.stockHint}">编辑页不提供直接改写</div>
+                                    <div class="errmsg" th:if="${errorField == 'stock'}" th:text="${error}">错误</div>
                                 </div>
                             </section>
                         </form>
-                    </div>
 
-                    <aside class="aside-col">
-                        <div class="aside-sec" id="publishing">
-                            <h3 th:text="#{admin.prod.section.publish}">上架状态</h3>
-                            <select class="ctl" name="status" form="productForm" th:aria-label="#{admin.prod.section.publish}">
+                    <aside class="aside-col co-editor-rail">
+                        <section class="aside-sec co-review" id="publishing" aria-labelledby="reviewTitle">
+                            <span class="co-board-index" th:text="${#locale.language == 'zh'} ? '05 / 提交前核对' : '05 / Before saving'">05 / 提交前核对</span>
+                            <h2 id="reviewTitle" th:text="${#locale.language == 'zh'} ? '核对与保存' : 'Review &amp; save'">核对与保存</h2>
+                            <dl class="co-review-summary">
+                                <dt th:text="#{admin.prod.f.sku}">款号</dt><dd id="reviewSku" th:text="${#strings.isEmpty(form.sku) ? '—' : form.sku}">—</dd>
+                                <dt th:text="#{admin.prod.f.name}">名称</dt><dd id="reviewName" th:text="${#strings.isEmpty(form.name) ? '—' : form.name}">—</dd>
+                                <dt th:text="#{admin.prod.f.price}">价格（元）</dt><dd id="reviewPrice" th:text="${form.price != null ? form.price : '—'}">—</dd>
+                            </dl>
+                            <label class="co-review-label" for="publishStatus" th:text="#{admin.prod.section.publish}">上架状态</label>
+                            <select class="ctl" id="publishStatus" name="status" form="productForm" aria-describedby="publishHint">
                                 <option value="ON_SALE" th:selected="${form.status == 'ON_SALE'}" th:text="#{admin.prod.publishLive}">在售</option>
                                 <option value="DRAFT" th:selected="${form.status != 'ON_SALE'}" th:text="#{admin.prod.publishDraft}">草稿</option>
                             </select>
-                            <p class="aside-note" style="margin-top:10px" th:text="#{admin.prod.f.statusHint}">在售状态在用户端可见</p>
-                        </div>
+                            <p class="aside-note" id="publishHint" th:text="#{admin.prod.f.statusHint}">在售状态在用户端可见</p>
+                            <div class="co-review-actions">
+                                <button class="btn" type="submit" form="productForm" th:text="#{admin.action.save}">保存修改</button>
+                                <a class="btn btn--line" th:href="${returnTo != null ? returnTo : '/admin/products'}" th:text="#{admin.action.cancel}">取消</a>
+                            </div>
+                            <p class="aside-note" th:text="#{admin.prod.saveHint}">修改仅在点击保存后生效</p>
+                        </section>
                         <div class="aside-sec" th:if="${editing}">
                             <h3 th:text="#{admin.prod.section.stock}">库存</h3>
                             <div><span class="bignum" th:text="${form.stock}">18</span> <span th:text="#{admin.stock.unit}">件</span></div>
@@ -228,13 +238,6 @@
                 </div>
             </div>
         </main>
-        <div class="actions-bar">
-            <span class="actions-bar__note" th:text="#{admin.prod.saveHint}">修改仅在点击保存后生效</span>
-            <div class="actions-bar__act">
-                <a class="btn btn--line" th:href="${returnTo != null ? returnTo : '/admin/products'}" th:text="#{admin.action.cancel}">取消</a>
-                <button class="btn" type="submit" form="productForm" th:text="#{admin.action.save}">保存修改</button>
-            </div>
-        </div>
     </div>
 </div>
 
@@ -307,6 +310,13 @@
     }
 
     var productForm = document.getElementById('productForm');
+    [ ['sku', 'reviewSku'], ['name', 'reviewName'], ['price', 'reviewPrice'] ].forEach(function (pair) {
+        var field = document.getElementById(pair[0]);
+        var summary = document.getElementById(pair[1]);
+        function update() { summary.textContent = field.value.trim() || '—'; }
+        field.addEventListener('input', update);
+        update();
+    });
     var saveButton = document.querySelector('button[form="productForm"][type="submit"]');
     var coverInput = document.getElementById('coverImage');
     var coverImg = document.getElementById('coverImg');

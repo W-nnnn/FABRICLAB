@@ -31,6 +31,9 @@ public class ConsoleService {
                            String coverImage) {}
     public record Recent(long id, String sku, String name, String status, String time, boolean live) {}
     public record Need(String label, String title, String detail, String href, boolean accent) {}
+    public record WorkItem(String reference, String title, String detail, String href,
+                           String image, String datetime, String timeLabel) {}
+    public record Workboard(List<WorkItem> shipping, List<WorkItem> enquiries, List<WorkItem> stock) {}
     public record Dashboard(Featured featured, long live, long draft, long low, long ship, long support,
                             List<Need> needs, List<Recent> recent, String today) {}
 
@@ -126,6 +129,52 @@ public class ConsoleService {
         }
 
         return new Dashboard(featured, live, draft, low, ship, support, needs, recent, today());
+    }
+
+    /** 每个队列只预览最先需要处理的记录，完整队列保留在各自模块。 */
+    public Workboard workboard() {
+        JdbcTemplate db = jdbc();
+        if (db == null) return new Workboard(List.of(), List.of(), List.of());
+        List<WorkItem> shipping = db.query("""
+                SELECT order_no, receiver_name, total_amount, paid_at FROM sales_order
+                WHERE status = 'PAID' ORDER BY paid_at ASC, id ASC LIMIT 5
+                """, (rs, i) -> {
+            String no = rs.getString("order_no");
+            Timestamp paid = rs.getTimestamp("paid_at");
+            return workItem(no, rs.getString("receiver_name"), "¥" + rs.getBigDecimal("total_amount").toPlainString(),
+                    "/admin/orders/" + segment(no) + "?returnTo=/admin/console", null, paid);
+        });
+        List<WorkItem> stock = db.query("""
+                SELECT id, sku, name, stock, cover_image FROM product
+                WHERE status = 'ON_SALE' AND stock BETWEEN 1 AND 3
+                ORDER BY stock ASC, updated_at ASC, id ASC LIMIT 5
+                """, (rs, i) -> workItem(rs.getString("sku"), rs.getString("name"),
+                fmt("admin.desk.stockUnits", rs.getInt("stock")),
+                "/admin/products/" + rs.getLong("id") + "/edit", rs.getString("cover_image"), null));
+        List<WorkItem> enquiries;
+        try {
+            enquiries = db.query("""
+                    SELECT id, thread_no, subject, last_activity_at FROM service_thread
+                    WHERE status = 'OPEN' ORDER BY last_activity_at ASC, id ASC LIMIT 5
+                    """, (rs, i) -> workItem(rs.getString("thread_no"), rs.getString("subject"),
+                    m("admin.top.awaitingReply"), "/admin/service/" + rs.getLong("id") + "?returnTo=/admin/console",
+                    null, rs.getTimestamp("last_activity_at")));
+        } catch (org.springframework.jdbc.BadSqlGrammarException ex) {
+            // 仅在扩展表尚未安装时让客服空态降级，其他 SQL 错误仍上报。
+            if (ex.getSQLException() == null || ex.getSQLException().getErrorCode() != 1146) throw ex;
+            enquiries = List.of();
+        }
+        return new Workboard(shipping, enquiries, stock);
+    }
+
+    private WorkItem workItem(String reference, String title, String detail, String href, String image, Timestamp ts) {
+        LocalDateTime at = ts == null ? null : ts.toLocalDateTime();
+        return new WorkItem(reference, title, detail, href, image,
+                at == null ? null : at.toString(), at == null ? null : relative(at));
+    }
+
+    private static String segment(String value) {
+        return org.springframework.web.util.UriUtils.encodePathSegment(value, java.nio.charset.StandardCharsets.UTF_8);
     }
 
     private String shape(String name) {

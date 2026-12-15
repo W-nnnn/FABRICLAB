@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag()}">
 <head th:replace="~{fragments :: head('admin.prod.title')}"></head>
-<body class="catalog-ops">
-<link rel="stylesheet" th:href="@{/css/catalog-ops.css}" />
+<body class="catalog-ops catalog-board">
+<link rel="stylesheet" th:href="@{/css/catalog-ops.css?v=20261216b}" />
 <a class="skip" href="#main" th:text="#{admin.skip}">跳到主要内容</a>
 <div class="shell">
     <div th:replace="~{fragments :: side('products')}"></div>
@@ -13,37 +13,50 @@
             <div class="page">
                 <div th:replace="~{fragments :: notice}"></div>
 
-                <div class="ph">
+                <header class="co-board-header">
                     <div>
-                        <div class="ph__eyebrow"><em>02 / 01</em><span>Merchandising</span></div>
+                        <span class="co-board-index" th:text="${#locale.language == 'zh'} ? '02 / 商品运营' : '02 / Merchandising'">02 / 商品运营</span>
                         <h1 th:text="#{admin.prod.title}">款号维护</h1>
                         <p th:text="#{admin.prod.note}">维护款号、面料工艺、价格与上架状态。</p>
                     </div>
-                    <div class="ph__act">
-                        <span class="ph__count"
-                              th:text="#{admin.prod.countLine(${result.allCount},${result.liveCount})}">在册 60 款 · 在售 54</span>
-                        <a class="btn" th:href="@{/admin/products/new(returnTo=${returnTo})}" th:text="#{admin.prod.new}">新增款号</a>
+                    <a class="btn co-board-new" th:href="@{/admin/products/new(returnTo=${returnTo})}">
+                        <span aria-hidden="true">+</span><span th:text="#{admin.prod.new}">新增款号</span>
+                    </a>
+                </header>
+
+                <div class="co-board-grid">
+                    <aside class="co-board-rail">
+                        <h2 th:text="${#locale.language == 'zh'} ? '商品分组' : 'Product groups'">商品分组</h2>
+                        <nav class="co-queues" th:aria-label="#{admin.prod.colStatus}">
+                            <a th:href="@{/admin/products(kw=${kw},filter='all',size=${pageSize},sort=${sort},dir=${dir})}"
+                               th:attr="aria-current=${filter == 'all' ? 'true' : null}"><span th:text="#{admin.prod.filterAll}">全部</span><strong th:text="${result.allCount}">60</strong></a>
+                            <a th:href="@{/admin/products(kw=${kw},filter='live',size=${pageSize},sort=${sort},dir=${dir})}"
+                               th:attr="aria-current=${filter == 'live' or filter == 'ON_SALE' ? 'true' : null}"><span th:text="#{admin.prod.filterLive}">在售</span><strong th:text="${result.liveCount}">52</strong></a>
+                            <a th:href="@{/admin/products(kw=${kw},filter='draft',size=${pageSize},sort=${sort},dir=${dir})}"
+                               th:attr="aria-current=${filter == 'draft' or filter == 'DRAFT' ? 'true' : null}"><span th:text="#{admin.prod.filterDraft}">草稿</span><strong th:text="${result.draftCount}">6</strong></a>
+                            <a th:href="@{/admin/products(kw=${kw},filter='sold',size=${pageSize},sort=${sort},dir=${dir})}" data-lane="sold"
+                               th:attr="aria-current=${filter == 'sold' ? 'true' : null}"><span th:text="#{admin.prod.filterSold}">售罄</span><strong th:text="${result.soldCount}">2</strong></a>
+                        </nav>
+                        <div class="co-board-related">
+                            <h2 th:text="${#locale.language == 'zh'} ? '关联资源' : 'Related resources'">关联资源</h2>
+                            <nav th:aria-label="#{admin.nav.products}">
+                                <a th:href="@{/admin/categories}" th:text="#{admin.cat.title}">分类维护</a>
+                                <a th:href="@{/admin/albums}" th:text="#{admin.nav.albums}">服装相册</a>
+                            </nav>
+                        </div>
+                    </aside>
+
+                <section class="co-worklist co-board-work" aria-labelledby="catalogHeading">
+                <header class="co-board-work-head">
+                    <div>
+                        <h2 id="catalogHeading" th:text="${#locale.language == 'zh'} ? '商品陈列' : 'Product assortment'">商品陈列</h2>
+                        <p th:text="#{admin.prod.pager(${result.total},${currentPage},${result.pages})}">共 60 条</p>
                     </div>
-                </div>
-
-                <nav class="co-tabs" th:aria-label="#{admin.nav.products}">
-                    <a th:href="@{/admin/products}" aria-current="page" th:text="#{admin.prod.title}">款号维护</a>
-                    <a th:href="@{/admin/categories}" th:text="#{admin.cat.title}">分类维护</a>
-                    <a th:href="@{/admin/albums}" th:text="#{admin.nav.albums}">服装相册</a>
-                </nav>
-
-                <nav class="co-summary" th:aria-label="#{admin.prod.colStatus}">
-                    <a th:href="@{/admin/products(kw=${kw},filter='all',size=${pageSize},sort=${sort},dir=${dir})}"
-                       th:attr="aria-current=${filter == 'all' ? 'true' : null}"><span th:text="#{admin.prod.filterAll}">全部</span><strong th:text="${result.allCount}">60</strong></a>
-                    <a th:href="@{/admin/products(kw=${kw},filter='live',size=${pageSize},sort=${sort},dir=${dir})}"
-                       th:attr="aria-current=${filter == 'live' or filter == 'ON_SALE' ? 'true' : null}"><span th:text="#{admin.prod.filterLive}">在售</span><strong th:text="${result.liveCount}">52</strong></a>
-                    <a th:href="@{/admin/products(kw=${kw},filter='draft',size=${pageSize},sort=${sort},dir=${dir})}"
-                       th:attr="aria-current=${filter == 'draft' or filter == 'DRAFT' ? 'true' : null}"><span th:text="#{admin.prod.filterDraft}">草稿</span><strong th:text="${result.draftCount}">6</strong></a>
-                    <a th:href="@{/admin/products(kw=${kw},filter='sold',size=${pageSize},sort=${sort},dir=${dir})}" data-lane="sold"
-                       th:attr="aria-current=${filter == 'sold' ? 'true' : null}"><span th:text="#{admin.prod.filterSold}">售罄</span><strong th:text="${result.soldCount}">2</strong></a>
-                </nav>
-
-                <div class="co-worklist">
+                    <div class="co-view" id="catalogView" th:if="${result.total != 0}" hidden>
+                        <button type="button" data-mode="display" aria-controls="catalogDisplay" aria-pressed="false" th:text="${#locale.language == 'zh'} ? '陈列图册' : 'Gallery'">陈列图册</button>
+                        <button type="button" data-mode="list" aria-controls="catalogList" aria-pressed="true" th:text="${#locale.language == 'zh'} ? '工作清单' : 'Worklist'">工作清单</button>
+                    </div>
+                </header>
                 <div class="toolbar">
                     <form class="search" th:action="@{/admin/products}" method="get">
                         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><use href="#i-search"/></svg>
@@ -54,7 +67,13 @@
                         <input type="hidden" name="dir" th:value="${dir}" />
                         <button type="submit" th:text="${#locale.language == 'zh'} ? '搜索' : 'Search'">搜索</button>
                     </form>
-                    <div class="toolbar__right">
+                    <div class="toolbar__right co-board-sort">
+                        <span th:text="${#locale.language == 'zh'} ? '排序' : 'Sort by'">排序</span>
+                        <a class="thsort" th:each="field : ${ {'price','stock','updated'} }" th:classappend="${sort == field} ? 'on'"
+                           th:attr="data-dir=${sort == field ? dir : null}"
+                           th:href="@{/admin/products(kw=${kw},filter=${filter},size=${pageSize},sort=${field},dir=${query.toggleDir(field)})}">
+                            <span th:text="${field == 'price'} ? #{admin.prod.colPrice} : (${field == 'stock'} ? #{admin.prod.colStock} : #{admin.prod.colUpdated})">价格</span><i aria-hidden="true"></i>
+                        </a>
                         <a class="txt txt--muted" th:href="@{/admin/products}" th:text="#{admin.action.resetFilter}">重置筛选</a>
                     </div>
                 </div>
@@ -79,7 +98,41 @@
                         <a class="btn btn--sm" th:unless="${result.allCount == 0 and #strings.isEmpty(kw) and filter == 'all'}" th:href="@{/admin/products}" th:text="#{admin.action.clear}">清除</a>
                     </div>
 
-                    <div class="tblwrap" tabindex="0" role="region" th:aria-label="#{admin.prod.title}" th:unless="${result.total == 0}">
+                    <div class="co-display" id="catalogDisplay" th:unless="${result.total == 0}" hidden>
+                        <article class="co-tile" th:each="r : ${result.rows}" data-product-row>
+                            <a class="co-tile-photo" th:href="@{/admin/products/{id}/edit(id=${r.id},returnTo=${returnTo})}" th:aria-label="|#{admin.action.edit} ${r.sku}|">
+                                <img th:src="@{|/${r.coverImage}|}" alt="" loading="lazy"
+                                     onerror="if(!this.dataset.f){this.dataset.f=1;this.src='/images/logo.png'}" />
+                            </a>
+                            <span class="tag co-tile-status" th:classappend="${r.statusClass}" th:text="${r.statusLabel}">在售</span>
+                            <label class="ckcell co-tile-check"><input class="ck rowCk" type="checkbox" name="ids" th:value="${r.id}" disabled
+                                                                       th:aria-label="|#{admin.action.selectAll} ${r.sku}|" /></label>
+                            <div class="co-tile-caption">
+                                <div class="co-tile-line"><span class="sku" th:text="${r.sku}">FL-HM-01A</span><span th:text="${tr.t(r.categoryName)}">家居</span></div>
+                                <h3 class="nm"><a th:href="@{/admin/products/{id}/edit(id=${r.id},returnTo=${returnTo})}" th:text="${tr.t(r.name)}">山羊绒高领衫</a></h3>
+                                <p th:text="${tr.t(r.fabricLine)}">山羊绒 100%</p>
+                                <div class="co-tile-numbers">
+                                    <strong th:text="'¥' + ${#numbers.formatDecimal(r.price,1,2)}">¥1,280.00</strong>
+                                    <button type="button" class="txt co-stock" th:classappend="${r.stock == 0} ? 'co-stock--zero'"
+                                            th:title="#{admin.stock.restock}" th:aria-label="|#{admin.stock.restock} ${r.sku} (${r.stock})|"
+                                            onclick="openRestockForRow(this.closest('[data-product-row]').querySelector('.more'))">
+                                        <span th:text="#{admin.prod.colStock}">库存</span> <span th:text="${r.stock}">18</span>
+                                    </button>
+                                </div>
+                                <div class="co-tile-actions">
+                                    <a class="txt" th:href="@{/admin/products/{id}/edit(id=${r.id},returnTo=${returnTo})}" th:text="#{admin.action.edit}">编辑</a>
+                                    <button type="submit" class="txt" th:formaction="@{/admin/products/{id}/status(id=${r.id})}"
+                                            name="target" th:value="${r.status == 'ON_SALE'} ? 'DRAFT' : 'ON_SALE'"
+                                            th:text="${r.status == 'ON_SALE'} ? #{admin.action.unpublish} : #{admin.action.publish}">下架</button>
+                                    <button type="button" class="more"
+                                            th:attr="data-id=${r.id},data-stock=${r.stock},data-target=${r.status == 'ON_SALE'} ? 'DRAFT' : 'ON_SALE',data-label=${r.status == 'ON_SALE'} ? #{admin.action.unpublish} : #{admin.action.publish}"
+                                            onclick="openRowMenu(this)" aria-controls="rowMenu" aria-expanded="false" th:aria-label="#{admin.action.more}">···</button>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <div class="tblwrap" id="catalogList" tabindex="0" role="region" th:aria-label="#{admin.prod.title}" th:unless="${result.total == 0}">
                         <table class="tbl">
                             <caption class="sr-only"
                                      th:text="#{admin.prod.caption(${result.total},${currentPage},${pageSize})}">款号列表</caption>
@@ -111,7 +164,7 @@
                                 <th th:text="#{admin.prod.colActions}">操作</th>
                             </tr></thead>
                             <tbody>
-                            <tr th:each="r : ${result.rows}">
+                            <tr th:each="r : ${result.rows}" data-product-row>
                                 <td><label class="ckcell"><input class="ck rowCk" type="checkbox" name="ids" th:value="${r.id}"
                                            th:aria-label="|#{admin.action.selectAll} ${r.sku}|" /></label></td>
                                 <td class="sku"><a th:href="@{/admin/products/{id}/edit(id=${r.id},returnTo=${returnTo})}" th:text="${r.sku}">FL-HM-01A</a></td>
@@ -172,6 +225,7 @@
                             </select>
                         </form>
                     </div>
+                </section>
                 </div>
 
                 <div class="rowmenu" id="rowMenu" hidden>
@@ -242,29 +296,40 @@
     var bulkN = document.getElementById('bulkN');
     var all = document.getElementById('allCk');
     var clear = document.getElementById('bulkClear');
+    var views = document.getElementById('catalogView');
+    var display = document.getElementById('catalogDisplay');
+    var list = document.getElementById('catalogList');
+    var boxes = Array.from(form.querySelectorAll('.rowCk'));
+    var selected = new Set(boxes.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }));
     function sync() {
-        var boxes = Array.prototype.slice.call(form.querySelectorAll('.rowCk'));
-        var n = boxes.filter(function (c) { return c.checked; }).length;
-        bulk.hidden = n === 0;
-        bulkN.textContent = n;
+        boxes.forEach(function (c) { c.checked = selected.has(c.value); });
+        bulk.hidden = selected.size === 0;
+        bulkN.textContent = selected.size;
         if (all) {
-            all.checked = boxes.length > 0 && n === boxes.length;
-            all.indeterminate = n > 0 && n < boxes.length;
+            all.checked = selected.size === list.querySelectorAll('.rowCk').length;
+            all.indeterminate = selected.size > 0 && !all.checked;
         }
     }
-    if (form) {
-        form.addEventListener('change', function (e) {
-            if (e.target === all) {
-                form.querySelectorAll('.rowCk').forEach(function (c) { c.checked = all.checked; });
-            }
-            sync();
-        });
-        if (clear) clear.addEventListener('click', function () {
-            form.querySelectorAll('.rowCk').forEach(function (c) { c.checked = false; });
-            sync();
-        });
-        sync();
+    function setView(mode) {
+        var gallery = mode === 'display';
+        closeRowMenu(false);
+        display.hidden = !gallery;
+        list.hidden = gallery;
+        boxes.forEach(function (c) { c.disabled = c.closest('#catalogDisplay') ? !gallery : gallery; });
+        views.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === mode)); });
     }
+    form.addEventListener('change', function (e) {
+        if (e.target === all) {
+            selected.clear();
+            if (all.checked) boxes.forEach(function (c) { selected.add(c.value); });
+        } else if (e.target.classList.contains('rowCk')) {
+            if (e.target.checked) selected.add(e.target.value);
+            else selected.delete(e.target.value);
+        }
+        sync();
+    });
+    clear.addEventListener('click', function () { selected.clear(); sync(); });
+    sync();
     var rowMenu = document.getElementById('rowMenu');
     var rowBtn = null;
     function closeRowMenu(restoreFocus) {
@@ -313,7 +378,7 @@
         rsBase = parseInt(btn.getAttribute('data-stock'), 10) || 0;
         document.getElementById('restockForm').action =
             '/admin/products/' + btn.getAttribute('data-id') + '/restock';
-        var row = btn.closest('tr');
+        var row = btn.closest('[data-product-row]');
         var nm = row.querySelector('.nm').textContent.trim();
         var sku = row.querySelector('.sku').textContent.trim();
         document.getElementById('rsName').textContent = nm + ' · ' + sku;
@@ -337,6 +402,18 @@
     });
     window.addEventListener('scroll', function () { closeRowMenu(false); }, true);
     window.addEventListener('resize', function () { closeRowMenu(false); });
+    if (views) {
+        var mode = 'display';
+        try { if (sessionStorage.getItem('catalogView') === 'list') mode = 'list'; } catch (ignored) {}
+        views.hidden = false;
+        setView(mode);
+        views.addEventListener('click', function (e) {
+            var b = e.target.closest('button[data-mode]');
+            if (!b) return;
+            setView(b.dataset.mode);
+            try { sessionStorage.setItem('catalogView', b.dataset.mode); } catch (ignored) {}
+        });
+    }
 })();
 </script>
 </body>

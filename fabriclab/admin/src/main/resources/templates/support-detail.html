@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag()}">
 <head th:replace="~{fragments :: head('admin.svc.detailTitle')}"></head>
-<body class="care-ops" th:with="en=${#locale.language == 'en'},closed=${view.thread.status == 'CLOSED'}">
+<body class="care-ops care-ops--support-detail"
+      th:with="en=${#locale.language == 'en'},closed=${view.thread.status == 'CLOSED'},waiting=${view.thread.status == 'OPEN'},nextPending=${#lists.isEmpty(pendingRows) ? null : pendingRows[0]}">
 <link rel="stylesheet" th:href="@{/css/care-ops.css}" />
 <a class="skip" href="#main" th:text="#{admin.skip}">跳到主要内容</a>
 <div class="shell">
@@ -14,7 +15,7 @@
                 <div th:replace="~{fragments :: notice}"></div>
                 <header class="ops-hero ops-hero--detail">
                     <div>
-                        <div class="ops-kicker"><span>02</span><span th:text="#{admin.svc.detailTitle}">咨询详情</span></div>
+                        <a class="ops-back" th:href="${returnTo}"><span aria-hidden="true">←</span><span th:text="${fromConsole} ? (${en} ? 'Back to dashboard' : '返回控制台') : #{admin.svc.backList}">返回咨询列表</span></a>
                         <h1 th:text="${view.thread.subject}">咨询主题</h1>
                         <p class="ops-meta">
                             <span class="tag ops-tag" th:classappend="${view.thread.status == 'OPEN'} ? 'ops-tag--work' : (${closed} ? 'tag--end' : 'tag--done')"
@@ -23,10 +24,40 @@
                             <span th:text="#{__${view.categoryKey}__}">尺码版型</span>
                         </p>
                     </div>
-                    <a class="btn btn--line" th:href="${returnTo}" th:text="#{admin.svc.backList}">返回咨询列表</a>
+                    <div class="ops-hero__actions">
+                        <a class="btn" th:if="${nextPending != null}"
+                           th:href="@{/admin/service/{id}(id=${nextPending.id},returnTo=${returnTo})}">
+                            <span th:text="${en} ? 'Next waiting enquiry' : '下一条待回复'">下一条待回复</span><span aria-hidden="true">→</span>
+                        </a>
+                        <a class="btn btn--line" th:if="${nextPending == null and !waiting}" th:href="${returnTo}" th:text="${fromConsole} ? (${en} ? 'Back to dashboard' : '返回控制台') : #{admin.svc.backList}">返回咨询列表</a>
+                    </div>
                 </header>
 
                 <div class="ops-support-desk">
+                    <nav class="ops-switcher" aria-labelledby="switcher-title">
+                        <header class="ops-switcher__head">
+                            <h2 id="switcher-title" th:text="#{admin.svc.status.open}">待回复</h2>
+                            <strong class="num" th:text="${pendingTotal}">2</strong>
+                        </header>
+                        <p class="ops-switcher__search" th:unless="${#strings.isEmpty(pendingKw)}"
+                           th:text="${en} ? |Search: ${pendingKw}| : |搜索：${pendingKw}|">搜索：订单</p>
+                        <div class="ops-switcher__current" th:if="${waiting}">
+                            <small th:text="${en} ? 'Current conversation' : '当前会话'">当前会话</small>
+                            <b th:text="${view.thread.subject}">咨询主题</b>
+                        </div>
+                        <ul class="ops-switcher__list" role="list" th:unless="${#lists.isEmpty(pendingRows)}">
+                            <li th:each="row : ${pendingRows}">
+                                <a th:href="@{/admin/service/{id}(id=${row.id},returnTo=${returnTo})}">
+                                    <b th:text="${row.subject}">咨询主题</b>
+                                    <small><span th:text="${row.username}">alice</span><span class="num" th:text="${row.activityText}">2026.11.15 20:10</span></small>
+                                </a>
+                            </li>
+                        </ul>
+                        <p class="ops-switcher__empty" th:if="${#lists.isEmpty(pendingRows)}"
+                           th:text="${en} ? 'No other waiting enquiries in this queue.' : '当前队列没有其他待回复咨询。'">当前队列没有其他待回复咨询。</p>
+                        <a class="ops-switcher__all" th:href="@{/admin/service(kw=${pendingKw},status='open')}"
+                           th:text="${en} ? 'View waiting queue' : '查看待回复队列'">查看待回复队列</a>
+                    </nav>
                     <section class="ops-panel ops-conversation" aria-labelledby="conversation-title">
                         <header class="ops-panel__head">
                             <div>
@@ -49,7 +80,7 @@
                             </ol>
                         </div>
 
-                        <div class="ops-compose" th:unless="${closed}">
+                        <div class="ops-compose" th:classappend="${waiting} ? 'ops-compose--waiting'" th:unless="${closed}">
                             <form th:action="@{/admin/service/{id}/reply(id=${view.thread.id})}" method="post">
                                 <input type="hidden" name="_csrf" th:value="${csrfToken}" />
                                 <input type="hidden" name="returnTo" th:value="${returnTo}" />
@@ -63,7 +94,12 @@
                                 <p id="reply-error" class="ops-reply-error" th:if="${replyError != null}" th:text="${replyError}">请填写回复内容</p>
                                 <div class="ops-compose__bar">
                                     <span class="num" id="reply-count">0 / 1000</span>
-                                    <button class="btn btn--sm" type="submit" th:text="#{admin.svc.replySend}">发送回复</button>
+                                    <div class="ops-compose__actions">
+                                        <button class="btn btn--sm" th:classappend="${nextPending != null} ? 'btn--line'"
+                                                type="submit" th:text="#{admin.svc.replySend}">发送回复</button>
+                                        <button class="btn btn--sm" th:if="${nextPending != null}" type="submit" name="continueQueue" value="true"
+                                                th:text="${en} ? 'Send and open next' : '发送并打开下一条'">发送并打开下一条</button>
+                                    </div>
                                 </div>
                             </form>
                         </div>

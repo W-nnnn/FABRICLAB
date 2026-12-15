@@ -21,6 +21,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.util.UriComponentsBuilder;
+
+import java.net.URI;
+import java.net.URLDecoder;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 /**
  * 客服咨询管理（后台）：列表、详情、回复、关闭与重开。
@@ -32,6 +38,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class SupportController {
 
     private static final String LIST = "/admin/service";
+    private static final String CONSOLE = "/admin/console";
 
     private final AdminSupportService supportService;
     private final AdminSessionService sessionService;
@@ -56,15 +63,21 @@ public class SupportController {
         PageSize.remember(response, request);
         ServiceQuery q = ServiceQuery.of(kw, status, page, PageSize.resolve(request));
         ServicePage result = supportService.page(q);
+        if (q.page() > result.pages()) {
+            q = ServiceQuery.of(q.kw(), q.status(), result.pages(), result.size());
+            result = supportService.page(q);
+        }
         model.addAttribute("result", result);
+        model.addAttribute("openRows", result.rows().stream().filter(row -> AdminSupportService.OPEN.equals(row.status())).toList());
+        model.addAttribute("handledRows", result.rows().stream().filter(row -> !AdminSupportService.OPEN.equals(row.status())).toList());
         model.addAttribute("kw", q.kw());
         model.addAttribute("status", q.status());
         model.addAttribute("currentPage", result.page());
         model.addAttribute("pageSize", result.size());
-        // 进入详情后返回列表时保留筛选、页码与页大小
-        String query = request.getQueryString();
-        model.addAttribute("listUrl", request.getRequestURI()
-                + (query == null || query.isBlank() ? "" : "?" + query));
+        model.addAttribute("listUrl", UriComponentsBuilder.fromPath(LIST)
+                .queryParam("kw", "{kw}").queryParam("status", "{status}")
+                .queryParam("size", result.size()).queryParam("page", result.page())
+                .encode().buildAndExpand(q.kw(), q.status()).toUriString());
         return "support";
     }
 
@@ -73,7 +86,14 @@ public class SupportController {
                          @RequestParam(required = false) String returnTo, Model model) {
         long threadId = parseId(id);
         model.addAttribute("view", supportService.view(threadId));
-        model.addAttribute("returnTo", safeReturn(returnTo));
+        URI back = safeReturn(returnTo);
+        String kw = queueKeyword(back);
+        ServicePage pending = supportService.page(ServiceQuery.of(kw, "open", 1, 6));
+        model.addAttribute("returnTo", back.toString());
+        model.addAttribute("fromConsole", CONSOLE.equals(back.toString()));
+        model.addAttribute("pendingKw", kw);
+        model.addAttribute("pendingTotal", pending.total());
+        model.addAttribute("pendingRows", pending.rows().stream().filter(row -> row.id() != threadId).limit(5).toList());
         return "support-detail";
     }
 
@@ -81,6 +101,7 @@ public class SupportController {
     public String reply(@PathVariable String id,
                         @RequestParam(required = false) String body,
                         @RequestParam(required = false) String returnTo,
+                        @RequestParam(defaultValue = "false") boolean continueQueue,
                         HttpSession session, RedirectAttributes ra) {
         long threadId = parseId(id);
         String back = "redirect:/admin/service/" + threadId + suffix(returnTo);
@@ -90,15 +111,23 @@ public class SupportController {
         }
         try {
             supportService.reply(threadId, admin, body);
-            ra.addFlashAttribute("notice", t("admin.svc.ok.replied"));
-            ra.addFlashAttribute("noticeKind", "ok");
         } catch (BusinessException | NotFoundException e) {
             ra.addFlashAttribute("notice", e.getMessage());
             ra.addFlashAttribute("noticeKind", "err");
             ra.addFlashAttribute("replyError", e.getMessage());
             ra.addFlashAttribute("replyDraft", body);
+            return back;
         }
-        return back;
+        ra.addFlashAttribute("notice", t("admin.svc.ok.replied"));
+        ra.addFlashAttribute("noticeKind", "ok");
+        if (!continueQueue) {
+            return back;
+        }
+        URI list = safeReturn(returnTo);
+        ServicePage pending = supportService.page(ServiceQuery.of(queueKeyword(list), "open", 1, 2));
+        return pending.rows().stream().filter(row -> row.id() != threadId).findFirst()
+                .map(row -> "redirect:/admin/service/" + row.id() + suffix(returnTo))
+                .orElse("redirect:" + list);
     }
 
     @PostMapping("/{id}/close")
@@ -121,19 +150,41 @@ public class SupportController {
         return "redirect:/admin/service/" + threadId + suffix(returnTo);
     }
 
-    /** 返回列表时保留筛选条件；只接受本站咨询列表地址，防止开放重定向。 */
-    private String safeReturn(String raw) {
-        if (raw == null || raw.isBlank() || !raw.startsWith(LIST)
-                || raw.contains("//") || raw.contains("\n") || raw.contains("\r")) {
-            return LIST;
+    /** 接受精确的控制台路径，或带有筛选参数的咨询列表地址。 */
+    private URI safeReturn(String raw) {
+        if (CONSOLE.equals(raw)) {
+            return URI.create(CONSOLE);
         }
-        return raw;
+        if (raw != null && !raw.isBlank()) {
+            try {
+                URI uri = URI.create(raw);
+                if (!uri.isAbsolute() && uri.getRawAuthority() == null && uri.getRawFragment() == null
+                        && (LIST.equals(uri.getRawPath()) || (LIST + "/").equals(uri.getRawPath()))) {
+                    return uri;
+                }
+            } catch (IllegalArgumentException ignored) {
+                return URI.create(LIST);
+            }
+        }
+        return URI.create(LIST);
+    }
+
+    private String queueKeyword(URI back) {
+        String query = back.getRawQuery();
+        if (query != null) {
+            for (String param : query.split("&")) {
+                if (param.startsWith("kw=")) {
+                    return ServiceQuery.of(URLDecoder.decode(param.substring(3), StandardCharsets.UTF_8),
+                            "open", 1, 6).kw();
+                }
+            }
+        }
+        return "";
     }
 
     private String suffix(String raw) {
-        String back = safeReturn(raw);
-        return LIST.equals(back) ? "" : "?returnTo=" + java.net.URLEncoder.encode(
-                back, java.nio.charset.StandardCharsets.UTF_8);
+        String back = safeReturn(raw).toString();
+        return LIST.equals(back) ? "" : "?returnTo=" + URLEncoder.encode(back, StandardCharsets.UTF_8);
     }
 
     private long parseId(String raw) {

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag()}">
 <head th:replace="~{fragments :: head('admin.order.detailTitle')}"></head>
-<body class="care-ops" th:with="en=${#locale.language == 'en'}">
+<body class="care-ops care-ops--order-detail" th:with="en=${#locale.language == 'en'}">
 <link rel="stylesheet" th:href="@{/css/care-ops.css}" />
 <a class="skip" href="#main" th:text="#{admin.skip}">跳到主要内容</a>
 <div class="shell">
@@ -14,56 +14,50 @@
                 <div th:replace="~{fragments :: notice}"></div>
                 <header class="ops-hero ops-hero--detail">
                     <div>
-                        <div class="ops-kicker"><span>01</span><span th:text="#{admin.order.detailTitle}">订单详情</span></div>
+                        <a class="ops-back" th:href="${returnTo}"><span aria-hidden="true">←</span><span th:text="${fromConsole} ? (${en} ? 'Back to dashboard' : '返回控制台') : #{admin.order.backToList}">返回订单列表</span></a>
                         <h1 th:text="${o.orderNo}">FL20261114A1B2C3</h1>
-                        <p class="ops-meta">
-                            <span class="tag ops-tag" th:classappend="${o.canShip} ? 'ops-tag--work' : ${o.statusClass}" th:text="${o.statusLabel}">已支付</span>
-                            <span th:text="|#{admin.order.colCreated} · ${o.createdAt}|">下单时间 · 2026.11.13 08:10</span>
-                        </p>
+                        <p class="ops-meta" th:text="|#{admin.order.colCreated} · ${o.createdAt}|">下单时间 · 2026.11.13 08:10</p>
                     </div>
-                    <div class="ops-hero__actions">
-                        <a class="btn btn--line" th:href="@{/admin/orders}" th:text="#{admin.order.backToList}">返回订单列表</a>
-                        <a class="btn btn--line" th:href="@{/admin/service(kw=${o.orderNo})}">
-                            <span th:text="${en} ? 'Find order enquiries' : '查找订单咨询'">查找订单咨询</span><span aria-hidden="true">↗</span>
-                        </a>
-                    </div>
+                    <a class="btn btn--line" th:href="@{/admin/service(kw=${o.orderNo})}">
+                        <span th:text="${en} ? 'Find order enquiries' : '查找订单咨询'">查找订单咨询</span><span aria-hidden="true">↗</span>
+                    </a>
                 </header>
 
+                <section class="ops-order-stage" th:classappend="${o.canShip} ? 'ops-order-stage--work'" aria-labelledby="stage-title">
+                    <div class="ops-order-stage__intro">
+                        <span class="ops-stage-label" th:text="${en} ? 'CURRENT STATUS' : '当前处理状态'">当前处理状态</span>
+                        <h2 id="stage-title" th:text="${o.canShip} ? (${en} ? 'Ready for shipment' : '待发货') : ${o.statusLabel}">待发货</h2>
+                        <p th:switch="${o.status}">
+                            <span th:case="'PAID'" th:text="${en} ? 'Payment received. Check the recipient and item snapshot before confirming shipment.' : '款项已支付。请先核对收货信息和商品明细，再确认发货。'">款项已支付。请先核对收货信息和商品明细，再确认发货。</span>
+                            <span th:case="'PENDING_PAYMENT'" th:text="${en} ? 'Wait for the customer to pay. Delivery details can still be updated.' : '等待顾客支付，暂不能发货；仍可修改收货信息。'">等待顾客支付，暂不能发货；仍可修改收货信息。</span>
+                            <span th:case="'SHIPPED'" th:text="${en} ? 'Shipment is recorded. No further shipment action is needed.' : '已记录发货，不需要再次操作。'">已记录发货，不需要再次操作。</span>
+                            <span th:case="'COMPLETED'" th:text="${en} ? 'This order is complete. Its transaction records are available below.' : '交易已完成，可在下方核对交易记录。'">交易已完成，可在下方核对交易记录。</span>
+                            <span th:case="'CANCELLED'" th:text="${en} ? 'This order is cancelled and cannot be shipped.' : '订单已取消，不能继续发货。'">订单已取消，不能继续发货。</span>
+                        </p>
+                    </div>
+                    <div class="ops-order-stage__actions">
+                        <span class="ops-stage-label" th:text="#{admin.order.colAmount}">订单金额</span><strong class="money" th:text="${o.totalAmount}">¥1,280.00</strong>
+                        <button type="button" class="btn" th:if="${o.canShip}" data-dialog="shipDlg" aria-haspopup="dialog"
+                                th:text="#{admin.order.ship}">确认发货</button>
+                    </div>
+                </section>
+
                 <div class="ops-order-desk">
+                    <div class="ops-order-main">
                     <section class="ops-panel ops-delivery" aria-labelledby="delivery-title">
                         <header class="ops-panel__head">
                             <div>
                                 <h2 id="delivery-title" th:text="#{admin.order.section.receiver}">收货信息</h2>
                                 <p th:if="${o.canShip}" th:text="${en} ? 'Verify the recipient and address before marking as shipped.' : '发货前请核对收货人、联系电话和地址。'">发货前请核对收货人、联系电话和地址。</p>
                             </div>
-                            <svg class="ops-panel__icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><use href="#i-box"/></svg>
+                            <button type="button" class="btn btn--line btn--sm" th:if="${o.canEditReceiver}"
+                                    data-dialog="receiverDlg" aria-haspopup="dialog" th:text="#{admin.order.editReceiver}">修改收货信息</button>
                         </header>
                         <dl class="ops-delivery__facts">
                             <div><dt th:text="#{admin.order.f.receiver}">收货人</dt><dd th:text="${o.receiverName}">收货人</dd></div>
                             <div><dt th:text="#{admin.order.f.phone}">联系电话</dt><dd th:text="${o.receiverPhone}">—</dd></div>
                             <div><dt th:text="#{admin.order.f.address}">收货地址</dt><dd th:text="${o.receiverAddress}">—</dd></div>
                         </dl>
-                        <div class="ops-panel__foot ops-delivery__actions" th:if="${o.canEditReceiver or o.canShip}">
-                            <button type="button" class="btn btn--line btn--sm" th:if="${o.canEditReceiver}"
-                                    data-dialog="receiverDlg" aria-haspopup="dialog" th:text="#{admin.order.editReceiver}">修改收货信息</button>
-                            <button type="button" class="btn btn--sm" th:if="${o.canShip}"
-                                    data-dialog="shipDlg" aria-haspopup="dialog" th:text="#{admin.order.ship}">确认发货</button>
-                        </div>
-                    </section>
-
-                    <section class="ops-panel ops-history" aria-labelledby="timeline-title">
-                        <header class="ops-panel__head">
-                            <div><h2 id="timeline-title" th:text="#{admin.order.section.timeline}">流转记录</h2></div>
-                        </header>
-                        <ol class="ops-timeline" role="list">
-                            <li th:each="s, step : ${o.timeline}"
-                                th:if="${s.done or (!step.last and o.status != 'CANCELLED' and o.status != 'COMPLETED')}"
-                                th:classappend="${s.done} ? 'ops-timeline__recorded'">
-                                <span th:text="${s.label}">下单</span>
-                                <span th:if="${s.done}" class="num" th:text="${s.date}">2026.11.13 08:12</span>
-                                <span th:unless="${s.done}" th:text="#{admin.order.tl.pending}">未发生</span>
-                            </li>
-                        </ol>
                     </section>
 
                     <section class="ops-panel ops-items" aria-labelledby="items-title">
@@ -101,6 +95,22 @@
                         </div>
                     </section>
 
+                    </div>
+                    <aside class="ops-context" th:aria-label="${en} ? 'Order records' : '订单记录'">
+                    <section class="ops-panel ops-history" aria-labelledby="timeline-title">
+                        <header class="ops-panel__head">
+                            <div><h2 id="timeline-title" th:text="#{admin.order.section.timeline}">流转记录</h2></div>
+                        </header>
+                        <ol class="ops-timeline" role="list">
+                            <li th:each="s, step : ${o.timeline}"
+                                th:if="${s.done or (!step.last and o.status != 'CANCELLED' and o.status != 'COMPLETED')}"
+                                th:classappend="${s.done} ? 'ops-timeline__recorded'">
+                                <span th:text="${s.label}">下单</span>
+                                <span th:if="${s.done}" class="num" th:text="${s.date}">2026.11.13 08:12</span>
+                                <span th:unless="${s.done}" th:text="#{admin.order.tl.pending}">未发生</span>
+                            </li>
+                        </ol>
+                    </section>
                     <section class="ops-panel ops-payment" aria-labelledby="payment-title">
                         <header class="ops-panel__head">
                             <div><h2 id="payment-title" th:text="#{admin.order.section.payment}">支付信息</h2></div>
@@ -116,6 +126,7 @@
                             <dt th:text="#{admin.order.f.paidAt}">支付时间</dt><dd th:text="${o.paidAt}">—</dd>
                         </dl>
                     </section>
+                    </aside>
                 </div>
 
                 <section class="ops-danger" th:if="${o.canDelete}" aria-labelledby="danger-title">
@@ -133,7 +144,7 @@
 </div>
 
 <dialog id="receiverDlg" aria-labelledby="receiver-title" th:if="${o.canEditReceiver}">
-    <form method="post" th:action="@{/admin/orders/{no}/receiver(no=${o.orderNo})}">
+    <form method="post" th:action="@{/admin/orders/{no}/receiver(no=${o.orderNo},kw=${queueKw},status=${queueStatus},page=${queuePage},size=${queueSize},userId=${queueUserId},returnTo=${fromConsole ? returnTo : null})}">
         <input type="hidden" name="_csrf" th:value="${csrfToken}" />
         <div class="dlg__body">
             <h2 id="receiver-title" th:text="#{admin.order.editReceiverTitle}">修改收货信息</h2>
@@ -162,11 +173,16 @@
 </dialog>
 
 <dialog id="shipDlg" aria-labelledby="ship-title" th:if="${o.canShip}">
-    <form method="post" th:action="@{/admin/orders/{no}/ship(no=${o.orderNo})}">
+    <form method="post" th:action="@{/admin/orders/{no}/ship(no=${o.orderNo},kw=${queueKw},status=${queueStatus},page=${queuePage},size=${queueSize},userId=${queueUserId},returnTo=${fromConsole ? returnTo : null})}">
         <input type="hidden" name="_csrf" th:value="${csrfToken}" />
         <div class="dlg__body">
             <h2 id="ship-title" th:text="#{admin.order.shipTitle}">确认发货</h2>
             <p><b class="num" th:text="${o.orderNo}">FL20261114A1B2C3</b></p>
+            <dl class="ops-ship-check">
+                <dt th:text="#{admin.order.f.receiver}">收货人</dt><dd th:text="${o.receiverName}">收货人</dd>
+                <dt th:text="#{admin.order.f.phone}">联系电话</dt><dd th:text="${o.receiverPhone}">—</dd>
+                <dt th:text="#{admin.order.f.address}">收货地址</dt><dd th:text="${o.receiverAddress}">—</dd>
+            </dl>
             <p th:text="#{admin.order.shipText}">发货后订单状态变为已发货，并记录首次发货时间；该操作不可撤销。</p>
         </div>
         <div class="dlg__foot">
@@ -177,7 +193,7 @@
 </dialog>
 
 <dialog id="deleteDlg" class="ops-danger-dialog" aria-labelledby="delete-title" th:if="${o.canDelete}">
-    <form method="post" th:action="@{/admin/orders/{no}/delete(no=${o.orderNo})}">
+    <form method="post" th:action="@{/admin/orders/{no}/delete(no=${o.orderNo},kw=${queueKw},status=${queueStatus},page=${queuePage},size=${queueSize},userId=${queueUserId},returnTo=${fromConsole ? returnTo : null})}">
         <input type="hidden" name="_csrf" th:value="${csrfToken}" />
         <div class="dlg__body">
             <h2 id="delete-title" th:text="#{admin.order.deleteTitle}">删除订单</h2>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag()}">
 <head th:replace="~{fragments :: head('admin.order.title')}"></head>
-<body class="care-ops" th:with="en=${#locale.language == 'en'}">
+<body class="care-ops care-ops--order-list" th:with="en=${#locale.language == 'en'},state=${#strings.toLowerCase(status)}">
 <link rel="stylesheet" th:href="@{/css/care-ops.css}" />
 <a class="skip" href="#main" th:text="#{admin.skip}">跳到主要内容</a>
 <div class="shell">
@@ -14,17 +14,20 @@
                 <div th:replace="~{fragments :: notice}"></div>
                 <header class="ops-hero">
                     <div>
-                        <div class="ops-kicker"><span>01</span><span th:text="#{admin.nav.trade}">交易</span></div>
+                        <div class="ops-kicker" th:text="${en} ? 'FULFILMENT DESK' : '履约工作台'">履约工作台</div>
                         <h1 th:text="#{admin.order.title}">订单管理</h1>
-                        <p th:text="${en} ? 'Look up orders, verify delivery details and record shipment.' : '查询订单，核对收货信息并记录发货。'">查询订单，核对收货信息并记录发货。</p>
+                        <p th:text="${en} ? 'Find an order or work through the shipment queue.' : '查找指定订单，或集中处理待发货订单。'">查找指定订单，或集中处理待发货订单。</p>
+                        <a class="ops-crosslink" th:href="@{/admin/service}"><span th:text="#{admin.svc.title}">客服咨询</span><span aria-hidden="true">↗</span></a>
                     </div>
-                    <a class="btn btn--line" th:href="@{/admin/service}">
-                        <span th:text="#{admin.svc.title}">客服咨询</span><span aria-hidden="true">↗</span>
+                    <a class="ops-lane" th:href="@{/admin/orders(kw=${kw},status='paid',size=${pageSize},userId=${userId})}"
+                       th:aria-current="${state == 'paid'} ? 'true' : null">
+                        <svg class="ops-lane__icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><use href="#i-box"/></svg>
+                        <span><strong th:text="${en} ? 'Awaiting shipment' : '待发货'">待发货</strong><small th:text="${en} ? 'Open shipment queue' : '进入发货队列'">进入发货队列</small></span>
+                        <b class="num" th:text="${result.paidCount}">2</b><span aria-hidden="true">→</span>
                     </a>
                 </header>
 
-                <nav class="ops-queue ops-queue--orders" th:aria-label="#{admin.order.colStatus}"
-                     th:with="state=${#strings.toLowerCase(status)}">
+                <nav class="ops-queue ops-queue--orders" th:aria-label="#{admin.order.colStatus}">
                     <a class="ops-queue__item" th:href="@{/admin/orders(kw=${kw},status='all',size=${pageSize},userId=${userId})}"
                        th:aria-current="${state == 'all'} ? 'true' : null">
                         <span th:text="#{admin.order.filterAll}">全部</span><strong th:text="${result.allCount}">8</strong>
@@ -54,7 +57,7 @@
                 <section class="ops-panel" aria-labelledby="order-list-title">
                     <header class="ops-panel__head ops-panel__head--tools">
                         <div>
-                            <h2 id="order-list-title" th:text="${en} ? 'Order list' : '订单列表'">订单列表</h2>
+                            <h2 id="order-list-title" th:text="${state == 'paid'} ? (${en} ? 'Shipment queue' : '发货队列') : (${en} ? 'Order ledger' : '订单台账')">订单台账</h2>
                             <p th:text="#{admin.order.pager(${result.total},${currentPage},${result.pages})}">共 8 条</p>
                         </div>
                         <div class="ops-tools">
@@ -96,18 +99,20 @@
                                 <th scope="col" th:text="#{admin.order.colActions}">操作</th>
                             </tr></thead>
                             <tbody>
-                            <tr th:each="r : ${result.rows}">
+                            <tr th:each="r : ${result.rows}" th:classappend="${r.canShip} ? 'ops-ledger__work'"
+                                th:with="detailHref=@{/admin/orders/{no}(no=${r.orderNo},kw=${kw},status=${status},page=${currentPage},size=${pageSize},userId=${userId})}">
                                 <td>
-                                    <a class="ops-order-no num" th:href="@{/admin/orders/{no}(no=${r.orderNo})}" th:text="${r.orderNo}">FL20261114A1B2C3</a>
+                                    <a class="ops-order-no num" th:href="${detailHref}" th:text="${r.orderNo}">FL20261114A1B2C3</a>
                                     <span class="ops-subline num"><span class="sr-only" th:text="#{admin.order.colCreated}">下单时间</span> <span th:text="${r.createdAt}">2026.11.13 08:10</span></span>
                                 </td>
                                 <td th:text="${r.receiverName}">收货人</td>
                                 <td class="n money" th:text="${r.amount}">¥1,280.00</td>
                                 <td><span class="tag ops-tag" th:classappend="${r.canShip} ? 'ops-tag--work' : ${r.statusClass}" th:text="${r.statusLabel}">已支付</span></td>
                                 <td><div class="ops-row-actions">
-                                    <a class="txt" th:href="@{/admin/orders/{no}(no=${r.orderNo})}" th:text="#{admin.order.detail}">详情</a>
+                                    <a class="txt" th:href="${detailHref}" th:text="#{admin.order.detail}">详情</a>
                                     <form th:if="${r.canShip}" method="post" class="js-ship"
-                                          th:action="@{/admin/orders/{no}/ship(no=${r.orderNo})}" th:attr="data-no=${r.orderNo}">
+                                          th:action="@{/admin/orders/{no}/ship(no=${r.orderNo},kw=${kw},status=${status},page=${currentPage},size=${pageSize},userId=${userId},source='queue')}"
+                                          th:attr="data-no=${r.orderNo},data-receiver=${r.receiverName}">
                                         <input type="hidden" name="_csrf" th:value="${csrfToken}" />
                                         <button type="submit" class="btn btn--line btn--sm" th:text="#{admin.order.ship}">确认发货</button>
                                     </form>
@@ -153,7 +158,7 @@
         <input type="hidden" name="_csrf" th:value="${csrfToken}" />
         <div class="dlg__body">
             <h2 id="ship-title" th:text="#{admin.order.shipTitle}">确认发货</h2>
-            <p><b class="num" id="shipNo">—</b></p>
+            <p><b class="num" id="shipNo">—</b> · <span id="shipReceiver">—</span></p>
             <p th:text="#{admin.order.shipText}">发货后订单状态变为已发货，并记录首次发货时间；该操作不可撤销。</p>
         </div>
         <div class="dlg__foot">
@@ -171,11 +176,13 @@
     var dlg = document.getElementById('shipDlg');
     var form = document.getElementById('shipForm');
     var no = document.getElementById('shipNo');
+    var receiver = document.getElementById('shipReceiver');
     document.querySelectorAll('form.js-ship').forEach(function (f) {
         f.addEventListener('submit', function (e) {
             e.preventDefault();
             form.action = f.action;
             no.textContent = f.dataset.no;
+            receiver.textContent = f.dataset.receiver;
             dlg.showModal();
         });
     });

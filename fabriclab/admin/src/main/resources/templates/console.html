@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag()}">
 <head th:replace="~{fragments :: head('admin.console.title')}"></head>
-<body>
+<body class="desk-page">
 <a class="skip" href="#main" th:text="#{admin.skip}">跳到主要内容</a>
 <div class="shell">
     <div th:replace="~{fragments :: side('console')}"></div>
@@ -11,63 +11,45 @@
         <main class="main main--console" id="main">
             <div class="page office">
                 <div th:replace="~{fragments :: notice}"></div>
-                <header class="office-intro">
-                    <div><p class="office-kicker"><span>FABRICLAB</span> / <span th:text="#{admin.nav.overview}"></span></p>
+                <header class="desk-intro">
+                    <div>
+                        <p class="desk-kicker">FABRICLAB <i aria-hidden="true"></i> <span th:text="#{admin.nav.overview}"></span></p>
                         <h1 th:text="#{admin.office.title}">运营工作台</h1>
-                        <p th:text="#{admin.office.lead}">先处理履约、咨询与库存，再进入各项维护。</p>
                     </div>
-                    <div class="office-date"><span th:text="#{admin.office.snapshot}">本次查询</span><time th:text="${today}"></time></div>
+                    <div class="desk-intro__aside">
+                        <time th:text="${today}"></time>
+                        <a class="btn btn--line" th:href="@{/admin/products/new}" th:text="#{admin.office.newStyle}">新增款式</a>
+                    </div>
                 </header>
-                <section class="office-priorities" aria-labelledby="office-tasks">
-                    <header class="office-heading"><h2 id="office-tasks" th:text="#{admin.console.needs}">待处理</h2>
-                        <span th:text="#{admin.office.liveData}">按当前数据统计</span></header>
-                    <div class="office-queues">
-                        <a class="office-queue office-queue--ship" th:href="@{/admin/orders(status='PAID')}">
-                            <svg aria-hidden="true" viewBox="0 0 16 16"><use href="#i-box"/></svg>
-                            <span th:text="#{admin.console.toShip}"></span><strong th:text="${statShip}">0</strong>
-                            <small th:text="#{admin.console.foot.ship}"></small><span class="office-queue-arrow" aria-hidden="true">↗</span>
-                        </a>
-                        <a class="office-queue office-queue--care" th:href="@{/admin/service(status='open')}">
-                            <svg aria-hidden="true" viewBox="0 0 16 16"><use href="#i-chat"/></svg>
-                            <span th:text="#{admin.top.awaitingReply}"></span><strong th:text="${statSupport}">0</strong>
-                            <small th:text="#{admin.office.careHint}"></small><span class="office-queue-arrow" aria-hidden="true">↗</span>
-                        </a>
-                        <a class="office-queue office-queue--stock" th:href="@{/admin/products(filter='low')}">
-                            <svg aria-hidden="true" viewBox="0 0 16 16"><use href="#i-stock"/></svg>
-                            <span th:text="#{admin.console.low}"></span><strong th:text="${statLow}">0</strong>
-                            <small th:text="#{admin.office.lowHint}"></small><span class="office-queue-arrow" aria-hidden="true">↗</span>
-                        </a>
+                <section class="desk-board" aria-labelledby="desk-board-title">
+                    <header class="desk-board__head"><h2 id="desk-board-title" th:text="#{admin.office.actions}">处理清单</h2>
+                        <p th:text="#{admin.desk.queueNote}"></p></header>
+                    <div class="desk-lanes">
+                        <section th:replace="~{:: workLane('ship', #{admin.console.toShip}, ${statShip}, ${workboard.shipping}, @{/admin/orders(status='PAID')}, #{admin.desk.oldestPaid}, '#i-box')}"></section>
+                        <section th:replace="~{:: workLane('care', #{admin.top.awaitingReply}, ${statSupport}, ${workboard.enquiries}, @{/admin/service(status='open')}, #{admin.desk.oldestReply}, '#i-chat')}"></section>
+                        <section th:replace="~{:: workLane('stock', #{admin.console.low}, ${statLow}, ${workboard.stock}, @{/admin/products(filter='low')}, #{admin.desk.lowestStock}, '#i-stock')}"></section>
                     </div>
                 </section>
-                <div class="office-panels">
-                    <section class="office-panel" aria-labelledby="office-action-title">
-                        <header class="office-heading"><h2 id="office-action-title" th:text="#{admin.office.actions}">处理清单</h2></header>
-                        <ul class="office-list" th:unless="${needs.isEmpty()}">
-                            <li th:each="item : ${needs}"><a th:href="${item.href}">
-                                <span class="office-badge" th:text="${item.label}"></span>
-                                <span><strong th:text="${item.title}"></strong><small th:text="${item.detail}"></small></span>
-                                <svg aria-hidden="true" viewBox="0 0 16 16"><use href="#i-arrow"/></svg>
-                            </a></li>
-                        </ul>
-                        <p class="office-empty" th:if="${needs.isEmpty()}" th:text="#{admin.office.clear}"></p>
-                    </section>
-                    <section class="office-panel" aria-labelledby="office-style-title">
-                        <header class="office-heading"><h2 id="office-style-title" th:text="#{admin.office.styles}">商品状态</h2>
-                            <a class="office-link" th:href="@{/admin/products/new}" th:text="#{admin.office.newStyle}">新增款式</a></header>
+                <section class="desk-catalogue" aria-labelledby="desk-catalogue-title">
+                    <div class="desk-feature" th:if="${featured != null}">
+                        <div class="desk-feature__image" th:if="${featured.coverImage != null and !featured.coverImage.isBlank()}">
+                            <img th:src="@{|/${featured.coverImage}|}" th:alt="${featured.sku}" loading="lazy" onerror="this.hidden=true"/>
+                        </div>
+                        <div><p class="desk-kicker" th:text="${featured.sku}"></p><h2 th:text="${tr.t(featured.name)}"></h2>
+                            <a class="office-link" th:href="@{/admin/products(kw=${featured.sku})}" th:text="#{admin.action.view}"></a></div>
+                    </div>
+                    <div class="desk-catalogue__body">
+                        <header class="office-heading"><h2 id="desk-catalogue-title" th:text="#{admin.office.styles}">商品状态</h2></header>
                         <div class="office-stock"><a th:href="@{/admin/products(filter='live')}"><span th:text="#{admin.console.published}"></span><b th:text="${statLive}">0</b></a>
                             <a th:href="@{/admin/products(filter='draft')}"><span th:text="#{admin.console.draft}"></span><b th:text="${statDraft}">0</b></a></div>
-                        <div class="office-feature" th:if="${featured != null}">
-                            <img th:if="${featured.coverImage != null and !featured.coverImage.isBlank()}" th:src="@{|/${featured.coverImage}|}" th:alt="${featured.sku}" loading="lazy" onerror="this.hidden=true"/>
-                            <div><small th:text="${featured.sku}"></small><strong th:text="${tr.t(featured.name)}"></strong>
-                                <a class="office-link" th:href="@{/admin/products(kw=${featured.sku})}" th:text="#{admin.action.view}"></a></div>
-                        </div>
+                        <p class="desk-recent-caption" th:unless="${recent.isEmpty()}" th:text="#{admin.desk.recent}"></p>
                         <ul class="office-recent" th:unless="${recent.isEmpty()}">
                             <li th:each="r : ${recent}"><a th:href="@{/admin/products/{id}/edit(id=${r.id})}">
                                 <span><strong th:text="${tr.t(r.name)}"></strong><small th:text="${r.sku}"></small></span>
                                 <small th:text="${r.time}"></small><span class="office-badge" th:text="${r.status}"></span></a></li>
                         </ul>
-                    </section>
-                </div>
+                    </div>
+                </section>
                 <section class="office-modules" aria-labelledby="office-module-title">
                     <header class="office-heading"><h2 id="office-module-title" th:text="#{admin.office.modules}">工作入口</h2></header>
                     <div class="office-module-list">
@@ -86,6 +68,27 @@
         </main>
     </div>
 </div>
+<th:block th:remove="all">
+    <section th:fragment="workLane(kind, title, total, items, target, orderLabel, glyph)" class="desk-lane" th:attr="data-queue=${kind}">
+        <header class="desk-lane__head">
+            <span class="desk-lane__icon"><svg aria-hidden="true" viewBox="0 0 16 16"><use th:href="${glyph}"/></svg></span>
+            <div><h3 th:text="${title}"></h3><p th:text="${orderLabel}"></p></div>
+            <strong class="desk-count" th:text="${total}">0</strong>
+        </header>
+        <p class="desk-empty" th:if="${items.isEmpty()}" th:text="#{admin.desk.empty}"></p>
+        <ul class="desk-item-list" th:unless="${items.isEmpty()}">
+            <li th:each="item : ${items}"><a class="desk-item" th:href="${item.href}">
+                <img th:if="${item.image != null and !item.image.isBlank()}" th:src="@{|/${item.image}|}" alt="" loading="lazy" onerror="this.hidden=true"/>
+                <span class="desk-item__copy"><small th:text="${item.reference}"></small>
+                    <strong th:text="${tr.t(item.title)}"></strong></span>
+                <span class="desk-item__data"><span th:text="${item.detail}"></span>
+                    <time th:if="${item.datetime != null}" th:datetime="${item.datetime}" th:title="${item.datetime}" th:text="${item.timeLabel}"></time></span>
+                <span aria-hidden="true" class="desk-item__arrow">↗</span>
+            </a></li>
+        </ul>
+        <footer><a th:href="${target}"><span th:text="#{admin.desk.openQueue}"></span><span aria-hidden="true">→</span></a></footer>
+    </section>
+</th:block>
 <div th:replace="~{fragments :: icons}"></div>
 <script th:replace="~{fragments :: shellJs}"></script>
 </body>

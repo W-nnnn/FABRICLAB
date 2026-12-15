@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag()}">
 <head th:replace="~{fragments :: head('admin.svc.title')}"></head>
-<body class="care-ops" th:with="en=${#locale.language == 'en'}">
+<body class="care-ops care-ops--support-list" th:with="en=${#locale.language == 'en'}">
 <link rel="stylesheet" th:href="@{/css/care-ops.css}" />
 <a class="skip" href="#main" th:text="#{admin.skip}">跳到主要内容</a>
 <div class="shell">
@@ -14,33 +14,34 @@
                 <div th:replace="~{fragments :: notice}"></div>
                 <header class="ops-hero">
                     <div>
-                        <div class="ops-kicker"><span>02</span><span th:text="#{admin.nav.clients}">顾客</span></div>
+                        <div class="ops-kicker" th:text="${en} ? 'CUSTOMER CARE' : '顾客服务工作台'">顾客服务工作台</div>
                         <h1 th:text="#{admin.svc.title}">客服咨询</h1>
-                        <p th:text="#{admin.svc.note}">会员的选购咨询与客服回复在同一条对话里，按最后活动倒序。</p>
+                        <p th:text="${en} ? 'Handle waiting conversations first, or look up previous enquiries.' : '优先处理待回复会话，也可检索已回复和已关闭的咨询。'">优先处理待回复会话，也可检索已回复和已关闭的咨询。</p>
                     </div>
-                    <a class="btn btn--line" th:href="@{/admin/orders}">
-                        <span th:text="#{admin.order.title}">订单管理</span><span aria-hidden="true">↗</span>
-                    </a>
+                    <a class="ops-crosslink" th:href="@{/admin/orders}"><span th:text="#{admin.order.title}">订单管理</span><span aria-hidden="true">↗</span></a>
                 </header>
 
-                <nav class="ops-queue ops-queue--support" th:aria-label="#{admin.svc.colStatus}">
-                    <a class="ops-queue__item ops-queue__item--active" th:href="@{/admin/service(kw=${kw},status='open',size=${pageSize})}"
-                       th:aria-current="${status == 'open'} ? 'true' : null">
-                        <span th:text="#{admin.svc.status.open}">待回复</span><strong th:text="${result.openCount}">2</strong>
-                    </a>
-                    <a class="ops-queue__item" th:href="@{/admin/service(kw=${kw},status='all',size=${pageSize})}"
-                       th:aria-current="${status == 'all'} ? 'true' : null">
-                        <span th:text="#{admin.svc.filterAll}">全部</span><strong th:text="${result.allCount}">4</strong>
-                    </a>
-                    <a class="ops-queue__item" th:href="@{/admin/service(kw=${kw},status='replied',size=${pageSize})}"
-                       th:aria-current="${status == 'replied'} ? 'true' : null">
-                        <span th:text="#{admin.svc.status.replied}">已回复</span><strong th:text="${result.repliedCount}">1</strong>
-                    </a>
-                    <a class="ops-queue__item" th:href="@{/admin/service(kw=${kw},status='closed',size=${pageSize})}"
-                       th:aria-current="${status == 'closed'} ? 'true' : null">
-                        <span th:text="#{admin.svc.status.closed}">已关闭</span><strong th:text="${result.closedCount}">1</strong>
-                    </a>
-                </nav>
+                <div class="ops-inbox-desk">
+                    <nav class="ops-mailboxes" th:aria-label="#{admin.svc.colStatus}">
+                        <p class="ops-mailboxes__label" th:text="${en} ? 'Inbox' : '收件箱'">收件箱</p>
+                        <a class="ops-mailbox ops-mailbox--work" th:href="@{/admin/service(kw=${kw},status='open',size=${pageSize})}"
+                           th:aria-current="${status == 'open'} ? 'true' : null">
+                            <span th:text="#{admin.svc.status.open}">待回复</span><strong th:text="${result.openCount}">2</strong>
+                        </a>
+                        <a class="ops-mailbox" th:href="@{/admin/service(kw=${kw},status='all',size=${pageSize})}"
+                           th:aria-current="${status == 'all'} ? 'true' : null">
+                            <span th:text="#{admin.svc.filterAll}">全部</span><strong th:text="${result.allCount}">4</strong>
+                        </a>
+                        <p class="ops-mailboxes__label" th:text="${en} ? 'Processed' : '已处理'">已处理</p>
+                        <a class="ops-mailbox" th:href="@{/admin/service(kw=${kw},status='replied',size=${pageSize})}"
+                           th:aria-current="${status == 'replied'} ? 'true' : null">
+                            <span th:text="#{admin.svc.status.replied}">已回复</span><strong th:text="${result.repliedCount}">1</strong>
+                        </a>
+                        <a class="ops-mailbox" th:href="@{/admin/service(kw=${kw},status='closed',size=${pageSize})}"
+                           th:aria-current="${status == 'closed'} ? 'true' : null">
+                            <span th:text="#{admin.svc.status.closed}">已关闭</span><strong th:text="${result.closedCount}">1</strong>
+                        </a>
+                    </nav>
 
                 <section class="ops-panel" aria-labelledby="inbox-title">
                     <header class="ops-panel__head ops-panel__head--tools">
@@ -68,32 +69,14 @@
                         <a class="btn btn--sm" th:href="@{/admin/service(size=${pageSize})}" th:text="#{admin.action.clear}">清除</a>
                     </div>
 
-                    <ul class="ops-inbox" role="list" th:unless="${result.total == 0}">
-                        <li th:each="r : ${result.rows}">
-                            <a class="ops-inbox__row" th:classappend="${r.status == 'OPEN'} ? 'ops-inbox__row--work'"
-                               th:href="@{/admin/service/{id}(id=${r.id},returnTo=${listUrl})}">
-                                <div class="ops-inbox__main">
-                                    <div class="ops-meta">
-                                        <span class="num" th:text="${r.threadNo}">FL-S…</span>
-                                        <span th:text="#{__${r.categoryKey}__}">尺码版型</span>
-                                    </div>
-                                    <strong th:text="${r.subject}">咨询主题</strong>
-                                    <span class="ops-inbox__snippet" th:text="${r.lastSnippet}">最后一条消息摘要</span>
-                                </div>
-                                <div class="ops-inbox__customer">
-                                    <span class="ops-avatar" aria-hidden="true" th:text="${#strings.substring(tr.t(r.displayName),0,1)}">林</span>
-                                    <span th:text="${r.username}">alice</span>
-                                </div>
-                                <div class="ops-inbox__activity">
-                                    <span class="tag ops-tag" th:classappend="${r.status == 'OPEN'} ? 'ops-tag--work' : (${r.status == 'REPLIED'} ? 'tag--done' : 'tag--end')"
-                                          th:text="#{__${r.statusKey}__}">待回复</span>
-                                    <span class="ops-subline num" th:text="${r.activityText}">2026.11.15 20:10</span>
-                                    <span class="ops-subline" th:text="#{admin.svc.msgCount(${r.messageCount})}">3 条消息</span>
-                                </div>
-                                <span class="ops-inbox__arrow" aria-hidden="true">→</span>
-                            </a>
-                        </li>
-                    </ul>
+                    <section class="ops-inbox-group ops-inbox-group--work" th:unless="${#lists.isEmpty(openRows)}" aria-labelledby="inbox-open-title">
+                        <h3 id="inbox-open-title" th:text="#{admin.svc.status.open}">待回复</h3>
+                        <ul th:replace="~{support :: inboxRows(${openRows}, ${listUrl})}"></ul>
+                    </section>
+                    <section class="ops-inbox-group" th:unless="${#lists.isEmpty(handledRows)}" aria-labelledby="inbox-processed-title">
+                        <h3 id="inbox-processed-title" th:text="${en} ? 'Processed' : '已处理'">已处理</h3>
+                        <ul th:replace="~{support :: inboxRows(${handledRows}, ${listUrl})}"></ul>
+                    </section>
 
                     <div class="pager ops-pager" th:unless="${result.total == 0}">
                         <div class="pager__info" th:text="#{admin.svc.pager(${result.total},${currentPage},${result.pages})}">共 4 条</div>
@@ -120,10 +103,33 @@
                         </form>
                     </div>
                 </section>
+                </div>
             </div>
         </main>
     </div>
 </div>
+<th:block th:remove="all">
+    <ul class="ops-inbox" role="list" th:fragment="inboxRows(rows, listUrl)">
+        <li th:each="r : ${rows}">
+            <a class="ops-inbox__row" th:classappend="${r.status == 'OPEN'} ? 'ops-inbox__row--work'"
+               th:href="@{/admin/service/{id}(id=${r.id},returnTo=${listUrl})}">
+                <span class="ops-avatar" aria-hidden="true" th:text="${#strings.substring(tr.t(r.displayName),0,1)}">林</span>
+                <span class="ops-inbox__main">
+                    <span class="ops-meta"><b th:text="${r.username}">alice</b><span th:text="#{__${r.categoryKey}__}">尺码版型</span><span class="num" th:text="${r.threadNo}">FL-S…</span></span>
+                    <strong th:text="${r.subject}">咨询主题</strong>
+                    <span class="ops-inbox__snippet" th:text="${r.lastSnippet}">最后一条消息摘要</span>
+                </span>
+                <span class="ops-inbox__activity">
+                    <span class="tag ops-tag" th:classappend="${r.status == 'OPEN'} ? 'ops-tag--work' : (${r.status == 'REPLIED'} ? 'tag--done' : 'tag--end')"
+                          th:text="#{__${r.statusKey}__}">待回复</span>
+                    <span class="ops-subline num" th:text="${r.activityText}">2026.11.15 20:10</span>
+                    <span class="ops-subline" th:text="#{admin.svc.msgCount(${r.messageCount})}">3 条消息</span>
+                </span>
+                <span class="ops-inbox__arrow" aria-hidden="true">→</span>
+            </a>
+        </li>
+    </ul>
+</th:block>
 <div th:replace="~{fragments :: icons}"></div>
 <script th:replace="~{fragments :: shellJs}"></script>
 </body>

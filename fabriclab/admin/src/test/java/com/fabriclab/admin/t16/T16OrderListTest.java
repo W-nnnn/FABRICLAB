@@ -157,6 +157,11 @@ class T16OrderListTest {
         assertEquals(1, scoped.paidCount());
         assertEquals(userId, orders.view("T16-L-PA1").buyerId());
         assertTrue(console.dashboard().needs().stream().anyMatch(need -> need.href().equals("/admin/orders?status=PAID")));
+        var queue = console.workboard().shipping();
+        assertTrue(queue.size() <= 5);
+        assertTrue(queue.stream().noneMatch(row -> row.reference().equals("T16-L-P1")));
+        assertEquals(queue.stream().map(com.fabriclab.admin.service.ConsoleService.WorkItem::datetime).sorted().toList(),
+                queue.stream().map(com.fabriclab.admin.service.ConsoleService.WorkItem::datetime).toList());
         assertEquals(0, orders.page(OrderQuery.of("T16-L-PA1", null, 1, 20), Long.MAX_VALUE).total());
     }
 

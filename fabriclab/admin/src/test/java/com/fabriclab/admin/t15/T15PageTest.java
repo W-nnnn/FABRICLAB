@@ -14,6 +14,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
+import java.net.URI;
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
@@ -72,7 +74,11 @@ class T15PageTest {
     }
 
     private String html(String path, Session s) throws Exception {
-        MvcResult r = mvc.perform(get(path).session(s.session())).andReturn();
+        return html(URI.create(path), s);
+    }
+
+    private String html(URI uri, Session s) throws Exception {
+        MvcResult r = mvc.perform(get(uri).session(s.session())).andReturn();
         assertEquals(200, r.getResponse().getStatus());
         return r.getResponse().getContentAsString(StandardCharsets.UTF_8);
     }
@@ -184,6 +190,64 @@ class T15PageTest {
         String html = html("/admin/users/" + id, s);
         assertTrue(html.contains("该账号已是当前状态"), "重复停用应提示当前状态");
         assertTrue(html.contains("已停用"));
+    }
+
+    @Test
+    void batchAndRowActionsPreserveDirectoryFilters() throws Exception {
+        Session s = login();
+        String directory = "/admin/users?kw=t15web&status=enabled&page=1&size=10";
+        String list = html(directory, s);
+        assertTrue(list.contains("账号启停待办"));
+        assertTrue(list.contains("顾客账号档案"));
+
+        MvcResult batch = mvc.perform(post("/admin/users/batch").session(s.session())
+                .param("_csrf", s.csrf()).param("returnTo", directory)
+                .param("ids", String.valueOf(id), String.valueOf(id)).param("target", "DISABLED")).andReturn();
+        assertEquals(directory, batch.getResponse().getRedirectedUrl());
+        assertEquals("已处理: 1 · 无需变更: 0 · 未处理: 0", batch.getFlashMap().get("notice"));
+        assertEquals("DISABLED", jdbc.queryForObject("SELECT status FROM store_user WHERE id = ?", String.class, id));
+        assertTrue(html(directory, s).contains("没有符合条件的账号"));
+
+        String disabled = "/admin/users?kw=t15web&status=disabled&page=1&size=10";
+        MvcResult row = mvc.perform(post("/admin/users/" + id + "/status").session(s.session())
+                .param("_csrf", s.csrf()).param("returnTo", disabled)
+                .param("origin", "list").param("target", "ENABLED")).andReturn();
+        assertEquals(disabled, row.getResponse().getRedirectedUrl());
+        assertEquals("ENABLED", jdbc.queryForObject("SELECT status FROM store_user WHERE id = ?", String.class, id));
+    }
+
+    @Test
+    void detailSaveAndResetKeepSafeDirectoryContext() throws Exception {
+        Session s = login();
+        String detail = "/admin/users/" + id;
+        String directory = "/admin/users?kw=t15%2Bweb&status=disabled&page=2&size=50";
+        MvcResult save = mvc.perform(post(detail).session(s.session())
+                .param("_csrf", s.csrf()).param("returnTo", directory)
+                .param("displayName", "T15 上下文")).andReturn();
+        URI location = URI.create(save.getResponse().getRedirectedUrl());
+        assertEquals(detail, location.getPath());
+        assertEquals("returnTo=" + directory, URLDecoder.decode(location.getRawQuery(), StandardCharsets.UTF_8));
+        String rendered = html(location, s);
+        assertTrue(rendered.contains("T15 上下文"));
+        assertTrue(rendered.contains(directory.replace("&", "&amp;")));
+        assertTrue(rendered.contains("/admin/orders?userId=" + id));
+
+        MvcResult reset = mvc.perform(post(detail + "/password").session(s.session())
+                .param("_csrf", s.csrf()).param("returnTo", directory).param("origin", "detail")).andReturn();
+        assertEquals(location.toASCIIString(), reset.getResponse().getRedirectedUrl());
+        assertTrue(html(location, s).contains("口令已重置为统一初始口令"));
+    }
+
+    @Test
+    void unsafeDirectoryReturnFallsBackToUnfilteredDirectory() throws Exception {
+        Session s = login();
+        for (String unsafe : new String[] {"//example.invalid/admin/users", "/admin/orders", "/admin/users?page=0",
+                "/admin/users?size=99", "/admin/users?status=enabled&status=disabled", "/admin/users?other=1",
+                "/admin/users?kw=t15%0D%0A", "/admin/users?status=enabled#fragment"}) {
+            MvcResult invalid = mvc.perform(post("/admin/users/batch").session(s.session())
+                    .param("_csrf", s.csrf()).param("returnTo", unsafe)).andReturn();
+            assertEquals("/admin/users", invalid.getResponse().getRedirectedUrl(), unsafe);
+        }
     }
 
     @Test
