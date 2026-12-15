@@ -3,176 +3,89 @@
 <head th:replace="~{fragments :: head('admin.console.title')}"></head>
 <body>
 <a class="skip" href="#main" th:text="#{admin.skip}">跳到主要内容</a>
-
 <div class="shell">
     <div th:replace="~{fragments :: side('console')}"></div>
     <div class="scrim" id="scrim"></div>
-
     <div class="wrap">
         <div th:replace="~{fragments :: topbar(#{admin.nav.overview}, #{admin.console.title}, @{/admin/console})}"></div>
-
         <main class="main main--console" id="main">
-            <div class="page console">
+            <div class="page office">
                 <div th:replace="~{fragments :: notice}"></div>
-
-                <div class="ph">
-                    <div>
-                        <div class="ph__eyebrow"><em>01</em><span th:text="#{admin.nav.overview}">概览</span></div>
-                        <h1 th:text="#{admin.console.title}">控制台</h1>
-                        <p th:text="${statShip + statLow + statSupport > 0} ? #{admin.console.todo(${statShip},${statLow},${statSupport})} : #{admin.console.todoNone}">今日待办：1 笔待发货、3 款低库存</p>
+                <header class="office-intro">
+                    <div><p class="office-kicker"><span>FABRICLAB</span> / <span th:text="#{admin.nav.overview}"></span></p>
+                        <h1 th:text="#{admin.office.title}">运营工作台</h1>
+                        <p th:text="#{admin.office.lead}">先处理履约、咨询与库存，再进入各项维护。</p>
                     </div>
-                    <div class="ph__act"><span class="ph__count" th:text="${today}">2026.11.14</span></div>
-                </div>
-
-                <div class="hero" th:if="${featured != null}">
-                    <div class="hero__txt">
-                        <h2 th:text="${tr.t(featured.name)}">山羊绒高领衫 · 燕麦</h2>
-                        <p th:text="${tr.t(featured.summary)}">内蒙古山羊绒，12 针织造。</p>
-                        <div class="hero__meta">
-                            <div><b th:text="${featured.sku}">FL-HM-01A</b><small th:text="#{admin.console.hero.sku}">款号</small></div>
-                            <div><b th:text="'¥' + ${#numbers.formatDecimal(featured.price,1,0)}">¥1,280</b><small th:text="#{admin.console.hero.retail}">RETAIL</small></div>
-                            <div><b th:text="${featured.stock}">18</b><small th:text="#{admin.console.hero.stock}">在库</small></div>
-                            <div><b th:text="${featured.statusLabel}">已上架</b><small th:text="#{admin.console.hero.status}">STATUS</small></div>
+                    <div class="office-date"><span th:text="#{admin.office.snapshot}">本次查询</span><time th:text="${today}"></time></div>
+                </header>
+                <section class="office-priorities" aria-labelledby="office-tasks">
+                    <header class="office-heading"><h2 id="office-tasks" th:text="#{admin.console.needs}">待处理</h2>
+                        <span th:text="#{admin.office.liveData}">按当前数据统计</span></header>
+                    <div class="office-queues">
+                        <a class="office-queue office-queue--ship" th:href="@{/admin/orders(status='PAID')}">
+                            <svg aria-hidden="true" viewBox="0 0 16 16"><use href="#i-box"/></svg>
+                            <span th:text="#{admin.console.toShip}"></span><strong th:text="${statShip}">0</strong>
+                            <small th:text="#{admin.console.foot.ship}"></small><span class="office-queue-arrow" aria-hidden="true">↗</span>
+                        </a>
+                        <a class="office-queue office-queue--care" th:href="@{/admin/service(status='open')}">
+                            <svg aria-hidden="true" viewBox="0 0 16 16"><use href="#i-chat"/></svg>
+                            <span th:text="#{admin.top.awaitingReply}"></span><strong th:text="${statSupport}">0</strong>
+                            <small th:text="#{admin.office.careHint}"></small><span class="office-queue-arrow" aria-hidden="true">↗</span>
+                        </a>
+                        <a class="office-queue office-queue--stock" th:href="@{/admin/products(filter='low')}">
+                            <svg aria-hidden="true" viewBox="0 0 16 16"><use href="#i-stock"/></svg>
+                            <span th:text="#{admin.console.low}"></span><strong th:text="${statLow}">0</strong>
+                            <small th:text="#{admin.office.lowHint}"></small><span class="office-queue-arrow" aria-hidden="true">↗</span>
+                        </a>
+                    </div>
+                </section>
+                <div class="office-panels">
+                    <section class="office-panel" aria-labelledby="office-action-title">
+                        <header class="office-heading"><h2 id="office-action-title" th:text="#{admin.office.actions}">处理清单</h2></header>
+                        <ul class="office-list" th:unless="${needs.isEmpty()}">
+                            <li th:each="item : ${needs}"><a th:href="${item.href}">
+                                <span class="office-badge" th:text="${item.label}"></span>
+                                <span><strong th:text="${item.title}"></strong><small th:text="${item.detail}"></small></span>
+                                <svg aria-hidden="true" viewBox="0 0 16 16"><use href="#i-arrow"/></svg>
+                            </a></li>
+                        </ul>
+                        <p class="office-empty" th:if="${needs.isEmpty()}" th:text="#{admin.office.clear}"></p>
+                    </section>
+                    <section class="office-panel" aria-labelledby="office-style-title">
+                        <header class="office-heading"><h2 id="office-style-title" th:text="#{admin.office.styles}">商品状态</h2>
+                            <a class="office-link" th:href="@{/admin/products/new}" th:text="#{admin.office.newStyle}">新增款式</a></header>
+                        <div class="office-stock"><a th:href="@{/admin/products(filter='live')}"><span th:text="#{admin.console.published}"></span><b th:text="${statLive}">0</b></a>
+                            <a th:href="@{/admin/products(filter='draft')}"><span th:text="#{admin.console.draft}"></span><b th:text="${statDraft}">0</b></a></div>
+                        <div class="office-feature" th:if="${featured != null}">
+                            <img th:if="${featured.coverImage != null and !featured.coverImage.isBlank()}" th:src="@{|/${featured.coverImage}|}" th:alt="${featured.sku}" loading="lazy" onerror="this.hidden=true"/>
+                            <div><small th:text="${featured.sku}"></small><strong th:text="${tr.t(featured.name)}"></strong>
+                                <a class="office-link" th:href="@{/admin/products(kw=${featured.sku})}" th:text="#{admin.action.view}"></a></div>
                         </div>
-                    </div>
-                    <div class="hero__vis">
-                        <img th:src="@{|/${featured.coverImage}|}" th:alt="${featured.sku}" loading="lazy"
-                             onerror="if(!this.dataset.f){this.dataset.f=1;this.src='/images/logo.png'}" />
-                    </div>
+                        <ul class="office-recent" th:unless="${recent.isEmpty()}">
+                            <li th:each="r : ${recent}"><a th:href="@{/admin/products/{id}/edit(id=${r.id})}">
+                                <span><strong th:text="${tr.t(r.name)}"></strong><small th:text="${r.sku}"></small></span>
+                                <small th:text="${r.time}"></small><span class="office-badge" th:text="${r.status}"></span></a></li>
+                        </ul>
+                    </section>
                 </div>
-
-                <div class="stats">
-                    <div class="stat">
-                        <div class="stat__k"><span th:text="#{admin.console.published}">在售款号</span><s>LIVE</s></div>
-                        <div class="stat__v"><span class="stat__num" th:text="${statLive}">52</span><small th:text="#{admin.console.unit.style}">款</small></div>
-                        <div class="stat__n" th:text="#{admin.prod.f.statusHint}">在售状态在用户端可见</div>
+                <section class="office-modules" aria-labelledby="office-module-title">
+                    <header class="office-heading"><h2 id="office-module-title" th:text="#{admin.office.modules}">工作入口</h2></header>
+                    <div class="office-module-list">
+                        <a th:each="module : ${modules}" th:if="${module.implemented}" th:href="${module.path}">
+                            <strong th:text="${module.name}"></strong><span th:text="${module.scope}"></span><span aria-hidden="true">↗</span>
+                        </a>
                     </div>
-                    <div class="stat">
-                        <div class="stat__k"><span th:text="#{admin.console.draft}">草稿款号</span><s>DRAFT</s></div>
-                        <div class="stat__v"><span class="stat__num" th:text="${statDraft}">6</span><small th:text="#{admin.console.unit.style}">款</small></div>
-                        <div class="stat__n" th:text="#{admin.console.foot.draft}">后台可见</div>
-                    </div>
-                    <div class="stat">
-                        <div class="stat__k"><span th:text="#{admin.console.low}">低库存</span><s>&le; 3</s></div>
-                        <div class="stat__v"><span class="stat__num" th:text="${statLow}">2</span><small th:text="#{admin.console.unit.style}">款</small></div>
-                        <div class="stat__n" th:text="#{admin.console.foot.low}">建议尽快补货</div>
-                    </div>
-                    <div class="stat">
-                        <div class="stat__k"><span th:text="#{admin.console.toShip}">待发货</span><s>PAID</s></div>
-                        <div class="stat__v"><span class="stat__num" th:text="${statShip}">2</span><small th:text="#{admin.console.unit.order}">笔</small></div>
-                        <div class="stat__n" th:text="#{admin.console.foot.ship}">已支付未发出</div>
-                    </div>
-                </div>
-
-                <div class="cols">
-                    <div>
-                        <section class="block">
-                            <div class="block__head">
-                                <span class="block__no">01</span>
-                                <div>
-                                    <h2 th:text="#{admin.console.needs}">待处理</h2>
-                                    <p th:text="#{admin.console.modulesNote}">按状态实时查出，处理完自动消失。</p>
-                                </div>
-                            </div>
-                            <ul class="ledger">
-                                <li th:each="item : ${needs}">
-                                    <a th:href="${item.href}">
-                                        <span class="tag" th:classappend="${item.accent} ? 'tag--act'" th:text="${item.label}">草稿</span>
-                                        <span class="ledger__t"><b th:text="${item.title}">6 款仍是草稿</b>
-                                            <small th:text="${item.detail}">补齐面料与工艺后即可上架</small></span>
-                                        <span class="ledger__go">
-                                            <span th:text="#{admin.action.view}">查看</span>
-                                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 8h10M9.4 4.4L13 8l-3.6 3.6"/></svg>
-                                        </span>
-                                    </a>
-                                </li>
-                            </ul>
-                            <p class="empty-note" th:if="${#lists.isEmpty(needs)}" th:text="#{admin.prod.emptyDataText}">暂无待处理事项。</p>
-                        </section>
-
-                        <section class="block">
-                            <div class="block__head">
-                                <span class="block__no">02</span>
-                                <div>
-                                    <h2 th:text="#{admin.console.recent}">最近上架</h2>
-                                    <p th:text="#{admin.console.modulesNote}">按更新时间倒序取三条。</p>
-                                </div>
-                            </div>
-                            <ul class="recent">
-                                <li th:each="r : ${recent}">
-                                    <span class="recent__t" th:text="${r.time}">28 分钟前</span>
-                                    <span class="recent__n"><a th:href="@{/admin/products/{id}/edit(id=${r.id})}" th:text="${r.sku}">FL-HM-01A</a>
-                                        <span th:text="${tr.t(r.name)}">山羊绒高领衫</span></span>
-                                    <span class="tag" th:classappend="${r.live} ? 'tag--live'" th:text="${r.status}">在售</span>
-                                </li>
-                            </ul>
-                        </section>
-
-                        <section class="block">
-                            <div class="block__head">
-                                <span class="block__no">03</span>
-                                <div>
-                                    <h2 th:text="#{admin.console.modules}">后台模块范围</h2>
-                                    <p th:text="#{admin.console.modulesNote}">入口随对应模块任务启用。</p>
-                                </div>
-                            </div>
-                            <div class="tblwrap">
-                                <table class="tbl" style="min-width:0">
-                                    <thead><tr>
-                                        <th th:text="#{admin.console.module}">模块</th>
-                                        <th th:text="#{admin.console.scope}">维护内容</th>
-                                        <th th:text="#{admin.console.state}">状态</th>
-                                    </tr></thead>
-                                    <tbody>
-                                    <tr th:each="module : ${modules}">
-                                        <td>
-                                            <a th:if="${module.implemented}" th:href="${module.path}" th:text="${module.name}">分类与商品</a>
-                                            <span th:unless="${module.implemented}" th:text="${module.name}">库存与相册</span>
-                                        </td>
-                                        <td th:text="${module.scope}">维护内容</td>
-                                        <td><span class="tag" th:classappend="${module.implemented} ? 'tag--live'"
-                                                  th:text="${module.implemented} ? #{admin.state.enabled} : #{admin.state.disabled}">未启用</span></td>
-                                    </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                            <p class="empty-note" th:if="${#lists.isEmpty(modules)}" th:text="#{admin.console.empty}">当前版本未交付后台模块入口。</p>
-                        </section>
-                    </div>
-
-                    <aside class="aside-col">
-                        <div class="aside-sec">
-                            <h3 th:text="#{admin.console.identity}">登录身份</h3>
-                            <dl class="facts">
-                                <dt th:text="#{admin.console.username}">账号</dt>
-                                <dd th:text="${currentAdmin != null ? currentAdmin.username : '—'}">admin</dd>
-                                <dt th:text="#{admin.console.displayName}">显示名</dt>
-                                <dd th:text="${currentAdmin != null ? currentAdmin.displayName : '—'}">平台管理员</dd>
-                                <dt th:text="#{admin.console.role}">角色</dt><dd>ADMIN</dd>
-                                <dt th:text="#{admin.console.signinAt}">本次登录</dt>
-                                <dd th:text="${signinAt != null ? signinAt : '—'}">—</dd>
-                            </dl>
-                        </div>
-                        <details class="aside-sec aside-fold">
-                            <summary th:text="#{admin.console.system}">系统信息</summary>
-                            <dl class="facts">
-                                <dt th:text="#{admin.console.port}">服务端口</dt><dd>8081</dd>
-                                <dt th:text="#{admin.console.prefix}">路径前缀</dt><dd>/admin</dd>
-                                <dt th:text="#{admin.console.database}">数据库</dt><dd th:text="#{admin.console.connected}">连接正常</dd>
-                                <dt th:text="#{admin.console.csrfOn}">CSRF</dt><dd th:text="#{admin.state.enabled}">已启用</dd>
-                                <dt th:text="#{admin.console.cookie}">会话 Cookie</dt><dd th:text="#{admin.console.cookieValue}">ADMINSESSION</dd>
-                                <dt th:text="#{admin.console.timeout}">空闲超时</dt><dd th:text="#{admin.console.timeoutValue}">30 分钟</dd>
-                                <dt th:text="#{admin.console.access}">访问检查</dt><dd th:text="#{admin.console.accessValue}">每次请求复核</dd>
-                            </dl>
-                        </details>
-                    </aside>
-                </div>
-
+                </section>
+                <details class="office-session">
+                    <summary><span th:text="#{admin.console.identity}">登录身份</span><b th:text="${currentAdmin != null ? tr.t(currentAdmin.displayName) : '—'}"></b></summary>
+                    <dl><div><dt th:text="#{admin.console.username}"></dt><dd th:text="${currentAdmin != null ? currentAdmin.username : '—'}"></dd></div>
+                        <div><dt th:text="#{admin.console.signinAt}"></dt><dd th:text="${signinAt != null ? signinAt : '—'}"></dd></div>
+                        <div><dt th:text="#{admin.console.session}"></dt><dd th:text="#{admin.console.cookieValue}"></dd></div></dl>
+                </details>
             </div>
         </main>
     </div>
 </div>
-
 <div th:replace="~{fragments :: icons}"></div>
 <script th:replace="~{fragments :: shellJs}"></script>
 </body>

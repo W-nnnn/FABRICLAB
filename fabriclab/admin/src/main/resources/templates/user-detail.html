@@ -1,128 +1,145 @@
 <!DOCTYPE html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag()}">
 <head th:replace="~{fragments :: head('admin.user.editTitle')}"></head>
-<body>
+<body class="member-ops">
+<link rel="stylesheet" th:href="@{/css/member-ops.css}" />
 <a class="skip" href="#main" th:text="#{admin.skip}">跳到主要内容</a>
 <div class="shell">
     <div th:replace="~{fragments :: side('users')}"></div>
     <div class="scrim" id="scrim"></div>
     <div class="wrap">
-        <div th:replace="~{fragments :: topbar(#{admin.nav.clients}, #{admin.nav.accounts}, @{/admin/users})}"></div>
-        <main class="main" id="main">
-            <div class="page">
+        <div th:replace="~{fragments :: topbar(#{admin.nav.accounts}, #{admin.user.editTitle}, @{/admin/users})}"></div>
+        <main class="main member-main" id="main">
+            <div class="page member-page" th:with="name=${#strings.defaultString(tr.t(u.displayName),u.username)}">
                 <div th:replace="~{fragments :: notice}"></div>
 
-                <div class="ph">
+                <header class="member-hero member-hero--profile">
                     <div>
-                        <div class="ph__eyebrow"><em>03</em><span th:text="#{admin.nav.clients}">顾客</span></div>
-                        <h1 th:text="${tr.t(u.displayName)}">林晓</h1>
-                        <p th:text="#{admin.user.detailNote}">用户名与角色为只读；保存、重置、启停三个动作各自提交。</p>
+                        <div class="member-kicker"><span>03</span><span th:text="#{admin.user.editTitle}">账号资料</span></div>
+                        <div class="member-profile-title">
+                            <span class="member-avatar member-avatar--large" aria-hidden="true" th:text="${#strings.substring(name,0,1)}">顾</span>
+                            <div>
+                                <h1 th:text="${name}">顾客</h1>
+                                <div class="member-profile-meta">
+                                    <span th:text="|@${u.username}|">@customer</span><span aria-hidden="true">·</span>
+                                    <span th:text="#{admin.user.roleCustomer}">顾客</span>
+                                    <span class="member-state tag" th:classappend="${u.statusClass}" th:text="${u.statusLabel}">已启用</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="ph__act">
-                        <span class="ph__count" th:text="'@' + ${u.username}">@alice</span>
-                        <a class="btn btn--line" th:href="@{/admin/users}" th:text="#{admin.user.backToList}">返回账号列表</a>
-                    </div>
-                </div>
+                    <a class="member-button" th:href="@{/admin/users}">
+                        <svg class="member-back-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><use href="#i-arrow"/></svg>
+                        <span th:text="#{admin.user.backToList}">返回账号列表</span>
+                    </a>
+                </header>
 
-                <div class="phead">
-                    <span class="uava" th:text="${#strings.substring(tr.t(u.displayName),0,1)}">林</span>
-                    <div class="phead__id">
-                        <span class="sku" th:text="${u.username}">alice</span>
-                        <b th:text="${tr.t(u.displayName)}">林晓</b>
-                        <small th:text="${#messages.msg('admin.user.roleCustomer')} + ' · ' + ${#messages.msg('admin.user.f.created')} + ' ' + ${u.createdAt}">顾客 · 注册 2026.11.10 09:12</small>
-                    </div>
-                    <dl class="phead__facts">
-                        <div><dt th:text="#{admin.user.colOrders}">订单</dt><dd th:text="${u.orderCount}">4</dd></div>
-                        <div><dt th:text="#{admin.user.f.total}">累计金额</dt><dd class="money" th:text="${u.ordersTotal}">¥4,860.00</dd></div>
-                        <div><dt th:text="#{admin.user.colStatus}">状态</dt>
-                            <dd><span class="tag" th:classappend="${u.statusClass}" th:text="${u.statusLabel}">已启用</span></dd></div>
-                    </dl>
-                </div>
+                <dl class="member-overview" th:aria-label="#{admin.user.section.facts}">
+                    <div><dt th:text="#{admin.user.f.orders}">订单</dt><dd class="num">
+                        <a th:if="${u.orderCount > 0}" class="member-link" href="#member-orders" th:text="${u.orderCount}" th:aria-label="#{admin.user.section.orders}">0</a>
+                        <span th:unless="${u.orderCount > 0}" th:text="${u.orderCount}">0</span>
+                    </dd></div>
+                    <div><dt th:text="${isEn} ? 'Total order value' : '累计订单金额'">累计订单金额</dt><dd class="money" th:text="${u.ordersTotal}">¥0.00</dd></div>
+                    <div><dt th:text="#{admin.user.f.created}">注册</dt><dd class="num" th:text="${u.createdAt}">—</dd></div>
+                    <div><dt th:text="#{admin.user.f.updated}">最近更新</dt><dd class="num" th:text="${u.updatedAt}">—</dd></div>
+                </dl>
 
-                <div class="alert alert--err" th:if="${error != null}" role="alert">
-                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" style="flex:none"><use href="#i-alert"/></svg>
+                <div class="alert alert--err member-error" th:if="${error != null}" role="alert">
+                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><use href="#i-alert"/></svg>
                     <span th:text="${error}">错误</span>
                 </div>
 
-                <div class="cols">
-                    <div>
-                        <form id="userForm" method="post" th:action="@{/admin/users/{id}(id=${u.id})}">
-                            <input type="hidden" name="_csrf" th:value="${csrfToken}" />
-                            <input type="hidden" name="username" th:value="${u.username}" />
-                            <input type="hidden" name="role" th:value="${u.role}" />
+                <div class="member-detail-grid">
+                    <div class="member-detail-content">
+                        <section class="member-panel" aria-labelledby="member-profile">
+                            <header class="member-panel__head">
+                                <div>
+                                    <div class="member-kicker"><span>01</span><span th:text="#{admin.user.editTitle}">账号资料</span></div>
+                                    <h2 id="member-profile" th:text="#{admin.user.section.contact}">联系方式</h2>
+                                    <p th:text="#{admin.user.contactNote}">修改资料不会改写历史订单里的收货快照。</p>
+                                </div>
+                            </header>
+                            <form class="member-form" id="userForm" method="post" th:action="@{/admin/users/{id}(id=${u.id})}">
+                                <input type="hidden" name="_csrf" th:value="${csrfToken}" />
+                                <input type="hidden" name="role" th:value="${u.role}" />
+                                <div class="member-form__fields">
+                                    <div class="member-field-grid member-form__identity">
+                                        <div class="field">
+                                            <label for="usernameRo" th:text="#{admin.user.f.username}">用户名</label>
+                                            <input class="ctl ctl--ro" id="usernameRo" name="username" th:value="${u.username}" readonly aria-describedby="usernameHint" />
+                                            <p class="help" id="usernameHint" th:text="#{admin.user.f.usernameHint}">登录名，创建后不可修改</p>
+                                        </div>
+                                        <div class="field">
+                                            <label for="roleRo" th:text="#{admin.user.f.role}">角色</label>
+                                            <input class="ctl ctl--ro" id="roleRo" th:value="#{admin.user.roleCustomer}" readonly aria-describedby="roleHint" />
+                                            <p class="help" id="roleHint" th:text="#{admin.user.f.roleHint}">顾客账号只能登录用户端</p>
+                                        </div>
+                                    </div>
+                                    <div class="field">
+                                        <label for="displayName"><span th:text="#{admin.user.f.displayName}">显示名</span><em aria-hidden="true">*</em></label>
+                                        <input class="ctl" id="displayName" name="displayName" maxlength="50" required aria-describedby="displayNameHint"
+                                               th:value="${form != null ? form.displayName : u.displayName}" th:attr="data-saved-value=${u.displayName ?: ''}" />
+                                        <p class="help" id="displayNameHint" th:text="#{admin.user.f.displayNameHint}">订单与页头展示的名称</p>
+                                    </div>
+                                    <div class="member-field-grid">
+                                        <div class="field">
+                                            <label for="email" th:text="#{admin.user.f.email}">邮箱</label>
+                                            <input class="ctl" id="email" name="email" maxlength="100" inputmode="email" aria-describedby="emailHint"
+                                                   th:value="${form != null ? form.email : u.email}" th:attr="data-saved-value=${u.email ?: ''}" />
+                                            <p class="help" id="emailHint" th:text="#{admin.user.f.emailHint}">可留空；填写时需为有效邮箱</p>
+                                        </div>
+                                        <div class="field">
+                                            <label for="phone" th:text="#{admin.user.f.phone}">电话</label>
+                                            <input class="ctl" id="phone" name="phone" maxlength="30" inputmode="tel" aria-describedby="phoneHint"
+                                                   th:value="${form != null ? form.phone : u.phone}" th:attr="data-saved-value=${u.phone ?: ''}" />
+                                            <p class="help" id="phoneHint" th:text="#{admin.user.f.phoneHint}">可留空；仅数字、空格与 + - ( )</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="member-form__footer">
+                                    <p class="member-form__note" th:text="${isEn} ? 'Saving here does not change access or reset the password.' : '保存资料不会更改账号状态或重置口令。'">保存资料不会更改账号状态或重置口令。</p>
+                                    <p class="member-form__note member-unsaved" id="dirtyMsg" role="status" hidden th:text="${isEn} ? 'Unsaved changes' : '有未保存的修改'">有未保存的修改</p>
+                                    <div class="member-actions">
+                                        <a class="member-button" th:href="@{/admin/users}" th:text="#{admin.action.cancel}">取消</a>
+                                        <button class="member-button member-button--primary" type="submit" th:text="#{admin.action.save}">保存修改</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </section>
 
-                            <section class="block">
-                                <div class="block__head">
-                                    <span class="block__no">01</span>
-                                    <div><h2 th:text="#{admin.user.section.identity}">身份</h2>
-                                        <p th:text="#{admin.user.f.usernameHint}">登录名，创建后不可修改</p></div>
+                        <section class="member-panel member-orders" id="member-orders" aria-labelledby="member-orders-heading">
+                            <header class="member-panel__head">
+                                <div>
+                                    <div class="member-kicker"><span>02</span><span th:text="#{admin.user.colOrders}">订单</span></div>
+                                    <h2 id="member-orders-heading" th:text="#{admin.user.section.orders}">最近订单</h2>
+                                    <p th:text="#{admin.user.ordersNote}">订单为下单时的快照，改资料不会改写历史订单。</p>
                                 </div>
-                                <div class="frow">
-                                    <div class="field">
-                                        <label th:for="usernameRo"><span th:text="#{admin.user.f.username}">用户名</span></label>
-                                        <input class="ctl ctl--ro" id="usernameRo" th:value="${u.username}" readonly />
-                                    </div>
-                                    <div class="field">
-                                        <label th:for="roleRo"><span th:text="#{admin.user.f.role}">角色</span></label>
-                                        <input class="ctl ctl--ro" id="roleRo"
-                                               th:value="#{admin.user.roleCustomer}" readonly />
-                                        <div class="help"><span th:text="#{admin.user.f.roleHint}">顾客账号只能登录用户端</span></div>
-                                    </div>
+                                <div class="member-actions" th:if="${u.orderCount > 0}">
+                                    <span class="member-result" th:text="${isEn} ? |${#lists.size(u.recentOrders)} of ${u.orderCount} shown| : |显示 ${#lists.size(u.recentOrders)} / ${u.orderCount} 笔|">显示 0 / 0 笔</span>
+                                    <a class="member-button member-button--compact" th:href="@{/admin/orders(userId=${u.id})}">
+                                        <span th:text="${isEn} ? 'View all orders' : '查看全部订单'">查看全部订单</span>
+                                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><use href="#i-arrow"/></svg>
+                                    </a>
                                 </div>
-                            </section>
-
-                            <section class="block">
-                                <div class="block__head">
-                                    <span class="block__no">02</span>
-                                    <div><h2 th:text="#{admin.user.section.contact}">联系方式</h2>
-                                        <p th:text="#{admin.user.contactNote}">只影响后台与页头展示，不改写历史订单里的收货快照。</p></div>
-                                </div>
-                                <div class="field">
-                                    <label for="displayName"><span th:text="#{admin.user.f.displayName}">显示名</span><em>*</em></label>
-                                    <input class="ctl" id="displayName" name="displayName" maxlength="50"
-                                           th:value="${form != null ? tr.t(form.displayName) : tr.t(u.displayName)}" />
-                                    <div class="help"><span th:text="#{admin.user.f.displayNameHint}">订单与页头展示的名称</span></div>
-                                </div>
-                                <div class="frow">
-                                    <div class="field">
-                                        <label for="email"><span th:text="#{admin.user.f.email}">邮箱</span></label>
-                                        <input class="ctl" id="email" name="email" maxlength="100" inputmode="email"
-                                               th:value="${form != null ? form.email : u.email}" />
-                                        <div class="help"><span th:text="#{admin.user.f.emailHint}">可留空；填写时需为有效邮箱</span></div>
-                                    </div>
-                                    <div class="field">
-                                        <label for="phone"><span th:text="#{admin.user.f.phone}">电话</span></label>
-                                        <input class="ctl" id="phone" name="phone" maxlength="30" inputmode="tel"
-                                               th:value="${form != null ? form.phone : u.phone}" />
-                                        <div class="help"><span th:text="#{admin.user.f.phoneHint}">可留空；仅数字、空格与 + - ( )</span></div>
-                                    </div>
-                                </div>
-                            </section>
-                        </form>
-
-                        <section class="block">
-                            <div class="block__head">
-                                <span class="block__no">03</span>
-                                <div><h2 th:text="#{admin.user.section.orders}">最近订单</h2>
-                                    <p th:text="#{admin.user.ordersNote}">订单为下单时的快照，改资料不会改写历史订单。</p></div>
-                                <span class="block__count" th:text="${u.orderCount}">4</span>
-                            </div>
-                            <p class="slot" th:if="${#lists.isEmpty(u.recentOrders)}" th:text="#{admin.user.ordersEmpty}">该账号还没有订单</p>
-                            <div class="tblwrap" th:unless="${#lists.isEmpty(u.recentOrders)}">
-                                <table class="tbl tbl--mini">
-                                    <colgroup><col style="width:200px" /><col /><col style="width:110px" /><col style="width:88px" /></colgroup>
+                            </header>
+                            <p class="member-orders__empty" th:if="${#lists.isEmpty(u.recentOrders)}" th:text="#{admin.user.ordersEmpty}">该账号还没有订单</p>
+                            <div class="member-table-wrap" th:unless="${#lists.isEmpty(u.recentOrders)}" tabindex="0" role="region" aria-labelledby="member-orders-heading">
+                                <table class="member-table member-order-table">
                                     <thead><tr>
-                                        <th th:text="#{admin.user.colOrderNo}">订单号</th>
-                                        <th th:text="#{admin.user.colOrderAt}">下单时间</th>
-                                        <th class="n" th:text="#{admin.user.colAmount}">金额</th>
-                                        <th th:text="#{admin.user.colStatus}">状态</th>
+                                        <th scope="col" th:text="#{admin.user.colOrderNo}">订单号</th>
+                                        <th scope="col" th:text="#{admin.user.colOrderAt}">下单时间</th>
+                                        <th scope="col" class="member-align-right" th:text="#{admin.user.colAmount}">金额</th>
+                                        <th scope="col" th:text="#{admin.user.colStatus}">状态</th>
                                     </tr></thead>
                                     <tbody>
                                     <tr th:each="o : ${u.recentOrders}">
-                                        <td class="sku" th:text="${o.orderNo}">DEMO-202611-AL-01</td>
-                                        <td class="date" th:text="${o.date}">2026.11.13 08:10</td>
-                                        <td class="n money" th:text="${o.amount}">¥1,280.00</td>
-                                        <td><span class="tag" th:classappend="${o.statusClass}" th:text="${o.statusLabel}">已支付</span></td>
+                                        <th scope="row"><a class="member-link num" th:href="@{/admin/orders/{orderNo}(orderNo=${o.orderNo})}">
+                                            <span th:text="${o.orderNo}">订单号</span>
+                                            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><use href="#i-arrow"/></svg>
+                                        </a></th>
+                                        <td class="num member-date" th:text="${o.date}">—</td>
+                                        <td class="member-align-right money" th:text="${o.amount}">¥0.00</td>
+                                        <td><span class="member-state tag" th:classappend="${o.statusClass}" th:text="${o.statusLabel}">待处理</span></td>
                                     </tr>
                                     </tbody>
                                 </table>
@@ -130,82 +147,70 @@
                         </section>
                     </div>
 
-                    <aside class="aside-col">
-                        <div class="aside-sec">
-                            <h3 th:text="#{admin.user.section.state}">账号状态</h3>
-                            <span class="tag" th:classappend="${u.statusClass}" th:text="${u.statusLabel}">已启用</span>
-                            <p class="aside-note" style="margin-top:12px"
-                               th:text="${u.status == 'ENABLED'} ? #{admin.user.statusDisabledText} : #{admin.user.statusEnabledText}">停用后该账号在下一次请求即失效。</p>
-                            <button class="btn btn--sm btn--line" type="button" style="margin-top:14px"
-                                    onclick="openStatus()"
-                                    th:text="${u.status == 'ENABLED'} ? #{admin.user.disable} : #{admin.user.enable}">停用账号</button>
-                        </div>
-                        <div class="aside-sec">
-                            <h3 th:text="#{admin.user.section.reset}">重置口令</h3>
-                            <p class="aside-note" th:text="#{admin.user.resetText}">把该账号的口令重置为统一初始口令。</p>
-                            <button class="btn btn--sm btn--line" type="button" style="margin-top:14px"
-                                    onclick="openReset()" th:text="#{admin.user.reset}">重置口令</button>
-                        </div>
-                        <div class="aside-sec">
-                            <h3 th:text="#{admin.user.section.facts}">账号概况</h3>
-                            <dl class="facts">
-                                <dt th:text="#{admin.user.f.created}">注册</dt><dd th:text="${u.createdAt}">—</dd>
-                                <dt th:text="#{admin.user.f.updated}">最近更新</dt><dd th:text="${u.updatedAt}">—</dd>
-                                <dt th:text="#{admin.user.f.orders}">订单</dt><dd th:text="${u.orderCount}">0</dd>
-                                <dt th:text="#{admin.user.f.total}">累计金额</dt><dd th:text="${u.ordersTotal}">¥0.00</dd>
-                            </dl>
-                        </div>
+                    <aside class="member-panel member-controls" th:aria-label="${isEn} ? 'Account controls' : '账号控制'">
+                        <header class="member-panel__head">
+                            <div>
+                                <div class="member-kicker"><span>03</span><span th:text="${isEn} ? 'SIGN-IN' : '登录权限'">登录权限</span></div>
+                                <h2 th:text="${isEn} ? 'Account controls' : '账号控制'">账号控制</h2>
+                            </div>
+                        </header>
+                        <section class="member-control">
+                            <div class="member-control__heading">
+                                <h3 th:text="#{admin.user.section.state}">账号状态</h3>
+                                <span class="member-state tag" th:classappend="${u.statusClass}" th:text="${u.statusLabel}">已启用</span>
+                            </div>
+                            <p th:text="${u.status == 'ENABLED'} ? #{admin.user.statusDisabledText} : #{admin.user.statusEnabledText}">停用后账号不能登录，历史订单不受影响。</p>
+                            <button class="member-button member-button--compact" th:classappend="${u.status == 'ENABLED'} ? 'member-button--danger' : 'member-button--enable'" type="button"
+                                    aria-haspopup="dialog" onclick="openStatus()" th:text="${u.status == 'ENABLED'} ? #{admin.user.disable} : #{admin.user.enable}">停用账号</button>
+                        </section>
+                        <section class="member-control">
+                            <div class="member-control__heading"><h3 th:text="#{admin.user.section.reset}">重置口令</h3></div>
+                            <p th:text="#{admin.user.resetText}">把该账号的口令重置为统一初始口令，旧口令立即失效。</p>
+                            <button class="member-button member-button--compact member-button--danger" type="button" aria-haspopup="dialog" onclick="openReset()" th:text="#{admin.user.reset}">重置口令</button>
+                        </section>
                     </aside>
                 </div>
             </div>
         </main>
-        <div class="actions-bar">
-            <span class="actions-bar__note" th:text="#{admin.user.saveHint}">只保存左侧「身份 / 联系方式」；右侧停用与重置是独立操作</span>
-            <span id="dirtyMsg" hidden th:text="#{admin.user.dirtyWarn}">左侧有未保存的修改，继续该动作会丢弃它们。</span>
-            <div class="actions-bar__act">
-                <a class="btn btn--line" th:href="@{/admin/users}" th:text="#{admin.action.cancel}">取消</a>
-                <button class="btn" type="submit" form="userForm" th:text="#{admin.action.save}">保存修改</button>
-            </div>
-        </div>
     </div>
 </div>
 
-<dialog id="resetDlg">
+<dialog id="resetDlg" class="member-dialog" aria-labelledby="resetTitle">
     <form method="post" th:action="@{/admin/users/{id}/password(id=${u.id})}">
         <input type="hidden" name="_csrf" th:value="${csrfToken}" />
         <div class="dlg__body">
-            <h2 th:text="#{admin.user.resetTitle}">重置口令</h2>
-            <p><b th:text="|${tr.t(u.displayName)} · @${u.username}|">林晓 · @alice</b></p>
-            <p style="margin-top:10px" th:text="#{admin.user.resetText}">把该账号的口令重置为统一初始口令。</p>
+            <h2 id="resetTitle" th:text="#{admin.user.resetTitle}">重置口令</h2>
+            <p><b th:text="|${#strings.defaultString(tr.t(u.displayName),u.username)} · @${u.username}|">顾客 · @customer</b></p>
+            <p th:text="#{admin.user.resetText}">把该账号的口令重置为统一初始口令。</p>
             <div class="dlg__meta">
                 <dl class="facts">
                     <dt th:text="#{admin.user.resetInitial}">统一初始口令</dt>
-                    <dd class="num" th:text="${initialPassword}">Passw0rd!2026</dd>
+                    <dd class="num" th:text="${initialPassword}"></dd>
                 </dl>
             </div>
+            <p class="member-dialog__warning" data-dirty-warning hidden th:text="#{admin.user.dirtyWarn}">左侧有未保存的修改，继续该动作会丢弃它们。</p>
         </div>
         <div class="dlg__foot">
-            <button type="button" class="btn btn--line" onclick="document.getElementById('resetDlg').close()"
-                    th:text="#{admin.action.cancel}">取消</button>
-            <button type="submit" class="btn" th:text="#{admin.user.resetAction}">重置口令</button>
+            <button type="button" class="member-button" data-close-dialog autofocus th:text="#{admin.action.cancel}">取消</button>
+            <button type="submit" class="member-button member-button--danger-solid" th:text="#{admin.user.resetAction}">重置口令</button>
         </div>
     </form>
 </dialog>
 
-<dialog id="statusDlg">
+<dialog id="statusDlg" class="member-dialog" aria-labelledby="statusTitle">
     <form method="post" th:action="@{/admin/users/{id}/status(id=${u.id})}">
         <input type="hidden" name="_csrf" th:value="${csrfToken}" />
         <input type="hidden" name="target" th:value="${u.status == 'ENABLED'} ? 'DISABLED' : 'ENABLED'" />
         <div class="dlg__body">
-            <h2 th:text="${u.status == 'ENABLED'} ? #{admin.user.disable} : #{admin.user.enable}">停用账号</h2>
-            <p><b th:text="|${tr.t(u.displayName)} · @${u.username}|">林晓 · @alice</b></p>
-            <p style="margin-top:10px"
-               th:text="${u.status == 'ENABLED'} ? #{admin.user.statusDisabledText} : #{admin.user.statusEnabledText}">停用后该账号在下一次请求即失效。</p>
+            <h2 id="statusTitle" th:text="${u.status == 'ENABLED'} ? #{admin.user.disable} : #{admin.user.enable}">停用账号</h2>
+            <p><b th:text="|${#strings.defaultString(tr.t(u.displayName),u.username)} · @${u.username}|">顾客 · @customer</b></p>
+            <p th:text="${u.status == 'ENABLED'} ? #{admin.user.statusDisabledText} : #{admin.user.statusEnabledText}">停用后账号不能登录，历史订单不受影响。</p>
+            <p class="member-dialog__warning" data-dirty-warning hidden th:text="#{admin.user.dirtyWarn}">左侧有未保存的修改，继续该动作会丢弃它们。</p>
         </div>
         <div class="dlg__foot">
-            <button type="button" class="btn btn--line" onclick="document.getElementById('statusDlg').close()"
-                    th:text="#{admin.action.cancel}">取消</button>
-            <button type="submit" class="btn" th:text="#{admin.action.confirm}">确认</button>
+            <button type="button" class="member-button" data-close-dialog autofocus th:text="#{admin.action.cancel}">取消</button>
+            <button type="submit" class="member-button" th:classappend="${u.status == 'ENABLED'} ? 'member-button--danger-solid' : 'member-button--primary'"
+                    th:text="${u.status == 'ENABLED'} ? #{admin.user.disable} : #{admin.user.enable}">停用账号</button>
         </div>
     </form>
 </dialog>
@@ -214,39 +219,36 @@
 <script th:replace="~{fragments :: shellJs}"></script>
 <script>
 (function () {
-    window.openReset = function () { document.getElementById('resetDlg').showModal(); };
-    window.openStatus = function () { document.getElementById('statusDlg').showModal(); };
-
-    // 左侧资料表单与右侧「停用 / 重置」各自提交：有未保存修改时先拦一次，避免改完资料点右侧按钮把修改丢掉
     var form = document.getElementById('userForm');
+    var fields = Array.from(form.querySelectorAll('[data-saved-value]'));
     var msg = document.getElementById('dirtyMsg');
-    var bar = document.querySelector('.actions-bar__note');
-    var dirty = false;
-    function mark(e) {
-        // 只认用户真实操作：浏览器回填、脚本赋值触发的 change 不算改过
-        if (dirty || (e && e.isTrusted === false)) return;
-        dirty = true;
-        bar.textContent = msg.textContent;
-        bar.classList.add('is-dirty');
+    var isSubmitting = false;
+    function dirty() {
+        return fields.some(function (field) { return field.value !== field.dataset.savedValue; });
     }
-    form.addEventListener('input', mark);
-    form.addEventListener('change', mark);
-    form.addEventListener('submit', function () { dirty = false; });
-    Array.prototype.forEach.call(document.querySelectorAll('dialog form'), function (f) {
-        f.addEventListener('submit', function () { dirty = false; });
+    function syncDirty() { msg.hidden = !dirty(); }
+    function openDialog(id) {
+        var dialog = document.getElementById(id);
+        dialog.querySelector('[data-dirty-warning]').hidden = !dirty();
+        dialog.showModal();
+    }
+    window.openReset = function () { openDialog('resetDlg'); };
+    window.openStatus = function () { openDialog('statusDlg'); };
+    form.addEventListener('input', syncDirty);
+    form.addEventListener('change', syncDirty);
+    [form, document.querySelector('#resetDlg form'), document.querySelector('#statusDlg form')].forEach(function (activeForm) {
+        activeForm.addEventListener('submit', function () { isSubmitting = true; });
     });
-    ['openReset', 'openStatus'].forEach(function (k) {
-        var fn = window[k];
-        window[k] = function () {
-            if (dirty && !window.confirm(msg.textContent)) return;
-            return fn.apply(this, arguments);
-        };
+    document.querySelectorAll('[data-close-dialog]').forEach(function (button) {
+        button.addEventListener('click', function () { button.closest('dialog').close(); });
     });
-    window.addEventListener('beforeunload', function (e) {
-        if (!dirty) return;
-        e.preventDefault();
-        e.returnValue = '';
+    window.addEventListener('pageshow', function () { isSubmitting = false; syncDirty(); });
+    window.addEventListener('beforeunload', function (event) {
+        if (isSubmitting || !dirty()) return;
+        event.preventDefault();
+        event.returnValue = '';
     });
+    syncDirty();
 })();
 </script>
 </body>

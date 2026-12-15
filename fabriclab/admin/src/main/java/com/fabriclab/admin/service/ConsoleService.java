@@ -59,7 +59,7 @@ public class ConsoleService {
         return List.of(
                 new AdminModule(m("admin.console.module.catalog"), "/admin/products",
                         m("admin.console.module.catalog.scope"), "FR-A-02、FR-A-03", true),
-                new AdminModule(m("admin.console.module.stock"), "/admin/products",
+                new AdminModule(m("admin.console.module.stock"), "/admin/albums",
                         m("admin.console.module.stock.scope"), "FR-A-04、FR-A-07", true),
                 new AdminModule(m("admin.console.module.accounts"), "/admin/users",
                         m("admin.console.module.accounts.scope"), "FR-A-07", true),
@@ -95,8 +95,11 @@ public class ConsoleService {
                     Timestamp ts = rs.getTimestamp("updated_at");
                     LocalDateTime at = ts == null ? LocalDateTime.now() : ts.toLocalDateTime();
                     return new Recent(rs.getLong("id"), rs.getString("sku"), rs.getString("name"),
-                            "ON_SALE".equals(rs.getString("status"))
-                                    ? m("admin.prod.statusLive") : m("admin.prod.statusDraft"),
+                            switch (rs.getString("status")) {
+                                case "ON_SALE" -> m("admin.prod.statusLive");
+                                case "OFF_SALE" -> m("admin.ok.prod.unpublished");
+                                default -> m("admin.prod.statusDraft");
+                            },
                             relative(at), "ON_SALE".equals(rs.getString("status")));
                 });
 
@@ -109,7 +112,7 @@ public class ConsoleService {
         if (ship > 0) {
             needs.add(new Need(m("admin.console.label.ship"),
                     fmt("admin.console.need.ship.title", ship),
-                    m("admin.console.need.ship.detail"), "/admin/products?status=PAID", false));
+                    m("admin.console.need.ship.detail"), "/admin/orders?status=PAID", true));
         }
         if (low > 0) {
             needs.add(new Need(m("admin.console.label.low"),

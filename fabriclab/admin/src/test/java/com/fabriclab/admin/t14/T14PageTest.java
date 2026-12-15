@@ -131,6 +131,20 @@ class T14PageTest {
     }
 
     @Test
+    void restockKeepsExplicitListFiltersAndRejectsExternalReturnPath() throws Exception {
+        long id = product();
+        Session s = login();
+        String uri = "/admin/products/" + id + "/restock";
+        mvc.perform(post(uri).session(s.session()).param("_csrf", s.csrf()).param("delta", "2")
+                        .param("returnTo", "/admin/products?filter=low&sort=stock"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl(
+                        "/admin/products?filter=low&sort=stock"));
+        mvc.perform(post(uri).session(s.session()).param("_csrf", s.csrf()).param("delta", "2")
+                        .param("returnTo", "https://example.invalid/admin/products"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/admin/products"));
+    }
+
+    @Test
     void restockRejectsInvalidDeltaThroughHttp() throws Exception {
         long id = product();
         Session s = login();

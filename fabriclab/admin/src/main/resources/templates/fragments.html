@@ -6,6 +6,7 @@
     <title th:text="${brand} + ' · ' + #{${titleKey}}">FABRICLAB 管理台</title>
     <link rel="icon" type="image/png" href="/images/mark.png" />
     <link rel="stylesheet" th:href="@{/css/admin.css?v=20261116h}" />
+    <link rel="stylesheet" th:href="@{/css/office.css?v=20261216a}" />
 </head>
 <body>
 
@@ -122,13 +123,11 @@
 </svg>
 
 <aside class="side" id="side" th:fragment="side(active)">
-    <div class="side__brand">
+    <a class="side__brand" th:href="@{/admin/console}">
         <img class="side__mark" th:src="@{/images/mark-light.png}" alt="" />
-        <span>
-            <b th:text="${brand}">FABRICLAB</b>
-            <small th:text="#{admin.brand.sub}">MANAGEMENT</small>
-        </span>
-    </div>
+        <span><b th:text="${brand}">FABRICLAB</b><small th:text="#{admin.office.brand}">运营管理</small></span>
+    </a>
+    <nav class="side__nav" th:aria-label="#{admin.office.brand}">
 
     <h2 class="side__group" th:text="#{admin.nav.overview}">概览</h2>
     <a class="side__item" th:href="@{/admin/console}"
@@ -173,8 +172,9 @@
         <span th:text="#{admin.nav.orders}">订单管理</span>
     </a>
 
+    </nav>
     <div class="side__foot">
-        <span class="side__ava" th:text="${isEn != null && isEn ? 'S' : (currentAdmin != null ? #strings.substring(currentAdmin.displayName,0,1) : 'A')}">沈</span>
+        <span class="side__ava" aria-hidden="true">FL</span>
         <span class="side__who">
             <b th:text="${currentAdmin != null ? tr.t(currentAdmin.displayName) : '—'}">平台管理员</b>
             <small>ADMIN</small>
@@ -190,7 +190,7 @@
 </aside>
 
 <div class="topbar" th:fragment="topbar(section, current, sectionHref)">
-    <button class="ibtn hamb" id="hamb" type="button" th:aria-label="#{admin.top.openNav}" aria-expanded="false" style="display:none">
+    <button class="ibtn hamb" id="hamb" type="button" th:aria-label="#{admin.top.openNav}" aria-expanded="false" aria-controls="side" style="display:none">
         <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.4 4.6h11.2M2.4 8h11.2M2.4 11.4h11.2"/></svg>
     </button>
     <nav class="crumb" th:aria-label="#{admin.nav.breadcrumb}">
@@ -201,13 +201,13 @@
     <div class="topbar__tools">
         <form class="gsearch" th:action="@{/admin/search}" method="get">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><use href="#i-search"/></svg>
-            <input type="search" name="kw" th:placeholder="#{admin.top.search}" th:value="${kw}" />
+            <input type="search" name="kw" maxlength="40" th:aria-label="#{admin.top.search}" th:placeholder="#{admin.top.search}" />
             <select class="gsearch__scope" name="scope" th:aria-label="#{admin.top.scope}">
                 <option value="style" th:text="#{admin.top.scopeStyle}">款号</option>
-                <option value="order" th:text="#{admin.top.scopeOrder}">订单</option>
-                <option value="service" th:text="#{admin.top.scopeService}">咨询</option>
+                <option value="order" th:selected="${sectionHref == '/admin/orders'}" th:text="#{admin.top.scopeOrder}">订单</option>
+                <option value="service" th:selected="${sectionHref == '/admin/service'}" th:text="#{admin.top.scopeService}">咨询</option>
             </select>
-            <kbd>/</kbd>
+            <button class="gsearch__submit" type="submit" th:aria-label="#{admin.office.search}" th:title="#{admin.office.search}"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><use href="#i-arrow"/></svg></button>
         </form>
 
         <details class="pop" id="bell">
@@ -235,7 +235,7 @@
 
         <details class="pop" id="me">
             <summary class="me__btn">
-                <i th:text="${isEn != null && isEn ? 'S' : '沈'}">沈</i>
+                <i aria-hidden="true">FL</i>
                 <span th:text="${currentAdmin != null ? tr.t(currentAdmin.displayName) : '—'}">沈未染</span>
                 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4.4 6.4L8 10l3.6-3.6"/></svg>
             </summary>

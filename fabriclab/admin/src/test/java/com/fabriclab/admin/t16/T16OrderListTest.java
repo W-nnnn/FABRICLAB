@@ -24,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class T16OrderListTest {
 
     @Autowired private AdminOrderService orders;
+    @Autowired private com.fabriclab.admin.service.ConsoleService console;
     @Autowired private JdbcTemplate jdbc;
 
     @BeforeEach
@@ -145,6 +146,18 @@ class T16OrderListTest {
     void unknownStatusFilterIsRejected() {
         assertThrows(BusinessException.class,
                 () -> orders.page(OrderQuery.of(null, "flying", 1, null)));
+    }
+
+    @Test
+    void customerLookupScopesQueueAndStatusCounts() {
+        Long userId = jdbc.queryForObject("SELECT id FROM store_user WHERE username = 't16list'", Long.class);
+        OrderPage scoped = orders.page(OrderQuery.of(null, "paid", 1, 20), userId);
+        assertEquals(List.of("T16-L-PA1"), scoped.rows().stream().map(r -> r.orderNo()).toList());
+        assertEquals(6, scoped.allCount());
+        assertEquals(1, scoped.paidCount());
+        assertEquals(userId, orders.view("T16-L-PA1").buyerId());
+        assertTrue(console.dashboard().needs().stream().anyMatch(need -> need.href().equals("/admin/orders?status=PAID")));
+        assertEquals(0, orders.page(OrderQuery.of("T16-L-PA1", null, 1, 20), Long.MAX_VALUE).total());
     }
 
     @Test

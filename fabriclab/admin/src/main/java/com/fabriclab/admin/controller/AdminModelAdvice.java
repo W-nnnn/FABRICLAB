@@ -12,8 +12,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -71,12 +69,13 @@ public class AdminModelAdvice {
                 if (key.isEmpty() || "lang".equals(key)) {
                     continue;
                 }
+                // getQueryString() is already encoded; keep its raw values when switching language.
                 params.put(key, i < 0 ? "" : pair.substring(i + 1));
             }
         }
         params.put("lang", lang);
         String q = params.entrySet().stream()
-                .map(e -> e.getKey() + "=" + URLEncoder.encode(e.getValue(), StandardCharsets.UTF_8))
+                .map(e -> e.getKey() + "=" + e.getValue())
                 .collect(Collectors.joining("&"));
         return request.getRequestURI() + "?" + q;
     }

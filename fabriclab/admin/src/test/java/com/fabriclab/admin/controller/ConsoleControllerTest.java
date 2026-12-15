@@ -92,6 +92,15 @@ class ConsoleControllerTest {
     }
 
     @Test
+    void languageSwitchDoesNotReencodeExistingQuery() throws Exception {
+        when(adminSessionService.from(any())).thenReturn(new AdminUser(4L, "admin", "平台管理员"));
+        when(storeUserMapper.selectById(4L)).thenReturn(adminRow());
+        mockMvc.perform(get(java.net.URI.create("/admin/console?kw=%E7%BE%8A%E6%AF%9B&lang=zh")).session(adminSession()))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.model()
+                        .attribute("langEnUrl", "/admin/console?kw=%E7%BE%8A%E6%AF%9B&lang=en"));
+    }
+
+    @Test
     void consoleShowsIdentityAndModuleScopeWithoutFabricatedMetrics() throws Exception {
         when(adminSessionService.from(any())).thenReturn(new AdminUser(4L, "admin", "平台管理员"));
         when(adminSessionService.signinAt(any())).thenReturn("2026-11-12 22:00:00");

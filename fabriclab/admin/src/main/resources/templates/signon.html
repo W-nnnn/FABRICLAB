@@ -2,7 +2,7 @@
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag()}">
 <head th:replace="~{fragments :: head('admin.signon.title')}"></head>
 <body class="signon-page">
-<main class="signon">
+<main class="signon office-entry">
     <section class="signon__aside">
         <span class="signon__photo" aria-hidden="true"></span>
         <div class="signon__brand">
@@ -11,16 +11,12 @@
         </div>
         <h1 th:text="#{admin.app}">FABRICLAB 管理台</h1>
         <p th:text="#{admin.signon.intro}">分类与商品、库存与相册、顾客账号、全站订单，均在此维护。</p>
-        <ul class="signon__rules">
-            <li th:text="#{admin.signon.rule1}">仅启用的管理员账号可登录</li>
-            <li th:text="#{admin.signon.rule2}">后台会话与用户端相互独立</li>
-            <li th:text="#{admin.signon.rule3}">每次请求复核角色与启用状态</li>
-        </ul>
     </section>
 
     <section class="signon__panel">
+        <p class="office-entry-mark" th:text="#{admin.office.brand}">运营管理</p>
         <h2 th:text="#{admin.signon.title}">管理员登录</h2>
-        <p class="signon__error" th:if="${error != null}" th:text="${error}">错误提示</p>
+        <p class="signon__error" role="alert" th:if="${error != null}" th:text="${error}">错误提示</p>
         <form class="signon__form" th:action="@{/admin/signon}" method="post">
             <input type="hidden" name="_csrf" th:value="${csrfToken}" />
             <input type="hidden" name="returnTo" th:value="${returnTo}" />

@@ -2,7 +2,8 @@
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag()}">
 <head th:replace="~{fragments :: head('admin.error.fallbackTitle')}"></head>
 <body class="error-page">
-<main class="error-main">
+<main class="error-main office-error">
+    <img th:src="@{/images/mark.png}" width="29" height="29" alt=""/>
     <p class="error-code" th:text="${statusCode != null ? statusCode : (status != null ? status : 500)}">400</p>
     <h1 th:text="${errorTitle != null ? errorTitle : (error != null ? error : #messages.msg('admin.error.fallbackTitle'))}">提示</h1>
     <p th:text="${errorMessage != null ? errorMessage : (message != null ? message : #messages.msg('admin.error.fallbackText'))}">说明</p>

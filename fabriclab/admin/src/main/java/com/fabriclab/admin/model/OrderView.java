@@ -15,7 +15,7 @@ public record OrderView(
         String receiverName, String receiverPhone, String receiverAddress,
         String paymentMethodLabel, String paymentNo, String paidAt,
         String cancelledAt, String shippedAt, String completedAt,
-        boolean canEditReceiver, boolean canShip, boolean canDelete) {
+        boolean canEditReceiver, boolean canShip, boolean canDelete, Long buyerId) {
 
     /** 流转记录节点：done 为已发生，date 为发生时间；未发生节点空心呈现。 */
     public record TimelineStep(String label, String date, boolean done) {

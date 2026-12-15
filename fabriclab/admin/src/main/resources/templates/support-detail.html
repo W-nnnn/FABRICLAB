@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag()}">
 <head th:replace="~{fragments :: head('admin.svc.detailTitle')}"></head>
-<body>
+<body class="care-ops" th:with="en=${#locale.language == 'en'},closed=${view.thread.status == 'CLOSED'}">
+<link rel="stylesheet" th:href="@{/css/care-ops.css}" />
 <a class="skip" href="#main" th:text="#{admin.skip}">跳到主要内容</a>
 <div class="shell">
     <div th:replace="~{fragments :: side('service')}"></div>
@@ -9,121 +10,145 @@
     <div class="wrap">
         <div th:replace="~{fragments :: topbar(#{admin.nav.clients}, #{admin.svc.detailTitle}, @{/admin/service})}"></div>
         <main class="main" id="main">
-            <div class="page">
+            <div class="page ops-page">
                 <div th:replace="~{fragments :: notice}"></div>
-
-                <div class="ph ph--slim">
+                <header class="ops-hero ops-hero--detail">
                     <div>
+                        <div class="ops-kicker"><span>02</span><span th:text="#{admin.svc.detailTitle}">咨询详情</span></div>
                         <h1 th:text="${view.thread.subject}">咨询主题</h1>
-                        <p class="svc-meta">
-                            <span class="num" th:text="${view.thread.threadNo}">FL-S…</span>
-                            <span aria-hidden="true">·</span>
-                            <span th:text="#{__${view.categoryKey}__}">尺码版型</span>
-                            <span aria-hidden="true">·</span>
-                            <span class="tag" th:classappend="${view.thread.status == 'OPEN'} ? 'tag--act' : (${view.thread.status == 'REPLIED'} ? 'tag--done' : 'tag--end')"
+                        <p class="ops-meta">
+                            <span class="tag ops-tag" th:classappend="${view.thread.status == 'OPEN'} ? 'ops-tag--work' : (${closed} ? 'tag--end' : 'tag--done')"
                                   th:text="#{__${view.statusKey}__}">待回复</span>
-                            <span aria-hidden="true">·</span>
-                            <span th:text="#{admin.svc.metaCreated(${view.createdText})}">发起于 2026.11.16 10:52</span>
+                            <span class="num" th:text="${view.thread.threadNo}">FL-S…</span>
+                            <span th:text="#{__${view.categoryKey}__}">尺码版型</span>
                         </p>
                     </div>
-                    <div class="ph__act">
-                        <a class="btn btn--line btn--sm" th:href="${returnTo}" th:text="#{admin.svc.backList}">返回咨询列表</a>
-                    </div>
-                </div>
+                    <a class="btn btn--line" th:href="${returnTo}" th:text="#{admin.svc.backList}">返回咨询列表</a>
+                </header>
 
-                <!-- 会话工位：左侧对话主窗（气泡流 + 底部回复台），右侧会员上下文窄栏 -->
-                <div class="svc-desk">
-                    <section class="svc-chat">
-                        <header class="svc-chat__hd">
-                            <h2 th:text="#{admin.svc.convoTitle}">对话记录</h2>
+                <div class="ops-support-desk">
+                    <section class="ops-panel ops-conversation" aria-labelledby="conversation-title">
+                        <header class="ops-panel__head">
+                            <div>
+                                <h2 id="conversation-title" th:text="#{admin.svc.convoTitle}">对话记录</h2>
+                                <p th:text="#{admin.svc.metaCreated(${view.createdText})}">发起于 2026.11.16 10:52</p>
+                            </div>
+                            <span class="ops-panel__counter" th:text="#{admin.svc.msgCount(${#lists.size(view.messages)})}">3 条消息</span>
                         </header>
-
-                        <div class="svc-chat__log">
-                            <article class="svc-bubble" th:each="m : ${view.messages}"
-                                     th:classappend="${m.fromCustomer()} ? 'svc-bubble--cust' : 'svc-bubble--agent'">
-                                <div class="svc-bubble__who">
-                                    <b th:text="${tr.t(m.authorLabel())}">林晓</b>
-                                    <span th:text="${m.time()}">2026.11.15 20:10</span>
-                                </div>
-                                <p th:text="${m.body()}">消息正文</p>
-                            </article>
+                        <div class="ops-chat-log" role="region" tabindex="0" aria-labelledby="conversation-title">
+                            <ol class="ops-messages" role="list">
+                                <li th:each="m : ${view.messages}" class="ops-message"
+                                    th:classappend="${m.fromCustomer()} ? 'ops-message--customer' : 'ops-message--agent'">
+                                    <header class="ops-message__who">
+                                        <span class="ops-message__role" th:text="${m.fromCustomer()} ? (${en} ? 'Customer' : '会员') : (${en} ? 'Care team' : '客服')">会员</span>
+                                        <b th:text="${tr.t(m.authorLabel())}">会员</b>
+                                        <span class="ops-message__time num" th:text="${m.time()}">2026.11.15 20:10</span>
+                                    </header>
+                                    <p th:text="${m.body()}">消息正文</p>
+                                </li>
+                            </ol>
                         </div>
 
-                        <div class="svc-compose" th:unless="${view.thread.status == 'CLOSED'}">
+                        <div class="ops-compose" th:unless="${closed}">
                             <form th:action="@{/admin/service/{id}/reply(id=${view.thread.id})}" method="post">
-                                <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
-                                <input type="hidden" name="returnTo" th:value="${returnTo}"/>
-                                <textarea id="reply" name="body" rows="4" maxlength="1000"
+                                <input type="hidden" name="_csrf" th:value="${csrfToken}" />
+                                <input type="hidden" name="returnTo" th:value="${returnTo}" />
+                                <label for="reply" th:text="${en} ? 'Reply to customer' : '回复会员'">回复会员</label>
+                                <p id="reply-guidance" th:text="#{admin.svc.replyPh}">输入回复内容，会员会在用户端看到。</p>
+                                <textarea id="reply" class="ctl" name="body" rows="4" maxlength="1000" required
                                           th:classappend="${replyError != null} ? 'err'"
                                           th:aria-invalid="${replyError != null} ? 'true' : 'false'"
-                                          th:aria-label="#{admin.svc.replyPh}"
-                                          th:placeholder="#{admin.svc.replyPh}" th:text="${replyDraft}"></textarea>
-                                <p class="svc-field-err" th:if="${replyError != null}" th:text="${replyError}">请填写回复内容</p>
-                                <div class="svc-compose__bar">
+                                          th:aria-describedby="${replyError != null} ? 'reply-guidance reply-error' : 'reply-guidance'"
+                                          th:text="${replyDraft}"></textarea>
+                                <p id="reply-error" class="ops-reply-error" th:if="${replyError != null}" th:text="${replyError}">请填写回复内容</p>
+                                <div class="ops-compose__bar">
+                                    <span class="num" id="reply-count">0 / 1000</span>
                                     <button class="btn btn--sm" type="submit" th:text="#{admin.svc.replySend}">发送回复</button>
                                 </div>
                             </form>
                         </div>
 
-                        <div class="svc-closed" th:if="${view.thread.status == 'CLOSED'}">
-                            <p><b th:text="#{admin.svc.closedTitle}">咨询已关闭</b>
-                                <span th:text="#{admin.svc.closedNote}">重新打开后可继续回复或追问。</span></p>
+                        <div class="ops-closed" th:if="${closed}">
+                            <div><strong th:text="#{admin.svc.closedTitle}">咨询已关闭</strong>
+                                <p th:text="#{admin.svc.closedNote}">重新打开后可继续回复或追问。</p></div>
                             <form th:action="@{/admin/service/{id}/reopen(id=${view.thread.id})}" method="post">
-                                <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
-                                <input type="hidden" name="returnTo" th:value="${returnTo}"/>
+                                <input type="hidden" name="_csrf" th:value="${csrfToken}" />
+                                <input type="hidden" name="returnTo" th:value="${returnTo}" />
                                 <button class="btn btn--line btn--sm" type="submit" th:text="#{admin.svc.reopen}">重新打开咨询</button>
                             </form>
                         </div>
                     </section>
 
-                    <!-- 右：上下文窄栏，会员与咨询事实，全部取自真实数据 -->
-                    <aside class="svc-side">
-                        <section class="svc-card">
-                            <h2 th:text="#{admin.svc.factsUser}">会员</h2>
-                            <dl class="facts">
+                    <aside class="ops-context">
+                        <section class="ops-panel" aria-labelledby="thread-info-title">
+                            <header class="ops-panel__head"><div><h2 id="thread-info-title" th:text="#{admin.svc.factsThread}">咨询信息</h2></div></header>
+                            <dl class="ops-facts">
+                                <dt th:text="#{admin.svc.factFirstReply}">首次回复</dt><dd class="num" th:text="${view.repliedText}">—</dd>
+                                <dt th:text="#{admin.svc.colActivity}">最后活动</dt><dd class="num" th:text="${view.activityText}">—</dd>
+                            </dl>
+                            <nav class="ops-related" th:if="${!#strings.isEmpty(view.thread.relatedOrderNo) or !#strings.isEmpty(view.thread.relatedSku)}"
+                                 th:aria-label="${en} ? 'Related records' : '关联记录'">
+                                <a th:unless="${#strings.isEmpty(view.thread.relatedOrderNo)}"
+                                   th:href="@{/admin/orders(kw=${view.thread.relatedOrderNo})}"
+                                   th:text="#{admin.svc.relOrder(${view.thread.relatedOrderNo})}">相关订单 →</a>
+                                <a th:unless="${#strings.isEmpty(view.thread.relatedSku)}"
+                                   th:href="@{/admin/products(kw=${view.thread.relatedSku})}"
+                                   th:text="#{admin.svc.relSku(${view.thread.relatedSku})}">相关款号 →</a>
+                            </nav>
+                        </section>
+                        <section class="ops-panel" aria-labelledby="customer-info-title">
+                            <header class="ops-panel__head"><div><h2 id="customer-info-title" th:text="#{admin.svc.factsUser}">会员</h2></div></header>
+                            <dl class="ops-facts">
                                 <dt th:text="#{admin.svc.factUsername}">用户名</dt><dd th:text="${view.username}">alice</dd>
-                                <dt th:text="#{admin.svc.factName}">显示名</dt><dd th:text="${tr.t(view.displayName)}">林晓</dd>
+                                <dt th:text="#{admin.svc.factName}">显示名</dt><dd th:text="${tr.t(view.displayName)}">会员</dd>
                                 <dt th:text="#{admin.svc.factEmail}">邮箱</dt><dd th:text="${view.email}">—</dd>
                                 <dt th:text="#{admin.svc.factPhone}">电话</dt><dd th:text="${view.phone}">—</dd>
                             </dl>
                         </section>
-                        <section class="svc-card">
-                            <h2 th:text="#{admin.svc.factsThread}">咨询信息</h2>
-                            <dl class="facts">
-                                <dt th:text="#{admin.svc.factFirstReply}">首次回复</dt><dd th:text="${view.repliedText}">—</dd>
-                                <dt th:text="#{admin.svc.colActivity}">最后活动</dt><dd th:text="${view.activityText}">—</dd>
-                            </dl>
-                            <div class="svc-rel" th:if="${view.thread.relatedOrderNo != null or view.thread.relatedSku != null}">
-                                <a th:if="${view.thread.relatedOrderNo != null}"
-                                   th:href="@{/admin/orders(kw=${view.thread.relatedOrderNo})}"
-                                   th:text="#{admin.svc.relOrder(${view.thread.relatedOrderNo})}">相关订单 →</a>
-                                <a th:if="${view.thread.relatedSku != null}"
-                                   th:href="@{/admin/products(kw=${view.thread.relatedSku})}"
-                                   th:text="#{admin.svc.relSku(${view.thread.relatedSku})}">相关款号 →</a>
-                            </div>
+                        <section class="ops-panel ops-note-panel" aria-labelledby="close-enquiry-title" th:unless="${closed}">
+                            <h2 id="close-enquiry-title" th:text="${en} ? 'Resolve enquiry' : '结束咨询'">结束咨询</h2>
+                            <p th:text="${en} ? 'Closing pauses replies until the enquiry is reopened.' : '关闭后暂停回复，重新打开后可继续对话。'">关闭后暂停回复，重新打开后可继续对话。</p>
+                            <button class="btn btn--line btn--sm" type="button" id="open-close-dlg" aria-haspopup="dialog"
+                                    th:text="#{admin.svc.close}">关闭这条咨询</button>
                         </section>
-                        <div class="svc-card svc-side-act" th:unless="${view.thread.status == 'CLOSED'}">
-                            <form th:action="@{/admin/service/{id}/close(id=${view.thread.id})}" method="post">
-                                <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
-                                <input type="hidden" name="returnTo" th:value="${returnTo}"/>
-                                <button class="txt" type="submit" th:text="#{admin.svc.close}">关闭这条咨询</button>
-                            </form>
-                        </div>
                     </aside>
                 </div>
-
             </div>
         </main>
     </div>
 </div>
 
+<dialog id="close-dlg" aria-labelledby="close-title" th:unless="${closed}">
+    <form method="post" th:action="@{/admin/service/{id}/close(id=${view.thread.id})}">
+        <input type="hidden" name="_csrf" th:value="${csrfToken}" />
+        <input type="hidden" name="returnTo" th:value="${returnTo}" />
+        <div class="dlg__body">
+            <h2 id="close-title" th:text="#{admin.svc.close}">关闭这条咨询</h2>
+            <p th:text="${view.thread.subject}">咨询主题</p>
+            <p th:text="${en} ? 'The conversation history is kept. Reopen the enquiry to resume replies.' : '关闭会保留对话记录；重新打开后可继续回复。'">关闭会保留对话记录；重新打开后可继续回复。</p>
+        </div>
+        <div class="dlg__foot">
+            <button class="btn btn--line" type="button" id="cancel-close-dlg" autofocus th:text="#{admin.action.cancel}">取消</button>
+            <button class="btn" type="submit" th:text="#{admin.svc.close}">关闭这条咨询</button>
+        </div>
+    </form>
+</dialog>
+
 <div th:replace="~{fragments :: icons}"></div>
 <script th:replace="~{fragments :: shellJs}"></script>
 <script>
 (function () {
-    /* 气泡流进屏后停在最底一条，回到最新消息 */
-    var log = document.querySelector('.svc-chat__log');
-    if (log) log.scrollTop = log.scrollHeight;
+    var log = document.querySelector('.ops-chat-log');
+    log.scrollTop = log.scrollHeight;
+    var input = document.getElementById('reply');
+    if (!input) return;
+    var counter = document.getElementById('reply-count');
+    function updateCount() { counter.textContent = input.value.length + ' / ' + input.maxLength; }
+    updateCount();
+    input.addEventListener('input', updateCount);
+    var closeDialog = document.getElementById('close-dlg');
+    document.getElementById('open-close-dlg').addEventListener('click', function () { closeDialog.showModal(); });
+    document.getElementById('cancel-close-dlg').addEventListener('click', function () { closeDialog.close(); });
 })();
 </script>
 </body>

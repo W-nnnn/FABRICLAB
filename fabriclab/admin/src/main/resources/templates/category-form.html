@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag()}">
 <head th:replace="~{fragments :: head('admin.cat.title')}"></head>
-<body>
+<body class="catalog-ops">
+<link rel="stylesheet" th:href="@{/css/catalog-ops.css}" />
 <a class="skip" href="#main" th:text="#{admin.skip}">跳到主要内容</a>
 <div class="shell">
     <div th:replace="~{fragments :: side('categories')}"></div>
@@ -12,11 +13,17 @@
             <div class="page">
                 <div class="ph">
                     <div>
-                        <div class="ph__eyebrow"><em>02</em><span th:text="#{admin.nav.products}">商品</span></div>
+                        <div class="ph__eyebrow"><em>02 / 02</em><span>Assortment taxonomy</span></div>
                         <h1 th:text="${editing} ? #{admin.cat.editTitle} : #{admin.cat.newTitle}">新增分类</h1>
                         <p th:text="#{admin.cat.note}">两级分类。</p>
                     </div>
+                    <div class="ph__act"><a class="btn btn--line" th:href="@{/admin/categories}" th:text="#{admin.cat.tree}">分类结构</a></div>
                 </div>
+                <nav class="co-tabs" th:aria-label="#{admin.nav.products}">
+                    <a th:href="@{/admin/products}" th:text="#{admin.prod.title}">款号维护</a>
+                    <a th:href="@{/admin/categories}" aria-current="true" th:text="#{admin.cat.title}">分类维护</a>
+                    <a th:href="@{/admin/albums}" th:text="#{admin.nav.albums}">服装相册</a>
+                </nav>
 
                 <div class="alert alert--err" th:if="${error != null}" role="alert">
                     <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" style="flex:none"><use href="#i-alert"/></svg>
@@ -28,7 +35,7 @@
                         <form id="catForm" method="post"
                               th:action="${editing} ? @{/admin/categories/{id}(id=${form.id})} : @{/admin/categories}">
                             <input type="hidden" name="_csrf" th:value="${csrfToken}" />
-                            <section class="block">
+                            <section class="block co-panel">
                                 <div class="block__head">
                                     <span class="block__no">01</span>
                                     <div><h2 th:text="#{admin.cat.title}">分类维护</h2>
@@ -49,14 +56,20 @@
                                     </select>
                                     <input th:if="${editing}" type="hidden" name="parentId" th:value="${form.parentId}" />
                                 </div>
+                            </section>
+                            <section class="block co-panel">
+                                <div class="block__head">
+                                    <span class="block__no">02</span>
+                                    <div><h2 th:text="${#locale.language == 'zh'} ? '展示与排序' : 'Display and order'">展示与排序</h2></div>
+                                </div>
                                 <div class="field">
                                     <label th:for="name"><span th:text="#{admin.cat.name}">名称</span><em>*</em></label>
                                     <input class="ctl" id="name" name="name" maxlength="50" th:value="${form.name}" />
-                                    <div class="help"><span th:text="#{admin.cat.sortHint}">数值越小越靠前</span></div>
                                 </div>
                                 <div class="field">
                                     <label th:for="sortOrder"><span th:text="#{admin.cat.sort}">排序</span></label>
                                     <input class="ctl" id="sortOrder" name="sortOrder" type="number" min="0" th:value="${form.sortOrder}" />
+                                    <div class="help"><span th:text="#{admin.cat.sortHint}">数值越小越靠前</span></div>
                                 </div>
                             </section>
                         </form>
@@ -67,10 +80,21 @@
                             <p style="font-size:12px;color:var(--muted);line-height:1.8" th:text="#{admin.cat.note}">两级分类说明</p>
                         </div>
                         <div class="aside-sec">
-                            <h3 th:text="#{admin.console.runtime}">运行状态</h3>
+                            <h3 th:text="#{admin.cat.tree}">分类结构</h3>
                             <dl class="facts">
-                                <dt th:text="#{admin.cat.colLevel}">层级</dt><dd th:text="${form.parentId != null} ? #{admin.cat.level2} : #{admin.cat.level1}">一级</dd>
-                                <dt th:text="#{admin.cat.colProducts}">款数</dt><dd>0</dd>
+                                <dt th:text="#{admin.cat.colLevel}">层级</dt>
+                                <dd id="levelPreview" role="status" th:attr="data-top=#{admin.cat.level1},data-sub=#{admin.cat.level2}"
+                                    th:text="${form.parentId != null} ? #{admin.cat.level2} : #{admin.cat.level1}">一级</dd>
+                                <th:block th:if="${editing}">
+                                    <th:block th:each="root : ${parents}">
+                                        <th:block th:if="${root.id == form.id}">
+                                            <dt th:text="#{admin.cat.colProducts}">款数</dt><dd th:text="${root.productCount}">0</dd>
+                                        </th:block>
+                                        <th:block th:each="child : ${root.children}" th:if="${child.id == form.id}">
+                                            <dt th:text="#{admin.cat.colProducts}">款数</dt><dd th:text="${child.productCount}">0</dd>
+                                        </th:block>
+                                    </th:block>
+                                </th:block>
                             </dl>
                         </div>
                     </aside>
@@ -88,5 +112,14 @@
 </div>
 <div th:replace="~{fragments :: icons}"></div>
 <script th:replace="~{fragments :: shellJs}"></script>
+<script th:unless="${editing}">
+(function () {
+    var parentField = document.getElementById('parentId');
+    var level = document.getElementById('levelPreview');
+    parentField.addEventListener('change', function () {
+        level.textContent = this.value ? level.dataset.sub : level.dataset.top;
+    });
+})();
+</script>
 </body>
 </html>

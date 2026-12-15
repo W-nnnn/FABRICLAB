@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag()}">
 <head th:replace="~{fragments :: head('admin.cat.title')}"></head>
-<body>
+<body class="catalog-ops">
+<link rel="stylesheet" th:href="@{/css/catalog-ops.css}" />
 <a class="skip" href="#main" th:text="#{admin.skip}">跳到主要内容</a>
 <div class="shell">
     <div th:replace="~{fragments :: side('categories')}"></div>
@@ -13,20 +14,25 @@
                 <div th:replace="~{fragments :: notice}"></div>
                 <div class="ph">
                     <div>
-                        <div class="ph__eyebrow"><em>02</em><span th:text="#{admin.nav.products}">商品</span></div>
+                        <div class="ph__eyebrow"><em>02 / 02</em><span>Assortment taxonomy</span></div>
                         <h1 th:text="#{admin.cat.title}">分类维护</h1>
                         <p th:text="#{admin.cat.note}">两级分类，编码与层级创建后不可修改。</p>
                     </div>
                     <div class="ph__act">
-                        <span class="ph__count"><span th:text="#{admin.cat.count}">在册</span> <b th:text="${#lists.size(nodes)}">5</b></span>
+                        <span class="ph__count"><span th:text="#{admin.cat.level1}">一级</span> · <b th:text="${#lists.size(nodes)}">5</b></span>
                         <a class="btn" th:href="@{/admin/categories/new}" th:text="#{admin.cat.new}">新增分类</a>
                     </div>
                 </div>
 
-                <section class="block">
-                    <div class="block__head">
-                        <span class="block__no">01</span>
-                        <div><h2 th:text="#{admin.cat.tree}">分类结构</h2></div>
+                <nav class="co-tabs" th:aria-label="#{admin.nav.products}">
+                    <a th:href="@{/admin/products}" th:text="#{admin.prod.title}">款号维护</a>
+                    <a th:href="@{/admin/categories}" aria-current="page" th:text="#{admin.cat.title}">分类维护</a>
+                    <a th:href="@{/admin/albums}" th:text="#{admin.nav.albums}">服装相册</a>
+                </nav>
+
+                <section class="co-worklist co-worklist--categories" aria-labelledby="category-tree-title">
+                    <div class="toolbar">
+                        <div><span class="co-kicker">01 / Hierarchy</span><h2 id="category-tree-title" th:text="#{admin.cat.tree}">分类结构</h2></div>
                     </div>
 
                     <div class="empty" th:if="${#lists.isEmpty(nodes)}">
@@ -36,8 +42,8 @@
                         <a class="btn btn--sm" th:href="@{/admin/categories/new}" th:text="#{admin.cat.new}">新增分类</a>
                     </div>
 
-                    <div class="tblwrap" th:unless="${#lists.isEmpty(nodes)}">
-                        <table class="tbl" style="min-width:760px">
+                    <div class="tblwrap" tabindex="0" role="region" aria-labelledby="category-tree-title" th:unless="${#lists.isEmpty(nodes)}">
+                        <table class="tbl">
                             <thead><tr>
                                 <th style="width:178px" th:text="#{admin.cat.colCode}">编码</th>
                                 <th th:text="#{admin.cat.colName}">名称</th>
@@ -48,10 +54,10 @@
                             </tr></thead>
                             <tbody>
                             <th:block th:each="node : ${nodes}">
-                                <tr style="background:var(--wash)">
+                                <tr class="co-parent">
                                     <td class="sku" th:text="${node.code}">HOME</td>
-                                    <td><b th:text="${tr.t(node.name)}" style="font-weight:500">居家舒适</b></td>
-                                    <td><span class="tag" th:text="#{admin.cat.level1}">一级</span></td>
+                                    <td><b class="co-tree-name" th:text="${tr.t(node.name)}">居家舒适</b></td>
+                                    <td><span class="tag co-category-pill" th:text="#{admin.cat.level1}">一级</span></td>
                                     <td class="n" th:text="${node.sortOrder}">50</td>
                                     <td class="n" th:text="${node.productCount}">0</td>
                                     <td><div class="acts">
@@ -61,9 +67,9 @@
                                                 onclick="openDel(this)" th:text="#{admin.action.delete}">删除</button>
                                     </div></td>
                                 </tr>
-                                <tr th:each="child : ${node.children}">
-                                    <td class="sku" th:text="${child.code}" style="padding-left:24px">HOME_GAR</td>
-                                    <td style="padding-left:24px"><span style="color:var(--faint)">└</span> <span th:text="${tr.t(child.name)}">居家成衣</span></td>
+                                <tr class="co-child" th:each="child : ${node.children}">
+                                    <td class="sku" th:text="${child.code}">HOME_GAR</td>
+                                    <td><span class="co-tree co-tree-name" th:text="${tr.t(child.name)}">居家成衣</span></td>
                                     <td><span class="tag" th:text="#{admin.cat.level2}">二级</span></td>
                                     <td class="n" th:text="${child.sortOrder}">10</td>
                                     <td class="n" th:text="${child.productCount}">12</td>
@@ -90,7 +96,8 @@
         <input type="hidden" name="_csrf" th:value="${csrfToken}" />
         <div class="dlg__body">
             <h2 th:text="#{admin.cat.deleteTitle}">删除该分类</h2>
-            <p id="delText" th:text="#{admin.cat.deleteConsequence}">该分类下有子分类或商品引用。</p>
+            <p><strong id="delCategoryName"></strong></p>
+            <p id="delText" th:text="${#locale.language == 'zh'} ? '删除后不能恢复。' : 'This category cannot be restored after deletion.'">删除后不能恢复。</p>
             <div class="dlg__meta" id="delLocked" hidden th:text="#{admin.cat.locked}">该分类仍有子分类或商品引用，不能删除</div>
         </div>
         <div class="dlg__foot">
@@ -108,6 +115,8 @@ window.openDel = function (btn) {
     var id = btn.getAttribute('data-id');
     var locked = btn.getAttribute('data-locked') === 'true';
     document.getElementById('delForm').action = '/admin/categories/' + id + '/delete';
+    document.getElementById('delCategoryName').textContent = btn.closest('tr').querySelector('.co-tree-name').textContent;
+    document.getElementById('delText').hidden = locked;
     document.getElementById('delLocked').hidden = !locked;
     document.getElementById('delConfirm').disabled = locked;
     var archive = document.getElementById('delArchive');

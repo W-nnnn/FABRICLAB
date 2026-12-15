@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag()}">
 <head th:replace="~{fragments :: head('admin.order.detailTitle')}"></head>
-<body>
+<body class="care-ops" th:with="en=${#locale.language == 'en'}">
+<link rel="stylesheet" th:href="@{/css/care-ops.css}" />
 <a class="skip" href="#main" th:text="#{admin.skip}">跳到主要内容</a>
 <div class="shell">
     <div th:replace="~{fragments :: side('orders')}"></div>
@@ -9,171 +10,182 @@
     <div class="wrap">
         <div th:replace="~{fragments :: topbar(#{admin.nav.trade}, #{admin.order.detailTitle}, @{/admin/orders})}"></div>
         <main class="main" id="main">
-            <div class="page">
+            <div class="page ops-page">
                 <div th:replace="~{fragments :: notice}"></div>
-
-                <div class="ph">
+                <header class="ops-hero ops-hero--detail">
                     <div>
-                        <div class="ph__eyebrow"><em>04</em><span th:text="#{admin.nav.trade}">交易</span></div>
-                        <h1 th:text="|${o.receiverName} · ${o.totalAmount} · ${o.statusLabel}|">林晓 · ¥1,280.00 · 已支付</h1>
-                        <p><b class="num" th:text="${o.orderNo}">FL20261114A1B2C3</b>
-                            <span th:text="| · ${o.createdAt} · |"></span>
-                            <span th:text="#{admin.order.headItems(${#lists.size(o.items)})}">共 2 项</span></p>
+                        <div class="ops-kicker"><span>01</span><span th:text="#{admin.order.detailTitle}">订单详情</span></div>
+                        <h1 th:text="${o.orderNo}">FL20261114A1B2C3</h1>
+                        <p class="ops-meta">
+                            <span class="tag ops-tag" th:classappend="${o.canShip} ? 'ops-tag--work' : ${o.statusClass}" th:text="${o.statusLabel}">已支付</span>
+                            <span th:text="|#{admin.order.colCreated} · ${o.createdAt}|">下单时间 · 2026.11.13 08:10</span>
+                        </p>
                     </div>
-                    <div class="ph__act">
-                        <span class="tag" th:classappend="${o.statusClass}" th:text="${o.statusLabel}">已支付</span>
-                        <button type="button" class="btn" th:if="${o.canShip}" onclick="openShip()"
-                                th:text="#{admin.order.ship}">确认发货</button>
+                    <div class="ops-hero__actions">
                         <a class="btn btn--line" th:href="@{/admin/orders}" th:text="#{admin.order.backToList}">返回订单列表</a>
+                        <a class="btn btn--line" th:href="@{/admin/service(kw=${o.orderNo})}">
+                            <span th:text="${en} ? 'Find order enquiries' : '查找订单咨询'">查找订单咨询</span><span aria-hidden="true">↗</span>
+                        </a>
                     </div>
+                </header>
+
+                <div class="ops-order-desk">
+                    <section class="ops-panel ops-delivery" aria-labelledby="delivery-title">
+                        <header class="ops-panel__head">
+                            <div>
+                                <h2 id="delivery-title" th:text="#{admin.order.section.receiver}">收货信息</h2>
+                                <p th:if="${o.canShip}" th:text="${en} ? 'Verify the recipient and address before marking as shipped.' : '发货前请核对收货人、联系电话和地址。'">发货前请核对收货人、联系电话和地址。</p>
+                            </div>
+                            <svg class="ops-panel__icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><use href="#i-box"/></svg>
+                        </header>
+                        <dl class="ops-delivery__facts">
+                            <div><dt th:text="#{admin.order.f.receiver}">收货人</dt><dd th:text="${o.receiverName}">收货人</dd></div>
+                            <div><dt th:text="#{admin.order.f.phone}">联系电话</dt><dd th:text="${o.receiverPhone}">—</dd></div>
+                            <div><dt th:text="#{admin.order.f.address}">收货地址</dt><dd th:text="${o.receiverAddress}">—</dd></div>
+                        </dl>
+                        <div class="ops-panel__foot ops-delivery__actions" th:if="${o.canEditReceiver or o.canShip}">
+                            <button type="button" class="btn btn--line btn--sm" th:if="${o.canEditReceiver}"
+                                    data-dialog="receiverDlg" aria-haspopup="dialog" th:text="#{admin.order.editReceiver}">修改收货信息</button>
+                            <button type="button" class="btn btn--sm" th:if="${o.canShip}"
+                                    data-dialog="shipDlg" aria-haspopup="dialog" th:text="#{admin.order.ship}">确认发货</button>
+                        </div>
+                    </section>
+
+                    <section class="ops-panel ops-history" aria-labelledby="timeline-title">
+                        <header class="ops-panel__head">
+                            <div><h2 id="timeline-title" th:text="#{admin.order.section.timeline}">流转记录</h2></div>
+                        </header>
+                        <ol class="ops-timeline" role="list">
+                            <li th:each="s, step : ${o.timeline}"
+                                th:if="${s.done or (!step.last and o.status != 'CANCELLED' and o.status != 'COMPLETED')}"
+                                th:classappend="${s.done} ? 'ops-timeline__recorded'">
+                                <span th:text="${s.label}">下单</span>
+                                <span th:if="${s.done}" class="num" th:text="${s.date}">2026.11.13 08:12</span>
+                                <span th:unless="${s.done}" th:text="#{admin.order.tl.pending}">未发生</span>
+                            </li>
+                        </ol>
+                    </section>
+
+                    <section class="ops-panel ops-items" aria-labelledby="items-title">
+                        <header class="ops-panel__head">
+                            <div>
+                                <h2 id="items-title" th:text="#{admin.order.section.items}">明细快照</h2>
+                                <p th:text="#{admin.order.itemsNote}">以下数据来自下单时的快照，不随商品后续变化。</p>
+                            </div>
+                            <span class="ops-panel__counter" th:text="#{admin.order.headItems(${#lists.size(o.items)})}">共 2 项</span>
+                        </header>
+                        <div class="tblwrap ops-table-wrap" role="region" tabindex="0" aria-labelledby="items-title">
+                            <table class="tbl ops-table ops-table--items" aria-labelledby="items-title">
+                                <thead><tr>
+                                    <th scope="col" th:text="#{admin.order.colItem}">商品</th>
+                                    <th scope="col" class="n" th:text="#{admin.order.colUnit}">单价</th>
+                                    <th scope="col" class="n" th:text="#{admin.order.colQty}">数量</th>
+                                    <th scope="col" class="n" th:text="#{admin.order.colSubtotal}">小计</th>
+                                </tr></thead>
+                                <tbody>
+                                <tr th:each="i : ${o.items}">
+                                    <td>
+                                        <span class="ops-item-name" th:text="${tr.t(i.name)}">高领羊毛衫</span>
+                                        <span class="ops-subline"><span th:text="#{admin.order.colSku}">款号</span> <span class="num" th:text="${i.sku}">FL-TN-001</span></span>
+                                    </td>
+                                    <td class="n money" th:text="${i.unitPrice}">¥640.00</td>
+                                    <td class="n" th:text="${i.quantity}">1</td>
+                                    <td class="n money" th:text="${i.lineAmount}">¥640.00</td>
+                                </tr>
+                                </tbody>
+                                <tfoot><tr>
+                                    <th scope="row" colspan="3" class="n" th:text="#{admin.order.totalLine}">合计</th>
+                                    <td class="n money tfoot-amt" th:text="${o.totalAmount}">¥1,280.00</td>
+                                </tr></tfoot>
+                            </table>
+                        </div>
+                    </section>
+
+                    <section class="ops-panel ops-payment" aria-labelledby="payment-title">
+                        <header class="ops-panel__head">
+                            <div><h2 id="payment-title" th:text="#{admin.order.section.payment}">支付信息</h2></div>
+                        </header>
+                        <dl class="ops-facts">
+                            <dt th:text="#{admin.order.f.buyer}">买家</dt>
+                            <dd>
+                                <a class="ops-buyer txt" th:if="${o.buyerId != null}" th:href="@{/admin/users/{id}(id=${o.buyerId})}" th:text="${o.buyer}">买家会员</a>
+                                <span th:unless="${o.buyerId != null}" th:text="${o.buyer}">—</span>
+                            </dd>
+                            <dt th:text="#{admin.order.f.method}">支付方式</dt><dd th:text="${o.paymentMethodLabel}">模拟支付</dd>
+                            <dt th:text="#{admin.order.f.payNo}">支付凭证</dt><dd class="num" th:text="${o.paymentNo}">—</dd>
+                            <dt th:text="#{admin.order.f.paidAt}">支付时间</dt><dd th:text="${o.paidAt}">—</dd>
+                        </dl>
+                    </section>
                 </div>
 
-                <div class="cols">
+                <section class="ops-danger" th:if="${o.canDelete}" aria-labelledby="danger-title">
+                    <svg class="ops-panel__icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><use href="#i-alert"/></svg>
                     <div>
-                        <section class="block">
-                            <div class="block__head">
-                                <span class="block__no">01</span>
-                                <div><h2 th:text="#{admin.order.section.items}">明细快照</h2>
-                                    <p th:text="#{admin.order.itemsNote}">以下数据来自下单时的快照，不随商品后续变化。</p></div>
-                                <span class="block__count" th:text="${#lists.size(o.items)}">2</span>
-                            </div>
-                            <div class="tblwrap">
-                                <table class="tbl tbl--mini">
-                                    <colgroup><col style="width:150px" /><col /><col style="width:110px" /><col style="width:80px" /><col style="width:110px" /></colgroup>
-                                    <thead><tr>
-                                        <th th:text="#{admin.order.colSku}">款号</th>
-                                        <th th:text="#{admin.order.colItem}">商品</th>
-                                        <th class="n" th:text="#{admin.order.colUnit}">单价</th>
-                                        <th class="n" th:text="#{admin.order.colQty}">数量</th>
-                                        <th class="n" th:text="#{admin.order.colSubtotal}">小计</th>
-                                    </tr></thead>
-                                    <tbody>
-                                    <tr th:each="i : ${o.items}">
-                                        <td class="sku" th:text="${i.sku}">FL-TN-001</td>
-                                        <td th:text="${tr.t(i.name)}">高领羊毛衫</td>
-                                        <td class="n money" th:text="${i.unitPrice}">¥640.00</td>
-                                        <td class="n" th:text="${i.quantity}">1</td>
-                                        <td class="n money" th:text="${i.lineAmount}">¥640.00</td>
-                                    </tr>
-                                    </tbody>
-                                    <tfoot><tr>
-                                        <td colspan="4" class="n" style="text-align:right" th:text="#{admin.order.totalLine}">合计</td>
-                                        <td class="n money tfoot-amt" th:text="${o.totalAmount}">¥1,280.00</td>
-                                    </tr></tfoot>
-                                </table>
-                            </div>
-                        </section>
-
-                        <section class="block">
-                            <div class="block__head">
-                                <span class="block__no">02</span>
-                                <div><h2 th:text="#{admin.order.section.timeline}">流转记录</h2>
-                                    <p th:text="#{admin.order.timelineNote}">状态迁移由操作发生时记录；未发生的节点留空。</p></div>
-                            </div>
-                            <ol class="tl">
-                                <li class="tl__it" th:each="s : ${o.timeline}" th:if="${s.done}">
-                                    <span class="tl__dot on"></span>
-                                    <span class="tl__label" th:text="${s.label}">支付</span>
-                                    <span class="tl__date" th:text="${s.date}">2026.11.13 08:12</span>
-                                </li>
-                            </ol>
-                            <p class="tl__rest" th:if="${#lists.size(o.timeline.?[!done]) > 0}"
-                               th:text="#{admin.order.tl.rest}">发货与完成尚未发生。</p>
-                        </section>
+                        <h2 id="danger-title" th:text="${en} ? 'Danger zone' : '危险操作'">危险操作</h2>
+                        <p th:text="#{admin.order.deleteText}">仅已取消且无支付凭证的教学演示订单可以删除。</p>
                     </div>
-
-                    <aside class="aside-col">
-                        <div class="aside-sec">
-                            <h3 th:text="#{admin.order.section.receiver}">收货信息</h3>
-                            <dl class="facts">
-                                <dt th:text="#{admin.order.f.receiver}">收货人</dt><dd th:text="${o.receiverName}">林晓</dd>
-                                <dt th:text="#{admin.order.f.phone}">联系电话</dt><dd th:text="${o.receiverPhone}">138 0000 0001</dd>
-                                <dt th:text="#{admin.order.f.address}">收货地址</dt><dd style="word-break:break-all" th:text="${o.receiverAddress}">上海市静安区…</dd>
-                            </dl>
-                            <button class="btn btn--sm btn--line" type="button" style="margin-top:14px"
-                                    th:if="${o.canEditReceiver}" onclick="openReceiver()"
-                                    th:text="#{admin.order.editReceiver}">修改收货信息</button>
-                        </div>
-                        <details class="aside-sec aside-fold">
-                            <summary th:text="#{admin.order.section.payment}">支付信息</summary>
-                            <dl class="facts">
-                                <dt th:text="#{admin.order.f.buyer}">买家</dt><dd th:text="${o.buyer}">林晓 · @alice</dd>
-                                <dt th:text="#{admin.order.f.method}">支付方式</dt><dd th:text="${o.paymentMethodLabel}">模拟支付</dd>
-                                <dt th:text="#{admin.order.f.payNo}">支付凭证</dt>
-                                <dd class="num" style="word-break:break-all" th:text="${o.paymentNo}">MOCK2026…</dd>
-                                <dt th:text="#{admin.order.f.paidAt}">支付时间</dt><dd th:text="${o.paidAt}">—</dd>
-                            </dl>
-                        </details>
-                        <div class="aside-sec" th:if="${o.canDelete}">
-                            <h3 th:text="#{admin.order.delete}">删除订单</h3>
-                            <p class="aside-note" th:text="#{admin.order.deleteText}">仅已取消且无支付凭证的教学演示订单可以删除。</p>
-                            <button class="btn btn--sm btn--danger" type="button" style="margin-top:14px"
-                                    onclick="openDelete()" th:text="#{admin.action.delete}">删除</button>
-                        </div>
-                    </aside>
-                </div>
+                    <button class="btn btn--sm btn--danger" type="button" data-dialog="deleteDlg" aria-haspopup="dialog"
+                            th:text="#{admin.order.delete}">删除订单</button>
+                </section>
             </div>
         </main>
     </div>
 </div>
 
-<dialog id="receiverDlg" th:if="${o.canEditReceiver}">
+<dialog id="receiverDlg" aria-labelledby="receiver-title" th:if="${o.canEditReceiver}">
     <form method="post" th:action="@{/admin/orders/{no}/receiver(no=${o.orderNo})}">
         <input type="hidden" name="_csrf" th:value="${csrfToken}" />
         <div class="dlg__body">
-            <h2 th:text="#{admin.order.editReceiverTitle}">修改收货信息</h2>
+            <h2 id="receiver-title" th:text="#{admin.order.editReceiverTitle}">修改收货信息</h2>
             <p><b class="num" th:text="${o.orderNo}">FL20261114A1B2C3</b></p>
-            <p style="margin-top:10px" th:text="#{admin.order.editReceiverText}">仅待支付、待发货订单可以修改收货信息。</p>
-            <div class="dlg__form" style="margin-top:14px">
+            <p th:text="#{admin.order.editReceiverText}">仅待支付、待发货订单可以修改收货信息。</p>
+            <div class="dlg__form">
                 <div class="field">
-                    <label for="receiverName"><span th:text="#{admin.order.f.receiverName}">收货人</span><em>*</em></label>
-                    <input class="ctl" id="receiverName" name="receiverName" maxlength="50" th:value="${o.receiverName}" />
+                    <label for="receiverName" th:text="#{admin.order.f.receiverName}">收货人</label>
+                    <input class="ctl" id="receiverName" name="receiverName" maxlength="50" th:value="${o.receiverName}" required />
                 </div>
                 <div class="field">
-                    <label for="receiverPhone"><span th:text="#{admin.order.f.receiverPhone}">联系电话</span><em>*</em></label>
-                    <input class="ctl" id="receiverPhone" name="receiverPhone" maxlength="30" inputmode="tel" th:value="${o.receiverPhone}" />
+                    <label for="receiverPhone" th:text="#{admin.order.f.receiverPhone}">联系电话</label>
+                    <input class="ctl" id="receiverPhone" name="receiverPhone" maxlength="30" type="tel" th:value="${o.receiverPhone}" required />
                 </div>
                 <div class="field">
-                    <label for="receiverAddress"><span th:text="#{admin.order.f.receiverAddress}">收货地址</span><em>*</em></label>
-                    <input class="ctl" id="receiverAddress" name="receiverAddress" maxlength="255" th:value="${o.receiverAddress}" />
+                    <label for="receiverAddress" th:text="#{admin.order.f.receiverAddress}">收货地址</label>
+                    <input class="ctl" id="receiverAddress" name="receiverAddress" maxlength="255" th:value="${o.receiverAddress}" required />
                 </div>
             </div>
         </div>
         <div class="dlg__foot">
-            <button type="button" class="btn btn--line" onclick="document.getElementById('receiverDlg').close()"
-                    th:text="#{admin.action.cancel}">取消</button>
+            <button type="button" class="btn btn--line" data-dismiss th:text="#{admin.action.cancel}">取消</button>
             <button type="submit" class="btn" th:text="#{admin.action.save}">保存修改</button>
         </div>
     </form>
 </dialog>
 
-<dialog id="shipDlg" th:if="${o.canShip}">
+<dialog id="shipDlg" aria-labelledby="ship-title" th:if="${o.canShip}">
     <form method="post" th:action="@{/admin/orders/{no}/ship(no=${o.orderNo})}">
         <input type="hidden" name="_csrf" th:value="${csrfToken}" />
         <div class="dlg__body">
-            <h2 th:text="#{admin.order.shipTitle}">确认发货</h2>
+            <h2 id="ship-title" th:text="#{admin.order.shipTitle}">确认发货</h2>
             <p><b class="num" th:text="${o.orderNo}">FL20261114A1B2C3</b></p>
-            <p style="margin-top:10px" th:text="#{admin.order.shipText}">发货后订单状态变为已发货，并记录首次发货时间；该操作不可撤销。</p>
+            <p th:text="#{admin.order.shipText}">发货后订单状态变为已发货，并记录首次发货时间；该操作不可撤销。</p>
         </div>
         <div class="dlg__foot">
-            <button type="button" class="btn btn--line" onclick="document.getElementById('shipDlg').close()"
-                    th:text="#{admin.action.cancel}">取消</button>
+            <button type="button" class="btn btn--line" data-dismiss autofocus th:text="#{admin.action.cancel}">取消</button>
             <button type="submit" class="btn" th:text="#{admin.order.ship}">确认发货</button>
         </div>
     </form>
 </dialog>
 
-<dialog id="deleteDlg" th:if="${o.canDelete}">
+<dialog id="deleteDlg" class="ops-danger-dialog" aria-labelledby="delete-title" th:if="${o.canDelete}">
     <form method="post" th:action="@{/admin/orders/{no}/delete(no=${o.orderNo})}">
         <input type="hidden" name="_csrf" th:value="${csrfToken}" />
         <div class="dlg__body">
-            <h2 th:text="#{admin.order.deleteTitle}">删除订单</h2>
+            <h2 id="delete-title" th:text="#{admin.order.deleteTitle}">删除订单</h2>
             <p><b class="num" th:text="${o.orderNo}">FL20261114A1B2C3</b></p>
-            <p style="margin-top:10px" th:text="#{admin.order.deleteWarning}">此操作不可恢复。</p>
+            <p th:text="#{admin.order.deleteWarning}">此操作不可恢复。</p>
         </div>
         <div class="dlg__foot">
-            <button type="button" class="btn btn--line" onclick="document.getElementById('deleteDlg').close()"
-                    th:text="#{admin.action.cancel}">取消</button>
+            <button type="button" class="btn btn--line" data-dismiss autofocus th:text="#{admin.action.cancel}">取消</button>
             <button type="submit" class="btn btn--danger" th:text="#{admin.action.confirmDelete}">确认删除</button>
         </div>
     </form>
@@ -183,9 +195,12 @@
 <script th:replace="~{fragments :: shellJs}"></script>
 <script>
 (function () {
-    window.openReceiver = function () { document.getElementById('receiverDlg').showModal(); return false; };
-    window.openShip = function () { document.getElementById('shipDlg').showModal(); return false; };
-    window.openDelete = function () { document.getElementById('deleteDlg').showModal(); };
+    document.querySelectorAll('[data-dialog]').forEach(function (button) {
+        button.addEventListener('click', function () { document.getElementById(button.dataset.dialog).showModal(); });
+    });
+    document.querySelectorAll('[data-dismiss]').forEach(function (button) {
+        button.addEventListener('click', function () { button.closest('dialog').close(); });
+    });
 })();
 </script>
 </body>

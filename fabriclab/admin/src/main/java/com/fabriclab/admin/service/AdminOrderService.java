@@ -78,6 +78,10 @@ public class AdminOrderService {
     }
 
     public OrderPage page(OrderQuery q) {
+        return page(q, null);
+    }
+
+    public OrderPage page(OrderQuery q, Long userId) {
         int size = (q.size() == 10 || q.size() == 20 || q.size() == 50) ? q.size() : 10;
         String filter = normalizeStatus(q.status());
         String kw = q.kw();
@@ -85,6 +89,7 @@ public class AdminOrderService {
             throw new BusinessException(t("admin.err.order.noTooLong"));
         }
         LambdaQueryWrapper<SalesOrder> w = new LambdaQueryWrapper<>();
+        if (userId != null) w.eq(SalesOrder::getUserId, userId);
         if (!kw.isEmpty()) {
             w.eq(SalesOrder::getOrderNo, kw);
         }
@@ -96,8 +101,8 @@ public class AdminOrderService {
         List<OrderRow> rows = result.getRecords().stream().map(this::row).collect(Collectors.toList());
         int pages = Math.max(1, (int) ((result.getTotal() + size - 1) / size));
         return new OrderPage(rows, result.getTotal(), q.page(), pages, size,
-                count(null), count(PENDING_PAYMENT), count(PAID),
-                count(SHIPPED), count(COMPLETED), count(CANCELLED));
+                count(null, userId), count(PENDING_PAYMENT, userId), count(PAID, userId),
+                count(SHIPPED, userId), count(COMPLETED, userId), count(CANCELLED, userId));
     }
 
     /** 状态筛选白名单：全大写状态值或常用小写别名，其余一律 400。 */
@@ -112,8 +117,9 @@ public class AdminOrderService {
         throw new BusinessException(t("admin.err.order.statusInvalid"));
     }
 
-    private long count(String status) {
+    private long count(String status, Long userId) {
         LambdaQueryWrapper<SalesOrder> w = new LambdaQueryWrapper<>();
+        if (userId != null) w.eq(SalesOrder::getUserId, userId);
         if (status != null) {
             w.eq(SalesOrder::getStatus, status);
         }
@@ -150,7 +156,8 @@ public class AdminOrderService {
                 o.getPaymentNo() == null ? "—" : o.getPaymentNo(),
                 date(o.getPaidAt()), date(o.getCancelledAt()), date(o.getShippedAt()),
                 date(o.getCompletedAt()),
-                canEditReceiver(o), PAID.equals(o.getStatus()), canDelete(o));
+                canEditReceiver(o), PAID.equals(o.getStatus()), canDelete(o),
+                buyer != null && "CUSTOMER".equals(buyer.getRole()) ? buyer.getId() : null);
     }
 
     private List<OrderView.TimelineStep> timeline(SalesOrder o) {

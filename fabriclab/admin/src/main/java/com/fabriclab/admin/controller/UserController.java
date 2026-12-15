@@ -111,16 +111,22 @@ public class UserController {
             ra.addFlashAttribute("noticeKind", "err");
             return "redirect:/admin/users";
         }
-        int n = 0;
-        for (Long id : ids) {
-            try {
-                if (userService.setStatus(id, target)) n++;
-            } catch (BusinessException | NotFoundException ignored) {
-            }
+        if (!AdminUserService.ENABLED.equalsIgnoreCase(target) && !AdminUserService.DISABLED.equalsIgnoreCase(target)) {
+            ra.addFlashAttribute("notice", t("admin.office.badAction"));
+            ra.addFlashAttribute("noticeKind", "err");
+            return "redirect:/admin/users";
         }
-        ra.addFlashAttribute("notice", t(AdminUserService.DISABLED.equalsIgnoreCase(
-                target == null ? "" : target.trim())
-                ? "admin.ok.user.batchDisabled" : "admin.ok.user.batchEnabled") + " · " + n);
+        int changed = 0, unchanged = 0, rejected = 0;
+        for (Long id : new java.util.LinkedHashSet<>(ids)) {
+            try {
+                if (userService.setStatus(id, target)) changed++;
+                else unchanged++;
+            } catch (BusinessException | NotFoundException ignored) { rejected++; }
+        }
+        ra.addFlashAttribute("notice", t("admin.office.batchProcessed") + ": " + changed
+                + " · " + t("admin.office.batchUnchanged") + ": " + unchanged
+                + " · " + t("admin.office.batchRejected") + ": " + rejected);
+        if (rejected > 0) ra.addFlashAttribute("noticeKind", "err");
         return "redirect:/admin/users";
     }
 
@@ -128,6 +134,9 @@ public class UserController {
     public String setStatus(@PathVariable long id, @RequestParam(required = false) String target,
                             RedirectAttributes ra) {
         try {
+            if (!AdminUserService.ENABLED.equalsIgnoreCase(target) && !AdminUserService.DISABLED.equalsIgnoreCase(target)) {
+                throw new BusinessException(t("admin.office.badAction"));
+            }
             boolean changed = userService.setStatus(id, target);
             if (changed) {
                 ra.addFlashAttribute("notice", AdminUserService.DISABLED.equalsIgnoreCase(

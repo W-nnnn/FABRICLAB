@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag()}">
 <head th:replace="~{fragments :: head('admin.album.title')}"></head>
-<body>
+<body class="catalog-ops">
+<link rel="stylesheet" th:href="@{/css/catalog-ops.css}" />
 <a class="skip" href="#main" th:text="#{admin.skip}">跳到主要内容</a>
 <div class="shell">
     <div th:replace="~{fragments :: side(${albumScope})}"></div>
@@ -14,16 +15,22 @@
 
                 <div class="ph">
                     <div>
-                        <div class="ph__eyebrow"><em>02</em><span th:text="#{admin.nav.products}">商品</span> /
-                            <span th:text="#{admin.nav.albums}">服装相册</span></div>
+                        <div class="ph__eyebrow"><em>02 / 03</em><span>Image archives</span></div>
                         <h1 th:text="#{admin.album.title}">服装相册</h1>
                         <p th:text="#{admin.album.note}">按平铺、上身、细节三组整理图片。</p>
                     </div>
                     <div class="ph__act">
                         <span class="ph__count" th:text="#{admin.album.total(${total})}">共 4 张</span>
                         <a class="btn btn--line" th:href="${backHref}" th:text="${backLabel}">返回相册列表</a>
+                        <a class="btn" href="#album-upload" th:text="#{admin.album.new}">新增图片</a>
                     </div>
                 </div>
+
+                <nav class="co-tabs co-section-links" th:aria-label="#{admin.nav.albums}">
+                    <a href="#album-flat" th:text="#{admin.album.section.flat}">平铺图</a>
+                    <a href="#album-worn" th:text="#{admin.album.section.worn}">上身图</a>
+                    <a href="#album-detail" th:text="#{admin.album.section.detail}">细节图</a>
+                </nav>
 
                 <div class="phead">
                     <span class="pimg"><img th:src="@{|/${product.coverImage}|}" th:alt="${product.sku}"
@@ -31,7 +38,9 @@
                     <div class="phead__id">
                         <span class="sku" th:text="${product.sku}">FL-CM-01</span>
                         <b th:text="${tr.t(product.name)}">山羊绒高领衫</b>
-                        <small th:text="${tr.t(categoryName)}">上装 / 针织</small>
+                        <small><a class="txt" th:if="${product.categoryId != null}" th:href="@{/admin/categories/{id}/edit(id=${product.categoryId})}" th:text="${tr.t(categoryName)}">上装 / 针织</a>
+                            <span th:if="${product.categoryId == null}" th:text="${tr.t(categoryName)}">—</span>
+                            · <a class="txt" th:href="@{/admin/products/{id}/edit(id=${product.id})}" th:text="#{admin.prod.editTitle}">编辑款号</a></small>
                     </div>
                     <dl class="phead__facts">
                         <div><dt th:text="#{admin.prod.colPrice}">价格</dt>
@@ -52,8 +61,8 @@
 
                 <div class="cols cols--album">
                     <div>
-                        <section class="block" th:each="kind, kindStat : ${kinds}"
-                                 th:with="slug=${kind == 'F' ? 'flat' : (kind == 'W' ? 'worn' : 'detail')}">
+                        <section class="block co-panel" th:each="kind, kindStat : ${kinds}"
+                                 th:with="slug=${kind == 'F' ? 'flat' : (kind == 'W' ? 'worn' : 'detail')}" th:id="${'album-' + slug}">
                             <div class="block__head">
                                 <span class="block__no" th:text="${#numbers.formatInteger(kindStat.index + 1, 2)}">01</span>
                                 <div><h2 th:text="${#messages.msg('admin.album.section.' + slug)}">平铺图</h2>
@@ -103,20 +112,20 @@
 
                             <div class="slot" th:if="${groups.get(kind).isEmpty()}">
                                 <span th:text="#{admin.album.emptyGroup}">这一组还没有图片</span>
-                                <button type="button" class="txt" th:text="#{admin.album.new}"
+                                <button type="button" class="btn btn--sm btn--line" th:text="#{admin.album.new}"
                                         th:attr="data-kind=${kind}" onclick="pickKind(this)">新增图片</button>
                             </div>
                         </section>
                     </div>
 
                     <aside class="aside-col aside-col--album">
-                        <div class="aside-sec">
+                        <div class="aside-sec" id="album-upload">
                             <h3 th:text="#{admin.album.newTitle}">新增一张</h3>
-                            <form th:action="@{|${albumBase}/upload|}" method="post"
+                            <form id="albumUploadForm" th:action="@{|${albumBase}/upload|}" method="post"
                                   enctype="multipart/form-data">
                                 <input type="hidden" name="_csrf" th:value="${csrfToken}" />
-                                <div class="field">
-                                    <label><span th:text="#{admin.album.f.kind}">图类型</span></label>
+                                <fieldset class="field co-fieldset">
+                                    <legend th:text="#{admin.album.f.kind}">图类型</legend>
                                     <div class="pick">
                                         <label th:each="k : ${kinds}">
                                             <input type="radio" name="kind" th:value="${k}"
@@ -124,12 +133,12 @@
                                             <span th:text="${#messages.msg('admin.album.kind.' + (k == 'F' ? 'flat' : (k == 'W' ? 'worn' : 'detail')))}">平铺</span>
                                         </label>
                                     </div>
-                                </div>
+                                </fieldset>
                                 <div class="field">
                                     <label for="file"><span th:text="#{admin.album.uploadPick}">选择图片文件</span><em>*</em></label>
-                                    <input class="file" id="file" name="file" type="file"
+                                    <input class="file co-upload-file" id="file" name="file" type="file" aria-describedby="album-upload-hint"
                                            accept="image/jpeg,image/png,image/webp" required />
-                                    <div class="help"><span th:text="#{admin.album.uploadHint}">JPG / PNG / WebP，单张不超过 5 MB</span></div>
+                                    <div class="help" id="album-upload-hint"><span th:text="#{admin.album.uploadHint}">JPG / PNG / WebP，单张不超过 5 MB</span></div>
                                 </div>
                                 <div class="field">
                                     <label for="credit"><span th:text="#{admin.album.f.credit}">来源与许可</span></label>
@@ -148,6 +157,8 @@
                                 </div>
                                 <button class="btn btn--lg" type="submit" style="width:100%"
                                         th:text="#{admin.album.upload}">上传一张</button>
+                                <p class="aside-note" id="albumUploadStatus" role="status" hidden
+                                   th:text="${#locale.language == 'zh'} ? '正在上传图片…' : 'Uploading image…'">正在上传图片…</p>
                             </form>
 
                             <details class="adv">
@@ -259,11 +270,24 @@
     };
     window.pickKind = function (btn) {
         var kind = btn.getAttribute('data-kind');
-        var radio = document.querySelector('.aside-col--album input[name="kind"][value="' + kind + '"]');
-        if (radio) radio.checked = true;
-        document.getElementById('pathForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
-        window.setTimeout(function () { document.getElementById('path').focus(); }, 380);
+        var uploadForm = document.getElementById('albumUploadForm');
+        uploadForm.elements.kind.value = kind;
+        document.getElementById('pathKind').value = kind;
+        document.getElementById('album-upload').scrollIntoView({ block: 'start' });
+        document.getElementById('file').focus({ preventScroll: true });
     };
+    var upload = document.getElementById('albumUploadForm');
+    var uploadButton = upload.querySelector('button[type="submit"]');
+    var uploadStatus = document.getElementById('albumUploadStatus');
+    upload.addEventListener('submit', function (event) {
+        if (uploadButton.disabled) { event.preventDefault(); return; }
+        uploadButton.disabled = true;
+        uploadStatus.hidden = false;
+    });
+    window.addEventListener('pageshow', function () {
+        uploadButton.disabled = false;
+        uploadStatus.hidden = true;
+    });
 })();
 </script>
 </body>

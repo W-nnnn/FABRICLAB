@@ -218,10 +218,9 @@ public class AdminUserService {
         if (next.equals(u.getStatus())) {
             return false;
         }
-        userMapper.update(null, new LambdaUpdateWrapper<StoreUser>()
+        return userMapper.update(null, new LambdaUpdateWrapper<StoreUser>()
                 .eq(StoreUser::getId, id).eq(StoreUser::getStatus, u.getStatus())
-                .set(StoreUser::getStatus, next));
-        return true;
+                .set(StoreUser::getStatus, next)) > 0;
     }
 
     public String currentStatusLabel(long id) {

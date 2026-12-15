@@ -117,8 +117,15 @@ public class ProductController {
     private String safeReturn(String raw) {
         if (raw == null) return null;
         String v = raw.trim();
-        if (v.isEmpty() || v.startsWith("//") || v.contains("\r") || v.contains("\n")) return null;
-        return v.startsWith("/admin/products") ? v : null;
+        try {
+            var uri = java.net.URI.create(v);
+            String path = uri.getRawPath();
+            return !uri.isAbsolute() && uri.getRawAuthority() == null && uri.getRawFragment() == null
+                    && ("/admin/products".equals(path) || "/admin/products/".equals(path)
+                        || path != null && path.matches("/admin/products/[0-9]+/edit")) ? v : null;
+        } catch (IllegalArgumentException ex) {
+            return null;
+        }
     }
 
     private ProductForm bind(Long id, String sku, Long categoryId, String name, String summary,
@@ -308,6 +315,7 @@ public class ProductController {
     @PostMapping("/{id}/restock")
     public String restock(@PathVariable long id,
                           @RequestParam(required = false) String delta,
+                          @RequestParam(required = false) String returnTo,
                           @RequestHeader(value = "Referer", required = false) String referer,
                           RedirectAttributes ra) {
         try {
@@ -317,7 +325,7 @@ public class ProductController {
             ra.addFlashAttribute("notice", e.getMessage());
             ra.addFlashAttribute("noticeKind", "err");
         }
-        return "redirect:" + back(referer);
+        return "redirect:" + orDefault(returnTo, back(referer));
     }
 
     private Integer delta(String raw) {
@@ -370,13 +378,14 @@ public class ProductController {
             ra.addFlashAttribute("noticeKind", "err");
             return "redirect:" + orDefault(returnTo, "/admin/products");
         }
-        int n = 0;
-        for (Long id : ids) {
-            try { productService.setStatus(id, target); n++; }
-            catch (BusinessException | NotFoundException ignored) { }
+        int changed = 0, rejected = 0;
+        for (Long id : new java.util.LinkedHashSet<>(ids)) {
+            try { productService.setStatus(id, target); changed++; }
+            catch (BusinessException | NotFoundException ignored) { rejected++; }
         }
-        ra.addFlashAttribute("notice", (AdminProductService.ON_SALE.equalsIgnoreCase(target)
-                ? t("admin.ok.prod.published") : t("admin.ok.prod.unpublished")) + " · " + n);
+        ra.addFlashAttribute("notice", t("admin.office.batchProcessed") + ": " + changed
+                + " · " + t("admin.office.batchRejected") + ": " + rejected);
+        if (rejected > 0) ra.addFlashAttribute("noticeKind", "err");
         return "redirect:" + orDefault(returnTo, "/admin/products");
     }
 

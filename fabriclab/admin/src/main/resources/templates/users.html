@@ -1,188 +1,202 @@
 <!DOCTYPE html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag()}">
 <head th:replace="~{fragments :: head('admin.user.title')}"></head>
-<body>
+<body class="member-ops">
+<link rel="stylesheet" th:href="@{/css/member-ops.css}" />
 <a class="skip" href="#main" th:text="#{admin.skip}">跳到主要内容</a>
 <div class="shell">
     <div th:replace="~{fragments :: side('users')}"></div>
     <div class="scrim" id="scrim"></div>
     <div class="wrap">
         <div th:replace="~{fragments :: topbar(#{admin.nav.clients}, #{admin.nav.accounts}, @{/admin/users})}"></div>
-        <main class="main" id="main">
-            <div class="page">
+        <main class="main member-main" id="main">
+            <div class="page member-page" th:with="on=${#strings.equalsIgnoreCase(status, 'enabled')},off=${#strings.equalsIgnoreCase(status, 'disabled')},filtered=${on or off or !#strings.isEmpty(kw)},hasRows=${!#lists.isEmpty(result.rows)}">
                 <div th:replace="~{fragments :: notice}"></div>
 
-                <div class="ph">
-                    <div>
-                        <div class="ph__eyebrow"><em>03</em><span th:text="#{admin.nav.clients}">顾客</span></div>
-                        <h1 th:text="#{admin.user.title}">账号管理</h1>
-                        <p th:text="#{admin.user.note}">查看顾客账号、修改联系资料、重置口令与启停。</p>
-                    </div>
-                    <div class="ph__act">
-                        <span class="ph__count"
-                              th:text="#{admin.user.countLine(${result.allCount},${result.enabledCount})}">在册 3 位 · 启用 2 位</span>
-                    </div>
-                </div>
+                <header class="member-hero">
+                    <div class="member-kicker"><span>03</span><span th:text="${isEn} ? 'CLIENT SERVICES' : '顾客运营'">顾客运营</span></div>
+                    <h1 th:text="#{admin.user.title}">账号管理</h1>
+                    <p th:text="#{admin.user.note}">查看顾客账号、修改联系资料、重置口令与启停。</p>
+                </header>
 
-                <div class="toolbar">
-                    <form class="search" th:action="@{/admin/users}" method="get">
-                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><use href="#i-search"/></svg>
-                        <input type="search" name="kw" th:value="${kw}" th:placeholder="#{admin.user.search}" />
-                        <input type="hidden" name="status" th:value="${status}" />
-                        <input type="hidden" name="size" th:value="${pageSize}" />
-                    </form>
-                    <div class="seg" role="group">
-                        <a th:href="@{/admin/users(kw=${kw},status='all',size=${pageSize})}"
-                           th:classappend="${status == 'all'} ? 'on'"><span th:text="#{admin.user.filterAll}">全部</span><em th:text="${result.allCount}">3</em></a>
-                        <a th:href="@{/admin/users(kw=${kw},status='enabled',size=${pageSize})}"
-                           th:classappend="${status == 'enabled' or status == 'ENABLED'} ? 'on'"><span th:text="#{admin.user.filterOn}">已启用</span><em th:text="${result.enabledCount}">2</em></a>
-                        <a th:href="@{/admin/users(kw=${kw},status='disabled',size=${pageSize})}"
-                           th:classappend="${status == 'disabled' or status == 'DISABLED'} ? 'on'"><span th:text="#{admin.user.filterOff}">已停用</span><em th:text="${result.disabledCount}">1</em></a>
-                    </div>
-                    <div class="toolbar__right">
-                        <a class="txt txt--muted" th:href="@{/admin/users}" th:text="#{admin.action.resetFilter}">重置筛选</a>
-                    </div>
-                </div>
-
-                <div class="empty" th:if="${result.total == 0}">
-                    <span class="empty__ic"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><use href="#i-users"/></svg></span>
-                    <h3 th:text="${kw != null and !#strings.isEmpty(kw)} ? #{admin.user.emptyTitle} : #{admin.user.emptyDataTitle}">没有符合条件的账号</h3>
-                    <p th:text="#{admin.user.emptyText}">换个用户名片段，或清除状态筛选后重试。</p>
-                    <a class="btn btn--sm" th:href="@{/admin/users}" th:text="#{admin.action.clear}">清除</a>
-                </div>
-
-                <form id="bulkForm" th:action="@{/admin/users/batch}" method="post">
-                    <input type="hidden" name="_csrf" th:value="${csrfToken}" />
-                </form>
-                <div class="bulk" id="bulk" hidden>
-                    <span class="bulk__n"><b id="bulkN">0</b> <span th:text="#{admin.user.selected}">已选</span></span>
-                    <div class="bulk__act">
-                        <button type="submit" class="txt" form="bulkForm" name="target" value="DISABLED" th:text="#{admin.user.batchDisable}">批量停用</button>
-                        <button type="submit" class="txt" form="bulkForm" name="target" value="ENABLED" th:text="#{admin.user.batchEnable}">批量启用</button>
-                        <button type="button" class="txt txt--muted" id="bulkClear" th:text="#{admin.action.clearSelect}">取消选择</button>
-                    </div>
-                </div>
-
-                <div class="tblwrap" th:unless="${result.total == 0}">
-                    <table class="tbl">
-                        <caption class="sr-only"
-                                 th:text="#{admin.user.caption(${result.total},${currentPage},${pageSize})}">顾客账号列表</caption>
-                        <colgroup>
-                            <col style="width:40px" />
-                            <col style="width:120px" /><col />
-                            <col class="col-md" style="width:200px" />
-                            <col style="width:70px" /><col class="col-md" style="width:120px" />
-                            <col class="col-md" style="width:100px" />
-                            <col style="width:86px" /><col style="width:120px" />
-                        </colgroup>
-                        <thead><tr>
-                            <th><label class="ckcell"><input class="ck" type="checkbox" id="allCk" th:aria-label="#{admin.action.selectAll}" /></label></th>
-                            <th th:text="#{admin.user.colUsername}">用户名</th>
-                            <th th:text="#{admin.user.colName}">显示名</th>
-                            <th class="col-md" th:text="#{admin.user.colEmail}">邮箱</th>
-                            <th class="n" th:text="#{admin.user.colOrders}">订单</th>
-                            <th class="n col-md" th:text="#{admin.user.colTotal}">累计</th>
-                            <th class="date col-md" th:text="#{admin.user.colCreated}">注册</th>
-                            <th th:text="#{admin.user.colStatus}">状态</th>
-                            <th th:text="#{admin.user.colActions}">操作</th>
-                        </tr></thead>
-                        <tbody>
-                        <tr th:each="r : ${result.rows}">
-                            <td><label class="ckcell"><input class="ck rowCk" type="checkbox" name="ids" th:value="${r.id}" form="bulkForm"
-                                       th:aria-label="|#{admin.action.selectAll} ${r.username}|" /></label></td>
-                            <td class="sku"><a th:href="@{/admin/users/{id}(id=${r.id})}" th:text="${r.username}">alice</a></td>
-                            <td><div class="ucell">
-                                <span class="uava" th:text="${#strings.substring(tr.t(r.displayName),0,1)}">林</span>
-                                <span class="tname"><span class="nm" th:text="${tr.t(r.displayName)}">林晓</span>
-                                    <span class="sub" th:if="${!#strings.isEmpty(r.phone)}" th:text="${r.phone}">138 0000 0001</span></span>
-                            </div></td>
-                            <td class="col-md" th:text="${#strings.isEmpty(r.email) ? '—' : r.email}">alice@example.test</td>
-                            <td class="n" th:text="${r.orderCount}">4</td>
-                            <td class="n money col-md" th:text="${r.ordersTotal}">¥4,860.00</td>
-                            <td class="date col-md" th:text="${r.createdAt}">2026.11.10 09:12</td>
-                            <td><span class="tag" th:classappend="${r.statusClass}" th:text="${r.statusLabel}">已启用</span></td>
-                            <td><div class="acts">
-                                <a class="txt" th:href="@{/admin/users/{id}(id=${r.id})}" th:text="#{admin.action.edit}">编辑</a>
-                                <button type="button" class="more" th:attr="data-id=${r.id},data-name=${r.displayName},data-username=${r.username},data-status=${r.status},data-target=${r.status == 'ENABLED'} ? 'DISABLED' : 'ENABLED'" onclick="openRowMenu(this)" th:aria-label="#{admin.action.more}">···</button>
-                            </div></td>
-                        </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="pager" th:unless="${result.total == 0}">
-                    <div class="pager__info"
-                         th:text="#{admin.user.pager(${result.total},${currentPage},${result.pages})}">共 3 条</div>
-                    <div class="pgs">
-                        <a class="pg pg--dir" th:if="${currentPage > 1}"
-                           th:href="@{/admin/users(kw=${kw},status=${status},size=${pageSize},page=${currentPage - 1})}"
-                           th:text="#{admin.action.prev}">上一页</a>
-                        <span class="pg pg--dir off" th:unless="${currentPage > 1}" th:text="#{admin.action.prev}">上一页</span>
-                        <a class="pg" th:each="i : ${#numbers.sequence(1, result.pages)}"
-                           th:classappend="${i == currentPage} ? 'on'" th:text="${i}"
-                           th:href="@{/admin/users(kw=${kw},status=${status},size=${pageSize},page=${i})}">1</a>
-                        <a class="pg pg--dir" th:if="${currentPage < result.pages}"
-                           th:href="@{/admin/users(kw=${kw},status=${status},size=${pageSize},page=${currentPage + 1})}"
-                           th:text="#{admin.action.next}">下一页</a>
-                        <span class="pg pg--dir off" th:unless="${currentPage < result.pages}" th:text="#{admin.action.next}">下一页</span>
-                        <form method="get" th:action="@{/admin/users}" style="display:contents">
-                            <input type="hidden" name="kw" th:value="${kw}" />
-                            <input type="hidden" name="status" th:value="${status}" />
-                            <select class="psize" name="size" onchange="this.form.submit()"
-                                    th:aria-label="#{admin.user.perPage}">
-                                <option th:each="n : ${ {10,20,50} }" th:value="${n}" th:selected="${n == pageSize}"
-                                        th:text="${n} + ' ' + #{admin.user.perPage}">20 条 / 页</option>
-                            </select>
+                <section class="member-panel" aria-labelledby="member-directory">
+                    <header class="member-panel__head">
+                        <div>
+                            <div class="member-kicker" th:text="${isEn} ? 'DIRECTORY' : '会员名录'">会员名录</div>
+                            <h2 id="member-directory" th:text="${isEn} ? 'Find an account' : '查找顾客账号'">查找顾客账号</h2>
+                        </div>
+                        <span class="member-result" th:text="${isEn} ? |${result.total} matching accounts| : |符合当前条件 ${result.total} 位|">符合当前条件 0 位</span>
+                    </header>
+                    <div class="member-filters">
+                        <form class="member-search" th:action="@{/admin/users}" method="get">
+                            <label for="memberKeyword" th:text="#{admin.user.colUsername}">用户名</label>
+                            <div class="member-search__fields">
+                                <div class="member-search__input">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><use href="#i-search"/></svg>
+                                    <input id="memberKeyword" type="search" name="kw" th:value="${kw}" th:placeholder="#{admin.user.search}" />
+                                </div>
+                                <input type="hidden" name="status" th:value="${status}" />
+                                <input type="hidden" name="size" th:value="${pageSize}" />
+                                <button class="member-button member-button--primary" type="submit" th:text="${isEn} ? 'Search' : '搜索'">搜索</button>
+                                <a class="member-link member-reset-filter" th:if="${filtered}" th:href="@{/admin/users(size=${pageSize})}" th:text="#{admin.action.resetFilter}">重置筛选</a>
+                            </div>
                         </form>
+                        <div class="member-status-filter">
+                            <div class="member-filter-label" id="memberStatusLabel" th:text="${isEn} ? 'Account status · all accounts' : '账号状态 · 在册总览'">账号状态 · 在册总览</div>
+                            <nav class="member-status-nav" aria-labelledby="memberStatusLabel">
+                                <a th:href="@{/admin/users(kw=${kw},status='all',size=${pageSize})}" th:attr="aria-current=${!on and !off} ? 'true' : null"><span th:text="#{admin.user.filterAll}">全部</span><b th:text="${result.allCount}">0</b></a>
+                                <a th:href="@{/admin/users(kw=${kw},status='enabled',size=${pageSize})}" th:attr="aria-current=${on} ? 'true' : null"><span th:text="#{admin.user.filterOn}">已启用</span><b th:text="${result.enabledCount}">0</b></a>
+                                <a th:href="@{/admin/users(kw=${kw},status='disabled',size=${pageSize})}" th:attr="aria-current=${off} ? 'true' : null"><span th:text="#{admin.user.filterOff}">已停用</span><b th:text="${result.disabledCount}">0</b></a>
+                            </nav>
+                        </div>
                     </div>
-                </div>
 
-                <div class="rowmenu" id="rowMenu" hidden>
-                    <button type="button" id="menuReset" th:text="#{admin.user.reset}">重置口令</button>
-                    <hr />
-                    <button type="button" id="menuStatus" th:text="#{admin.user.disable}">停用账号</button>
-                </div>
+                    <div class="empty member-empty" th:unless="${hasRows}">
+                        <span class="empty__ic"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><use href="#i-users"/></svg></span>
+                        <h3 th:text="${filtered or currentPage > result.pages} ? #{admin.user.emptyTitle} : #{admin.user.emptyDataTitle}">没有符合条件的账号</h3>
+                        <p th:if="${filtered and currentPage <= result.pages}" th:text="#{admin.user.emptyText}">换个用户名片段，或清除状态筛选后重试。</p>
+                        <a class="member-button" th:if="${currentPage > result.pages}" th:href="@{/admin/users(kw=${kw},status=${status},size=${pageSize})}" th:text="${isEn} ? 'Back to first page' : '返回第一页'">返回第一页</a>
+                        <a class="member-button" th:if="${filtered and currentPage <= result.pages}" th:href="@{/admin/users(size=${pageSize})}" th:text="#{admin.action.resetFilter}">重置筛选</a>
+                    </div>
 
+                    <th:block th:if="${hasRows}">
+                        <form id="bulkForm" th:action="@{/admin/users/batch}" method="post">
+                            <input type="hidden" name="_csrf" th:value="${csrfToken}" />
+                        </form>
+                        <div class="member-bulk" id="bulk">
+                            <span class="member-bulk__summary" role="status"><b id="bulkN">0</b><span th:text="${isEn} ? 'selected on this page' : '位已选（仅本页）'">位已选（仅本页）</span></span>
+                            <div class="member-actions">
+                                <button type="submit" class="member-button member-button--compact" form="bulkForm" name="target" value="ENABLED" disabled th:text="#{admin.user.batchEnable}">批量启用</button>
+                                <button type="submit" class="member-button member-button--compact member-button--danger" form="bulkForm" name="target" value="DISABLED" disabled th:text="#{admin.user.batchDisable}">批量停用</button>
+                                <button type="button" class="member-link" id="bulkClear" disabled th:text="#{admin.action.clearSelect}">取消选择</button>
+                            </div>
+                        </div>
+
+                        <div class="member-table-wrap" tabindex="0" role="region" aria-labelledby="member-directory">
+                            <table class="member-table member-directory-table">
+                                <caption class="sr-only" th:text="#{admin.user.caption(${result.total},${currentPage},${pageSize})}">顾客账号列表</caption>
+                                <thead><tr>
+                                    <th class="member-select" scope="col"><input class="ck" type="checkbox" id="allCk" th:aria-label="#{admin.action.selectAll}" /></th>
+                                    <th scope="col"><span th:text="#{admin.user.colName}">显示名</span><small th:text="#{admin.user.colUsername}">用户名</small></th>
+                                    <th scope="col" th:text="#{admin.user.section.contact}">联系方式</th>
+                                    <th scope="col" th:text="#{admin.user.colStatus}">状态</th>
+                                    <th scope="col" class="member-align-right"><span th:text="#{admin.user.colOrders}">订单</span><small th:text="${isEn} ? 'Total order value' : '累计订单金额'">累计订单金额</small></th>
+                                    <th scope="col" th:text="#{admin.user.colCreated}">注册</th>
+                                    <th scope="col" class="member-align-right" th:text="#{admin.user.colActions}">操作</th>
+                                </tr></thead>
+                                <tbody>
+                                <tr th:each="r : ${result.rows}" th:with="name=${#strings.defaultString(tr.t(r.displayName),r.username)}">
+                                    <td class="member-select"><input class="ck rowCk" type="checkbox" name="ids" th:value="${r.id}" form="bulkForm" th:attr="data-status=${r.status}"
+                                        th:aria-label="${isEn} ? |Select @${r.username}| : |选择 @${r.username}|" /></td>
+                                    <th scope="row">
+                                        <a class="member-ident" th:href="@{/admin/users/{id}(id=${r.id})}">
+                                            <span class="member-avatar" aria-hidden="true" th:text="${#strings.substring(name,0,1)}">顾</span>
+                                            <span class="member-ident__text"><strong th:text="${name}">顾客</strong><small th:text="|@${r.username}|">@customer</small></span>
+                                        </a>
+                                    </th>
+                                    <td class="member-contact">
+                                        <span th:if="${!#strings.isEmpty(r.email)}" th:text="${r.email}"></span>
+                                        <span th:if="${!#strings.isEmpty(r.phone)}" th:text="${r.phone}"></span>
+                                        <span th:if="${#strings.isEmpty(r.email) and #strings.isEmpty(r.phone)}">—</span>
+                                    </td>
+                                    <td><span class="member-state tag" th:classappend="${r.statusClass}" th:text="${r.statusLabel}">已启用</span></td>
+                                    <td class="member-align-right member-order-figures">
+                                        <a class="member-link num" th:if="${r.orderCount > 0}" th:href="@{/admin/users/{id}#member-orders(id=${r.id})}" th:text="${isEn} ? |${r.orderCount} orders| : |${r.orderCount} 笔|" th:aria-label="${isEn} ? |Recent orders for @${r.username}| : |查看 @${r.username} 的最近订单|">1 笔</a>
+                                        <span class="num" th:unless="${r.orderCount > 0}" th:text="${isEn} ? '0 orders' : '0 笔'">0 笔</span>
+                                        <small class="money" th:text="${r.ordersTotal}">¥0.00</small>
+                                    </td>
+                                    <td class="num member-date" th:text="${r.createdAt}">—</td>
+                                    <td class="member-align-right"><div class="member-actions member-row-actions">
+                                        <a class="member-link" th:href="@{/admin/users/{id}(id=${r.id})}" th:text="#{admin.action.edit}">编辑</a>
+                                        <button type="button" class="more" aria-expanded="false" aria-controls="rowMenu" th:title="#{admin.action.more}"
+                                            th:attr="data-id=${r.id},data-name=${name},data-username=${r.username},data-status=${r.status},data-target=${r.status == 'ENABLED'} ? 'DISABLED' : 'ENABLED',data-password-url=@{/admin/users/{id}/password(id=${r.id})},data-status-url=@{/admin/users/{id}/status(id=${r.id})}"
+                                            th:aria-label="|#{admin.action.more} · @${r.username}|" onclick="openRowMenu(this)">···</button>
+                                    </div></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="pager member-pager">
+                            <span class="pager__info" th:text="#{admin.user.pager(${result.total},${currentPage},${result.pages})}">共 0 条</span>
+                            <div class="pgs" th:with="first=${currentPage > 2 ? currentPage - 1 : 1},last=${currentPage + 1 < result.pages ? currentPage + 1 : result.pages}">
+                                <a class="pg pg--dir" th:if="${currentPage > 1}" th:href="@{/admin/users(kw=${kw},status=${status},size=${pageSize},page=${currentPage - 1})}" th:text="#{admin.action.prev}">上一页</a>
+                                <span class="pg pg--dir off" th:unless="${currentPage > 1}" th:text="#{admin.action.prev}">上一页</span>
+                                <a class="pg" th:if="${first > 1}" th:href="@{/admin/users(kw=${kw},status=${status},size=${pageSize},page=1)}">1</a>
+                                <span th:if="${first > 2}" aria-hidden="true">…</span>
+                                <a class="pg" th:each="i : ${#numbers.sequence(first,last)}" th:classappend="${i == currentPage} ? 'on'" th:attr="aria-current=${i == currentPage} ? 'page' : null" th:text="${i}" th:href="@{/admin/users(kw=${kw},status=${status},size=${pageSize},page=${i})}">1</a>
+                                <span th:if="${last < result.pages - 1}" aria-hidden="true">…</span>
+                                <a class="pg" th:if="${last < result.pages}" th:href="@{/admin/users(kw=${kw},status=${status},size=${pageSize},page=${result.pages})}" th:text="${result.pages}">2</a>
+                                <a class="pg pg--dir" th:if="${currentPage < result.pages}" th:href="@{/admin/users(kw=${kw},status=${status},size=${pageSize},page=${currentPage + 1})}" th:text="#{admin.action.next}">下一页</a>
+                                <span class="pg pg--dir off" th:unless="${currentPage < result.pages}" th:text="#{admin.action.next}">下一页</span>
+                            </div>
+                            <form method="get" th:action="@{/admin/users}" class="member-page-size">
+                                <input type="hidden" name="kw" th:value="${kw}" />
+                                <input type="hidden" name="status" th:value="${status}" />
+                                <select class="psize" name="size" onchange="this.form.submit()" th:aria-label="#{admin.user.perPage}">
+                                    <option th:each="n : ${ {10,20,50} }" th:value="${n}" th:selected="${n == pageSize}" th:text="${n} + ' ' + #{admin.user.perPage}">20 条 / 页</option>
+                                </select>
+                                <noscript><button class="member-button member-button--compact" type="submit" th:text="#{admin.action.confirm}">确认</button></noscript>
+                            </form>
+                        </div>
+                    </th:block>
+                </section>
             </div>
         </main>
     </div>
 </div>
 
-<dialog id="resetDlg">
+<div class="rowmenu" id="rowMenu" hidden>
+    <button type="button" id="menuReset" th:text="#{admin.user.reset}">重置口令</button>
+    <hr />
+    <button type="button" id="menuStatus" th:text="#{admin.user.disable}">停用账号</button>
+</div>
+
+<dialog id="bulkDlg" class="member-dialog" aria-labelledby="bulkTitle">
+    <div class="dlg__body">
+        <h2 id="bulkTitle"></h2>
+        <p id="bulkScope"></p>
+        <p id="bulkConsequence"></p>
+    </div>
+    <div class="dlg__foot">
+        <button type="button" class="member-button" data-close-dialog autofocus th:text="#{admin.action.cancel}">取消</button>
+        <button type="submit" form="bulkForm" name="target" class="member-button member-button--primary" id="bulkConfirm"></button>
+    </div>
+</dialog>
+
+<dialog id="resetDlg" class="member-dialog" aria-labelledby="resetTitle">
     <form id="resetForm" method="post">
         <input type="hidden" name="_csrf" th:value="${csrfToken}" />
         <div class="dlg__body">
-            <h2 th:text="#{admin.user.resetTitle}">重置口令</h2>
+            <h2 id="resetTitle" th:text="#{admin.user.resetTitle}">重置口令</h2>
             <p><b id="resetName">—</b></p>
-            <p style="margin-top:10px" th:text="#{admin.user.resetText}">把该账号的口令重置为统一初始口令。</p>
+            <p th:text="#{admin.user.resetText}">把该账号的口令重置为统一初始口令。</p>
             <div class="dlg__meta">
                 <dl class="facts">
                     <dt th:text="#{admin.user.resetInitial}">统一初始口令</dt>
-                    <dd class="num" id="resetInitial">Passw0rd!2026</dd>
+                    <dd class="num" id="resetInitial" th:text="${initialPassword}"></dd>
                 </dl>
             </div>
         </div>
         <div class="dlg__foot">
-            <button type="button" class="btn btn--line" onclick="document.getElementById('resetDlg').close()"
-                    th:text="#{admin.action.cancel}">取消</button>
-            <button type="submit" class="btn" th:text="#{admin.user.resetAction}">重置口令</button>
+            <button type="button" class="member-button" data-close-dialog autofocus th:text="#{admin.action.cancel}">取消</button>
+            <button type="submit" class="member-button member-button--danger-solid" th:text="#{admin.user.resetAction}">重置口令</button>
         </div>
     </form>
 </dialog>
 
-<dialog id="statusDlg">
+<dialog id="statusDlg" class="member-dialog" aria-labelledby="statusTitle">
     <form id="statusForm" method="post">
         <input type="hidden" name="_csrf" th:value="${csrfToken}" />
         <input type="hidden" name="target" id="statusTarget" value="DISABLED" />
         <div class="dlg__body">
             <h2 id="statusTitle" th:text="#{admin.user.disable}">停用账号</h2>
             <p><b id="statusName">—</b></p>
-            <p style="margin-top:10px" id="statusText" th:text="#{admin.user.statusDisabledText}">停用后该账号在下一次请求即失效。</p>
+            <p id="statusText" th:text="#{admin.user.statusDisabledText}">停用后该账号在下一次请求即失效。</p>
         </div>
         <div class="dlg__foot">
-            <button type="button" class="btn btn--line" onclick="document.getElementById('statusDlg').close()"
-                    th:text="#{admin.action.cancel}">取消</button>
-            <button type="submit" class="btn" id="statusSubmit" th:text="#{admin.action.confirm}">确认</button>
+            <button type="button" class="member-button" data-close-dialog autofocus th:text="#{admin.action.cancel}">取消</button>
+            <button type="submit" class="member-button member-button--primary" id="statusSubmit" th:text="#{admin.action.confirm}">确认</button>
         </div>
     </form>
 </dialog>
@@ -191,90 +205,137 @@
 <script th:replace="~{fragments :: shellJs}"></script>
 <script th:inline="javascript">
 (function () {
-    var initial = /*[[${initialPassword}]]*/ 'Passw0rd!2026';
-    var rowMenu = document.getElementById('rowMenu');
-    var rowBtn = null;
     var labels = {
-        reset: /*[[#{admin.user.resetTitle}]]*/ '重置口令',
         disable: /*[[#{admin.user.disable}]]*/ '停用账号',
         enable: /*[[#{admin.user.enable}]]*/ '启用账号',
         disableText: /*[[#{admin.user.statusDisabledText}]]*/ '停用后该账号在下一次请求即失效。',
         enableText: /*[[#{admin.user.statusEnabledText}]]*/ '启用后可正常登录用户端。',
-        confirm: /*[[#{admin.action.confirm}]]*/ '确认'
+        batchDisable: /*[[#{admin.user.batchDisable}]]*/ '批量停用',
+        batchEnable: /*[[#{admin.user.batchEnable}]]*/ '批量启用',
+        english: /*[[${isEn}]]*/ false
     };
+    var rowMenu = document.getElementById('rowMenu');
+    var rowBtn;
+    var menuReset = document.getElementById('menuReset');
+    var menuStatus = document.getElementById('menuStatus');
+    var resetDlg = document.getElementById('resetDlg');
+    var statusDlg = document.getElementById('statusDlg');
+
+    function closeRowMenu(restoreFocus) {
+        if (rowMenu.hidden) return;
+        rowMenu.hidden = true;
+        rowBtn.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) rowBtn.focus();
+    }
     window.openRowMenu = function (btn) {
+        if (btn === rowBtn && !rowMenu.hidden) {
+            closeRowMenu(true);
+            return;
+        }
+        closeRowMenu(false);
         rowBtn = btn;
+        rowBtn.setAttribute('aria-expanded', 'true');
+        var disable = btn.dataset.target === 'DISABLED';
+        menuStatus.textContent = disable ? labels.disable : labels.enable;
+        menuStatus.classList.toggle('danger', disable);
         rowMenu.hidden = false;
-        // 先显示再量：隐藏状态下高度为 0，菜单会一直向下弹并溢出视口
-        var h = rowMenu.offsetHeight;
-        var w = rowMenu.offsetWidth;
         var r = btn.getBoundingClientRect();
         var top = r.bottom + 4;
-        if (top + h > window.innerHeight - 8) {
-            top = Math.max(8, Math.min(r.top - h - 4, window.innerHeight - h - 8));
-        }
-        rowMenu.style.left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8)) + 'px';
-        rowMenu.style.top = top + 'px';
-        document.getElementById('menuStatus').textContent =
-            btn.getAttribute('data-target') === 'DISABLED' ? labels.disable : labels.enable;
+        if (top + rowMenu.offsetHeight > window.innerHeight - 8) top = r.top - rowMenu.offsetHeight - 4;
+        rowMenu.style.left = Math.max(8, Math.min(r.right - rowMenu.offsetWidth, window.innerWidth - rowMenu.offsetWidth - 8)) + 'px';
+        rowMenu.style.top = Math.max(8, top) + 'px';
+        menuReset.focus();
     };
-    // 批量停用：勾选后出现操作条，一次处理完残留账号
-    var bulk = document.getElementById('bulk');
-    var bulkN = document.getElementById('bulkN');
-    var all = document.getElementById('allCk');
-    function syncBulk() {
-        var boxes = Array.prototype.slice.call(document.querySelectorAll('.rowCk'));
-        var n = boxes.filter(function (c) { return c.checked; }).length;
-        if (bulk) bulk.hidden = n === 0;
-        if (bulkN) bulkN.textContent = n;
-        if (all) {
-            all.checked = boxes.length > 0 && n === boxes.length;
-            all.indeterminate = n > 0 && n < boxes.length;
-        }
+    function selectedName() {
+        return rowBtn.dataset.name + ' · @' + rowBtn.dataset.username;
     }
-    if (all) {
-        all.addEventListener('change', function () {
-            document.querySelectorAll('.rowCk').forEach(function (c) { c.checked = all.checked; });
-            syncBulk();
-        });
-        document.querySelectorAll('.rowCk').forEach(function (c) {
-            c.addEventListener('change', syncBulk);
-        });
-        var clear = document.getElementById('bulkClear');
-        if (clear) clear.addEventListener('click', function () {
-            document.querySelectorAll('.rowCk').forEach(function (c) { c.checked = false; });
-            syncBulk();
-        });
-        syncBulk();
-    }
-    document.getElementById('menuReset').addEventListener('click', function () {
-        rowMenu.hidden = true;
-        document.getElementById('resetForm').action =
-            '/admin/users/' + rowBtn.getAttribute('data-id') + '/password';
-        document.getElementById('resetName').textContent = rowBtn.getAttribute('data-name')
-            + ' · ' + rowBtn.getAttribute('data-username');
-        document.getElementById('resetInitial').textContent = initial;
-        document.getElementById('resetDlg').showModal();
+    menuReset.addEventListener('click', function () {
+        closeRowMenu(false);
+        document.getElementById('resetForm').action = rowBtn.dataset.passwordUrl;
+        document.getElementById('resetName').textContent = selectedName();
+        resetDlg.showModal();
     });
-    document.getElementById('menuStatus').addEventListener('click', function () {
-        rowMenu.hidden = true;
-        var target = rowBtn.getAttribute('data-target');
-        var off = target === 'DISABLED';
-        document.getElementById('statusForm').action =
-            '/admin/users/' + rowBtn.getAttribute('data-id') + '/status';
+    menuStatus.addEventListener('click', function () {
+        closeRowMenu(false);
+        var target = rowBtn.dataset.target;
+        var disable = target === 'DISABLED';
+        var action = disable ? labels.disable : labels.enable;
+        var submit = document.getElementById('statusSubmit');
+        document.getElementById('statusForm').action = rowBtn.dataset.statusUrl;
         document.getElementById('statusTarget').value = target;
-        document.getElementById('statusName').textContent = rowBtn.getAttribute('data-name')
-            + ' · ' + rowBtn.getAttribute('data-username');
-        document.getElementById('statusTitle').textContent = off ? labels.disable : labels.enable;
-        document.getElementById('statusText').textContent = off ? labels.disableText : labels.enableText;
-        document.getElementById('statusSubmit').textContent = labels.confirm;
-        document.getElementById('statusDlg').showModal();
+        document.getElementById('statusName').textContent = selectedName();
+        document.getElementById('statusTitle').textContent = action;
+        document.getElementById('statusText').textContent = disable ? labels.disableText : labels.enableText;
+        submit.textContent = action;
+        submit.classList.toggle('member-button--danger-solid', disable);
+        statusDlg.showModal();
     });
-    document.addEventListener('click', function (e) {
-        if (!rowMenu.hidden && !e.target.closest('#rowMenu') && !e.target.closest('.more')) {
-            rowMenu.hidden = true;
-        }
+    [resetDlg, statusDlg].forEach(function (dialog) {
+        dialog.addEventListener('close', function () { if (rowBtn) rowBtn.focus(); });
     });
+    document.querySelectorAll('[data-close-dialog]').forEach(function (button) {
+        button.addEventListener('click', function () { button.closest('dialog').close(); });
+    });
+    document.addEventListener('click', function (event) {
+        if (!rowMenu.contains(event.target) && !event.target.closest('.member-row-actions .more')) closeRowMenu(false);
+    });
+    document.addEventListener('focusin', function (event) {
+        if (event.target !== rowBtn && !rowMenu.contains(event.target)) closeRowMenu(false);
+    });
+    document.addEventListener('keydown', function (event) { if (event.key === 'Escape') closeRowMenu(true); });
+    document.addEventListener('scroll', function () { closeRowMenu(false); }, true);
+    window.addEventListener('resize', function () { closeRowMenu(false); });
+
+    var bulkForm = document.getElementById('bulkForm');
+    if (!bulkForm) return;
+    var all = document.getElementById('allCk');
+    var boxes = Array.from(document.querySelectorAll('.rowCk'));
+    var bulkButtons = document.querySelectorAll('#bulk button[name="target"]');
+    var clear = document.getElementById('bulkClear');
+    var bulkDlg = document.getElementById('bulkDlg');
+    var bulkConfirm = document.getElementById('bulkConfirm');
+    function selected() { return boxes.filter(function (box) { return box.checked; }); }
+    function syncBulk() {
+        var checked = selected();
+        document.getElementById('bulkN').textContent = checked.length;
+        all.checked = checked.length === boxes.length;
+        all.indeterminate = checked.length > 0 && !all.checked;
+        clear.disabled = checked.length === 0;
+        boxes.forEach(function (box) { box.closest('tr').classList.toggle('is-selected', box.checked); });
+        bulkButtons.forEach(function (button) {
+            button.disabled = !checked.some(function (box) { return box.dataset.status !== button.value; });
+        });
+    }
+    all.addEventListener('change', function () {
+        boxes.forEach(function (box) { box.checked = all.checked; });
+        syncBulk();
+    });
+    boxes.forEach(function (box) { box.addEventListener('change', syncBulk); });
+    clear.addEventListener('click', function () {
+        boxes.forEach(function (box) { box.checked = false; });
+        syncBulk();
+        all.focus();
+    });
+    bulkForm.addEventListener('submit', function (event) {
+        var button = event.submitter;
+        if (button === bulkConfirm) return;
+        event.preventDefault();
+        if (!button || button.disabled) return;
+        var checked = selected();
+        var affected = checked.filter(function (box) { return box.dataset.status !== button.value; }).length;
+        var disable = button.value === 'DISABLED';
+        var action = disable ? labels.batchDisable : labels.batchEnable;
+        document.getElementById('bulkTitle').textContent = action;
+        document.getElementById('bulkScope').textContent = labels.english
+            ? affected + ' of ' + checked.length + ' selected accounts will change status.'
+            : '本页已选 ' + checked.length + ' 位，预计变更 ' + affected + ' 位账号的状态。';
+        document.getElementById('bulkConsequence').textContent = disable ? labels.disableText : labels.enableText;
+        bulkConfirm.value = button.value;
+        bulkConfirm.textContent = action;
+        bulkConfirm.classList.toggle('member-button--danger-solid', disable);
+        bulkDlg.showModal();
+    });
+    syncBulk();
 })();
 </script>
 </body>

@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag()}">
 <head th:replace="~{fragments :: head('admin.prod.title')}"></head>
-<body>
+<body class="catalog-ops">
+<link rel="stylesheet" th:href="@{/css/catalog-ops.css}" />
 <a class="skip" href="#main" th:text="#{admin.skip}">跳到主要内容</a>
 <div class="shell">
     <div th:replace="~{fragments :: side('products')}"></div>
@@ -10,14 +11,25 @@
         <div th:replace="~{fragments :: topbar(#{admin.nav.products}, #{admin.prod.title}, @{/admin/products})}"></div>
         <main class="main" id="main">
             <div class="page">
+                <div th:replace="~{fragments :: notice}"></div>
                 <div class="ph">
                     <div>
-                        <div class="ph__eyebrow"><em>02</em><span th:text="#{admin.nav.products}">商品</span></div>
+                        <div class="ph__eyebrow"><em>02 / 01</em><span>Style dossier</span></div>
                         <h1 th:text="${editing} ? #{admin.prod.editTitle} : #{admin.prod.newTitle}">编辑款号</h1>
                         <p th:text="#{admin.prod.note}">维护款号、面料工艺、价格与上架状态。</p>
                     </div>
-                    <div class="ph__act" th:if="${editing}"><span class="ph__count" th:text="${form.sku}">FL-HM-01A</span></div>
+                    <div class="ph__act">
+                        <span class="ph__count" th:if="${editing}" th:text="${form.sku}">FL-HM-01A</span>
+                        <a class="btn btn--line" th:href="${returnTo != null ? returnTo : '/admin/products'}" th:text="#{admin.prod.title}">款号维护</a>
+                    </div>
                 </div>
+                <nav class="co-tabs co-section-links" th:aria-label="#{admin.prod.title}">
+                    <a href="#basics" th:text="#{admin.prod.section.basics}">基本信息</a>
+                    <a href="#fabric-panel" th:text="#{admin.prod.section.fabric}">面料与工艺</a>
+                    <a href="#copy-panel" th:text="#{admin.prod.section.copy}">商品文案</a>
+                    <a href="#assets" th:text="#{admin.prod.f.cover}">封面</a>
+                    <a href="#publishing" th:text="#{admin.prod.section.publish}">上架状态</a>
+                </nav>
 
                 <div class="alert alert--err" th:if="${error != null and errorField == null}" role="alert">
                     <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" style="flex:none"><use href="#i-alert"/></svg>
@@ -32,7 +44,7 @@
                             <input type="hidden" name="version" th:value="${form.version}" />
                             <input type="hidden" name="returnTo" th:value="${returnTo}" />
 
-                            <section class="block">
+                            <section class="block co-panel" id="basics">
                                 <div class="block__head">
                                     <span class="block__no">01</span>
                                     <div><h2 th:text="#{admin.prod.section.basics}">基本信息</h2>
@@ -55,7 +67,10 @@
                                                     th:selected="${form.categoryId != null and form.categoryId == c.id}">—</option>
                                         </select>
                                         <input th:if="${editing}" type="hidden" name="categoryId" th:value="${form.categoryId}" />
-                                        <div class="help"><span th:text="#{admin.prod.f.categoryHint}">只能选二级分类</span></div>
+                                        <div class="help"><span th:text="#{admin.prod.f.categoryHint}">只能选二级分类</span> ·
+                                            <a class="txt" th:if="${editing and form.categoryId != null}" th:href="@{/admin/categories/{id}/edit(id=${form.categoryId})}" th:text="#{admin.action.edit}">编辑</a>
+                                            <a class="txt" th:unless="${editing and form.categoryId != null}" th:href="@{/admin/categories}" th:text="#{admin.cat.title}">分类维护</a>
+                                        </div>
                                         <div class="errmsg" th:if="${errorField == 'categoryId'}" th:text="${error}">错误</div>
                                     </div>
                                 </div>
@@ -92,8 +107,15 @@
                                     <div class="errmsg" th:if="${errorField == 'stock'}" th:text="${error}">错误</div>
                                 </div>
 
+                            </section>
+
+                            <section class="block co-panel" id="assets">
+                                <div class="block__head">
+                                    <span class="block__no">02</span>
+                                    <div><h2 th:text="#{admin.prod.f.cover}">封面</h2>
+                                        <p th:text="${#locale.language == 'zh'} ? '用于商品列表与详情页；从图库选择或上传新图。' : 'The lead image for listings and product details.'">用于商品列表与详情页；从图库选择或上传新图。</p></div>
+                                </div>
                                 <div class="field">
-                                    <label><span th:text="#{admin.prod.f.cover}">封面</span><em>*</em></label>
                                     <div class="cover" th:classappend="${errorField == 'coverImage'} ? 'is-error'">
                                         <span class="cover__frame" th:classappend="${#strings.isEmpty(form.coverImage)} ? 'is-empty'">
                                             <img th:if="${!#strings.isEmpty(form.coverImage)}" id="coverImg"
@@ -105,13 +127,13 @@
                                             <div class="cover__btns">
                                                 <button type="button" class="btn btn--sm btn--line" th:if="${editing}"
                                                         onclick="openPicker()" th:text="#{admin.prod.cover.pick}">从相册选择</button>
-                                                <label class="btn btn--sm btn--line">
-                                                    <span th:text="#{admin.prod.cover.upload}">上传图片</span>
-                                                    <input type="file" id="coverFile" accept="image/jpeg,image/png,image/webp" hidden />
-                                                </label>
+                                                <button type="button" class="btn btn--sm btn--line" onclick="document.getElementById('coverFile').click()"
+                                                        th:text="#{admin.prod.cover.upload}">上传图片</button>
+                                                <input type="file" id="coverFile" accept="image/jpeg,image/png,image/webp" hidden />
                                             </div>
                                             <span class="cover__hint" id="coverHint"
                                                   th:text="#{admin.prod.cover.formats}">JPEG / PNG / WebP，单张不超过 5 MB</span>
+                                            <span class="cover__hint" id="coverStatus" role="status"></span>
                                         </div>
                                     </div>
                                     <input type="hidden" id="coverImage" name="coverImage" th:value="${form.coverImage}" />
@@ -124,11 +146,11 @@
                                 </div>
                             </section>
 
-                            <section class="block">
+                            <section class="block co-panel" id="fabric-panel">
                                 <div class="block__head">
-                                    <span class="block__no">02</span>
+                                    <span class="block__no">03</span>
                                     <div><h2 th:text="#{admin.prod.section.fabric}">面料与工艺</h2>
-                                        <p th:text="#{admin.prod.f.descriptionHint}">用户端详情页正文</p></div>
+                                        <p th:text="${#locale.language == 'zh'} ? '记录面料成分、克重、版型与工艺。' : 'Record fibre composition, weight, fit and construction.'">记录面料成分、克重、版型与工艺。</p></div>
                                 </div>
                                 <div class="frow">
                                     <div class="field">
@@ -152,9 +174,9 @@
                                 </div>
                             </section>
 
-                            <section class="block">
+                            <section class="block co-panel" id="copy-panel">
                                 <div class="block__head">
-                                    <span class="block__no">03</span>
+                                    <span class="block__no">04</span>
                                     <div><h2 th:text="#{admin.prod.section.copy}">商品文案</h2>
                                         <p th:text="#{admin.prod.f.descriptionHint}">保留换行</p></div>
                                 </div>
@@ -172,26 +194,30 @@
                     </div>
 
                     <aside class="aside-col">
-                        <div class="aside-sec">
+                        <div class="aside-sec" id="publishing">
                             <h3 th:text="#{admin.prod.section.publish}">上架状态</h3>
-                            <select class="ctl" name="status" form="productForm">
+                            <select class="ctl" name="status" form="productForm" th:aria-label="#{admin.prod.section.publish}">
                                 <option value="ON_SALE" th:selected="${form.status == 'ON_SALE'}" th:text="#{admin.prod.publishLive}">在售</option>
                                 <option value="DRAFT" th:selected="${form.status != 'ON_SALE'}" th:text="#{admin.prod.publishDraft}">草稿</option>
                             </select>
                             <p class="aside-note" style="margin-top:10px" th:text="#{admin.prod.f.statusHint}">在售状态在用户端可见</p>
                         </div>
-                        <div class="aside-sec">
+                        <div class="aside-sec" th:if="${editing}">
                             <h3 th:text="#{admin.prod.section.stock}">库存</h3>
-                            <div class="bignum" th:text="${form.stock}">18</div>
-                            <p class="aside-note" style="margin-top:8px" th:text="#{admin.prod.f.stockHint}">库存只能通过补货入口增加</p>
-                            <div style="display:flex;gap:8px;margin-top:16px" th:if="${editing}">
-                                <button class="btn btn--sm btn--line" type="button" onclick="openRestock()"
-                                        th:text="#{admin.stock.restock}">补货</button>
-                                <a class="btn btn--sm btn--line" th:href="@{/admin/products/{id}/album(id=${form.id})}"
-                                   th:text="${#messages.msg('admin.prod.album') + ' · ' + albumCount}">相册 · 4</a>
+                            <div><span class="bignum" th:text="${form.stock}">18</span> <span th:text="#{admin.stock.unit}">件</span></div>
+                            <p class="aside-note" th:text="#{admin.prod.f.stockHint}">库存只能通过补货入口增加</p>
+                            <div class="co-inline-links">
+                                <button class="btn btn--sm btn--line" type="button" onclick="openRestock()" th:text="#{admin.stock.restock}">补货</button>
                             </div>
                         </div>
-                        <div class="aside-sec">
+                        <div class="aside-sec" th:if="${editing}">
+                            <h3 th:text="#{admin.nav.albums}">服装相册</h3>
+                            <p class="aside-note" th:text="#{admin.album.total(${albumCount})}">共 4 张</p>
+                            <div class="co-inline-links">
+                                <a class="btn btn--sm btn--line" th:href="@{/admin/products/{id}/album(id=${form.id})}" th:text="#{admin.albums.open}">查看相册</a>
+                            </div>
+                        </div>
+                        <div class="aside-sec" th:if="${editing}">
                             <h3 th:text="#{admin.prod.section.meta}">元信息</h3>
                             <dl class="facts">
                                 <dt th:text="#{admin.prod.f.created}">创建</dt><dd th:text="${createdAt != null ? createdAt : '—'}">—</dd>
@@ -217,8 +243,8 @@
         <h2 th:text="#{admin.prod.cover.picker}">选择一张已有图片作为封面</h2>
         <p class="aside-note" th:if="${#lists.isEmpty(coverOptions)}" th:text="#{admin.prod.cover.pickerEmpty}">该款号还没有图片</p>
         <div class="picker" th:unless="${#lists.isEmpty(coverOptions)}">
-            <button type="button" class="picker__it" th:each="path : ${coverOptions}"
-                    th:attr="data-path=${path}" onclick="pickCover(this)">
+            <button type="button" class="picker__it" th:each="path, photo : ${coverOptions}"
+                    th:aria-label="|#{admin.prod.cover.pick} ${photo.count}|" th:attr="data-path=${path}" onclick="pickCover(this)">
                 <img th:src="@{|/${path}|}" alt="" loading="lazy" />
             </button>
         </div>
@@ -232,7 +258,7 @@
 <dialog id="restockDlg" th:if="${editing}">
     <form id="restockForm" method="post" th:action="@{/admin/products/{id}/restock(id=${form.id})}">
         <input type="hidden" name="_csrf" th:value="${csrfToken}" />
-        <input type="hidden" name="returnTo" th:value="${returnTo}" />
+        <input type="hidden" name="returnTo" th:value="@{/admin/products/{id}/edit(id=${form.id},returnTo=${returnTo})}" />
         <div class="dlg__body">
             <h2 th:text="#{admin.stock.title}">增量补货</h2>
             <p><span th:text="#{admin.stock.current}">当前库存</span>
@@ -240,7 +266,7 @@
                 <span th:text="#{admin.stock.unit}">件</span></p>
             <div class="field" style="margin-top:22px">
                 <label for="delta"><span th:text="#{admin.stock.delta}">本次补货数量</span><em>*</em></label>
-                <input class="ctl" id="delta" name="delta" type="number" min="1" step="1" value="1" />
+                <input class="ctl" id="delta" name="delta" type="number" min="1" step="1" value="1" required />
             </div>
             <div class="dlg__meta">
                 <span th:text="#{admin.stock.after}">补货后</span>
@@ -262,14 +288,15 @@
 <script th:inline="javascript">
 (function () {
     var CSRF = /*[[${csrfToken}]]*/ '';
-    var EDITING = /*[[${editing}]]*/ false;
+    var uploadUrl = /*[[@{/admin/products/image}]]*/ '/admin/products/image';
+    var ownRoot = /*[[@{/}]]*/ '/';
+    var zh = document.documentElement.lang.toLowerCase().startsWith('zh');
     var base = /*[[${form.stock}]]*/ 0;
     var input = document.getElementById('delta');
     var after = document.getElementById('afterStock');
     if (input && after) {
         var sync = function () {
-            var n = parseInt(input.value, 10);
-            after.textContent = base + (isNaN(n) ? 0 : n);
+            after.textContent = input.validity.valid ? base + input.valueAsNumber : '—';
         };
         input.addEventListener('input', sync);
         window.openRestock = function () {
@@ -279,54 +306,77 @@
         };
     }
 
+    var productForm = document.getElementById('productForm');
+    var saveButton = document.querySelector('button[form="productForm"][type="submit"]');
     var coverInput = document.getElementById('coverImage');
     var coverImg = document.getElementById('coverImg');
-    var coverHint = document.getElementById('coverHint');
-    var hintBase = coverHint ? coverHint.textContent : '';
+    var coverStatus = document.getElementById('coverStatus');
     var coverPathInput = document.getElementById('coverPathInput');
+    var frame = document.querySelector('.cover__frame');
+    var uploadBusy = false;
+    var uploadFailed = zh ? '上传失败，请重试。' : 'Upload failed. Try again.';
+    var coverReady = zh ? '封面已选定，保存后生效。' : 'Cover selected. Save to apply.';
+    function showCoverStatus(text, state) {
+        coverStatus.textContent = text;
+        coverStatus.classList.toggle('co-cover-status--error', state === 'error');
+        coverStatus.classList.toggle('co-cover-status--ready', state === 'ready');
+    }
     function setCover(path) {
-        coverInput.value = path || '';
-        coverPathInput.value = path || '';
-        if (coverHint) coverHint.textContent = hintBase;
+        coverInput.value = path;
+        coverPathInput.value = path;
+        if (!path || /^(?:\/|\\)|[\\]|\.\./.test(path)) {
+            if (coverImg) { coverImg.remove(); coverImg = null; }
+            frame.classList.add('is-empty');
+            frame.textContent = '';
+            var placeholder = document.createElement('span');
+            placeholder.className = 'cover__none';
+            placeholder.textContent = /*[[#{admin.prod.cover.none}]]*/ '未设置封面';
+            frame.appendChild(placeholder);
+            showCoverStatus('', '');
+            return;
+        }
         if (!coverImg) {
-            var frame = document.querySelector('.cover__frame');
             coverImg = document.createElement('img');
             coverImg.id = 'coverImg';
             coverImg.alt = '';
-            frame.innerHTML = '';
+            frame.textContent = '';
             frame.classList.remove('is-empty');
             frame.appendChild(coverImg);
         }
-        coverImg.src = '/' + path;
+        coverImg.src = ownRoot + path.split('/').map(encodeURIComponent).join('/');
+        showCoverStatus(coverReady, 'ready');
     }
-    if (coverPathInput) {
-        coverPathInput.addEventListener('change', function () { setCover(coverPathInput.value.trim()); });
-    }
+    coverPathInput.addEventListener('change', function () { setCover(coverPathInput.value.trim()); });
+    productForm.addEventListener('submit', function (event) {
+        if (uploadBusy) event.preventDefault();
+        else if (coverPathInput.value.trim() !== coverInput.value) setCover(coverPathInput.value.trim());
+    });
     var file = document.getElementById('coverFile');
-    if (file) {
-        file.addEventListener('change', function () {
-            if (!file.files || !file.files[0]) return;
-            var sku = (document.getElementById('sku') || {}).value || '';
-            if (!sku.trim()) {
-                alert(/*[[#{admin.err.upload.sku}]]*/ '请先填写款号再上传图片');
-                file.value = '';
-                return;
-            }
-            var fd = new FormData();
-            fd.append('_csrf', CSRF);
-            fd.append('sku', sku.trim());
-            fd.append('file', file.files[0]);
-            coverHint.textContent = '…';
-            fetch('/admin/products/image', { method: 'POST', body: fd, credentials: 'same-origin' })
-                .then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }); })
-                .then(function (res) {
-                    if (!res.ok) { alert(res.body.error || '上传失败'); coverHint.textContent = hintBase; return; }
-                    setCover(res.body.path);
-                })
-                .catch(function () { alert('上传失败'); coverHint.textContent = hintBase; })
-                .finally(function () { file.value = ''; });
-        });
-    }
+    file.addEventListener('change', function () {
+        if (!file.files || !file.files[0] || uploadBusy) return;
+        var sku = document.getElementById('sku');
+        if (!sku.value.trim()) {
+            showCoverStatus(/*[[#{admin.err.upload.sku}]]*/ '请先填写款号再上传图片', 'error');
+            file.value = '';
+            sku.focus();
+            return;
+        }
+        var fd = new FormData();
+        fd.append('_csrf', CSRF);
+        fd.append('sku', sku.value.trim());
+        fd.append('file', file.files[0]);
+        uploadBusy = true;
+        if (saveButton) saveButton.disabled = true;
+        showCoverStatus(zh ? '正在上传图片…' : 'Uploading image…', '');
+        fetch(uploadUrl, { method: 'POST', body: fd, credentials: 'same-origin' })
+            .then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }); })
+            .then(function (res) {
+                if (!res.ok || !res.body.path) { showCoverStatus(res.body.error || uploadFailed, 'error'); return; }
+                setCover(res.body.path);
+            })
+            .catch(function () { showCoverStatus(uploadFailed, 'error'); })
+            .finally(function () { file.value = ''; uploadBusy = false; if (saveButton) saveButton.disabled = false; });
+    });
     window.openPicker = function () {
         var dlg = document.getElementById('pickerDlg');
         if (dlg) dlg.showModal();

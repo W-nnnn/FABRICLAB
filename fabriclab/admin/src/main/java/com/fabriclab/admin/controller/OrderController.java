@@ -39,12 +39,14 @@ public class OrderController {
     public String list(@RequestParam(required = false) String kw,
                        @RequestParam(required = false) String status,
                        @RequestParam(required = false) Integer page,
+                       @RequestParam(required = false) Long userId,
                        jakarta.servlet.http.HttpServletRequest request,
                        jakarta.servlet.http.HttpServletResponse response,
                        Model model) {
         PageSize.remember(response, request);
         OrderQuery q = OrderQuery.of(kw, status, page, PageSize.resolve(request));
-        OrderPage result = orderService.page(q);
+        OrderPage result = userId == null ? orderService.page(q) : orderService.page(q, userId);
+        model.addAttribute("userId", userId);
         model.addAttribute("result", result);
         model.addAttribute("kw", q.kw());
         model.addAttribute("status", q.status());
@@ -57,6 +59,7 @@ public class OrderController {
     public String detail(@PathVariable String orderNo, Model model) {
         OrderView view = orderService.view(orderNo);
         model.addAttribute("o", view);
+        model.addAttribute("userId", view.buyerId());
         return "order-detail";
     }
 

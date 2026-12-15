@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag()}">
 <head th:replace="~{fragments :: head('admin.prod.title')}"></head>
-<body>
+<body class="catalog-ops">
+<link rel="stylesheet" th:href="@{/css/catalog-ops.css}" />
 <a class="skip" href="#main" th:text="#{admin.skip}">跳到主要内容</a>
 <div class="shell">
     <div th:replace="~{fragments :: side('products')}"></div>
@@ -14,7 +15,7 @@
 
                 <div class="ph">
                     <div>
-                        <div class="ph__eyebrow"><em>02</em><span th:text="#{admin.nav.products}">商品</span></div>
+                        <div class="ph__eyebrow"><em>02 / 01</em><span>Merchandising</span></div>
                         <h1 th:text="#{admin.prod.title}">款号维护</h1>
                         <p th:text="#{admin.prod.note}">维护款号、面料工艺、价格与上架状态。</p>
                     </div>
@@ -25,25 +26,34 @@
                     </div>
                 </div>
 
+                <nav class="co-tabs" th:aria-label="#{admin.nav.products}">
+                    <a th:href="@{/admin/products}" aria-current="page" th:text="#{admin.prod.title}">款号维护</a>
+                    <a th:href="@{/admin/categories}" th:text="#{admin.cat.title}">分类维护</a>
+                    <a th:href="@{/admin/albums}" th:text="#{admin.nav.albums}">服装相册</a>
+                </nav>
+
+                <nav class="co-summary" th:aria-label="#{admin.prod.colStatus}">
+                    <a th:href="@{/admin/products(kw=${kw},filter='all',size=${pageSize},sort=${sort},dir=${dir})}"
+                       th:attr="aria-current=${filter == 'all' ? 'true' : null}"><span th:text="#{admin.prod.filterAll}">全部</span><strong th:text="${result.allCount}">60</strong></a>
+                    <a th:href="@{/admin/products(kw=${kw},filter='live',size=${pageSize},sort=${sort},dir=${dir})}"
+                       th:attr="aria-current=${filter == 'live' or filter == 'ON_SALE' ? 'true' : null}"><span th:text="#{admin.prod.filterLive}">在售</span><strong th:text="${result.liveCount}">52</strong></a>
+                    <a th:href="@{/admin/products(kw=${kw},filter='draft',size=${pageSize},sort=${sort},dir=${dir})}"
+                       th:attr="aria-current=${filter == 'draft' or filter == 'DRAFT' ? 'true' : null}"><span th:text="#{admin.prod.filterDraft}">草稿</span><strong th:text="${result.draftCount}">6</strong></a>
+                    <a th:href="@{/admin/products(kw=${kw},filter='sold',size=${pageSize},sort=${sort},dir=${dir})}" data-lane="sold"
+                       th:attr="aria-current=${filter == 'sold' ? 'true' : null}"><span th:text="#{admin.prod.filterSold}">售罄</span><strong th:text="${result.soldCount}">2</strong></a>
+                </nav>
+
+                <div class="co-worklist">
                 <div class="toolbar">
                     <form class="search" th:action="@{/admin/products}" method="get">
                         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><use href="#i-search"/></svg>
-                        <input type="search" name="kw" th:value="${kw}" th:placeholder="#{admin.prod.search}" />
+                        <input type="search" name="kw" th:value="${kw}" th:aria-label="#{admin.prod.search}" th:placeholder="#{admin.prod.search}" />
                         <input type="hidden" name="filter" th:value="${filter}" />
                         <input type="hidden" name="size" th:value="${pageSize}" />
                         <input type="hidden" name="sort" th:value="${sort}" />
                         <input type="hidden" name="dir" th:value="${dir}" />
+                        <button type="submit" th:text="${#locale.language == 'zh'} ? '搜索' : 'Search'">搜索</button>
                     </form>
-                    <div class="seg" role="group">
-                        <a th:href="@{/admin/products(kw=${kw},filter='all',size=${pageSize},sort=${sort},dir=${dir})}"
-                           th:classappend="${filter == 'all'} ? 'on'" ><span th:text="#{admin.prod.filterAll}">全部</span><em th:text="${result.allCount}">60</em></a>
-                        <a th:href="@{/admin/products(kw=${kw},filter='live',size=${pageSize},sort=${sort},dir=${dir})}"
-                           th:classappend="${filter == 'live' or filter == 'ON_SALE'} ? 'on'" ><span th:text="#{admin.prod.filterLive}">在售</span><em th:text="${result.liveCount}">52</em></a>
-                        <a th:href="@{/admin/products(kw=${kw},filter='draft',size=${pageSize},sort=${sort},dir=${dir})}"
-                           th:classappend="${filter == 'draft' or filter == 'DRAFT'} ? 'on'" ><span th:text="#{admin.prod.filterDraft}">草稿</span><em th:text="${result.draftCount}">6</em></a>
-                        <a th:href="@{/admin/products(kw=${kw},filter='sold',size=${pageSize},sort=${sort},dir=${dir})}"
-                           th:classappend="${filter == 'sold'} ? 'on'" ><span th:text="#{admin.prod.filterSold}">售罄</span><em th:text="${result.soldCount}">2</em></a>
-                    </div>
                     <div class="toolbar__right">
                         <a class="txt txt--muted" th:href="@{/admin/products}" th:text="#{admin.action.resetFilter}">重置筛选</a>
                     </div>
@@ -53,7 +63,7 @@
                     <input type="hidden" name="_csrf" th:value="${csrfToken}" />
                     <input type="hidden" name="returnTo" th:value="${returnTo}" />
                     <div class="bulk" id="bulk" hidden>
-                        <span class="bulk__n"><b id="bulkN">0</b> <span th:text="#{admin.prod.selected}">已选</span></span>
+                        <span class="bulk__n" role="status"><b id="bulkN">0</b> <span th:text="#{admin.prod.selected}">已选</span></span>
                         <div class="bulk__act">
                             <button type="submit" class="txt" name="target" value="ON_SALE" th:text="#{admin.action.publishBatch}">批量上架</button>
                             <button type="submit" class="txt" name="target" value="DRAFT" th:text="#{admin.action.unpublishBatch}">批量下架</button>
@@ -63,19 +73,20 @@
 
                     <div class="empty" id="emptyState" th:if="${result.total == 0}">
                         <span class="empty__ic"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><use href="#i-search"/></svg></span>
-                        <h3 th:text="${kw != null and !#strings.isEmpty(kw)} ? #{admin.prod.emptyTitle} : #{admin.prod.emptyDataTitle}">没有符合条件的记录</h3>
-                        <p th:text="#{admin.prod.emptyText}">换个关键词，或清除筛选条件后重试。</p>
-                        <a class="btn btn--sm" th:href="@{/admin/products}" th:text="#{admin.action.clear}">清除</a>
+                        <h3 th:text="${result.allCount == 0 and #strings.isEmpty(kw) and filter == 'all'} ? #{admin.prod.emptyDataTitle} : #{admin.prod.emptyTitle}">没有符合条件的记录</h3>
+                        <p th:unless="${result.allCount == 0 and #strings.isEmpty(kw) and filter == 'all'}" th:text="#{admin.prod.emptyText}">换个关键词，或清除筛选条件后重试。</p>
+                        <a class="btn btn--sm" th:if="${result.allCount == 0 and #strings.isEmpty(kw) and filter == 'all'}" th:href="@{/admin/products/new(returnTo=${returnTo})}" th:text="#{admin.prod.new}">新增款号</a>
+                        <a class="btn btn--sm" th:unless="${result.allCount == 0 and #strings.isEmpty(kw) and filter == 'all'}" th:href="@{/admin/products}" th:text="#{admin.action.clear}">清除</a>
                     </div>
 
-                    <div class="tblwrap" th:unless="${result.total == 0}">
+                    <div class="tblwrap" tabindex="0" role="region" th:aria-label="#{admin.prod.title}" th:unless="${result.total == 0}">
                         <table class="tbl">
                             <caption class="sr-only"
                                      th:text="#{admin.prod.caption(${result.total},${currentPage},${pageSize})}">款号列表</caption>
                             <colgroup>
                                 <col style="width:40px" /><col style="width:110px" /><col />
                                 <col class="col-md col-cat" style="width:120px" />
-                                <col style="width:110px" /><col class="col-md" style="width:70px" />
+                                <col style="width:110px" /><col class="co-stock-col" style="width:70px" />
                                 <col class="col-md" style="width:100px" />
                                 <col style="width:86px" /><col class="col-act" />
                             </colgroup>
@@ -88,7 +99,7 @@
                                                  th:attr="data-dir=${sort == 'price' ? dir : null}"
                                                  th:href="@{/admin/products(kw=${kw},filter=${filter},size=${pageSize},sort='price',dir=${query.toggleDir('price')})}"
                                                  th:title="#{admin.prod.sortPrice}"><span th:text="#{admin.prod.colPrice}">价格</span><i aria-hidden="true"></i></a></th>
-                                <th class="n col-md"><a class="thsort" th:classappend="${sort == 'stock'} ? 'on'"
+                                <th class="n co-stock-col"><a class="thsort" th:classappend="${sort == 'stock'} ? 'on'"
                                                         th:attr="data-dir=${sort == 'stock' ? dir : null}"
                                                         th:href="@{/admin/products(kw=${kw},filter=${filter},size=${pageSize},sort='stock',dir=${query.toggleDir('stock')})}"
                                                         th:title="#{admin.prod.sortStock}"><span th:text="#{admin.prod.colStock}">库存</span><i aria-hidden="true"></i></a></th>
@@ -112,7 +123,9 @@
                                 </div></td>
                                 <td class="cat col-md" th:text="${tr.t(r.categoryName)}">居家 / 成衣</td>
                                 <td class="n money" th:text="'¥' + ${#numbers.formatDecimal(r.price,1,2)}">¥1,280.00</td>
-                                <td class="n col-md" th:text="${r.stock}">18</td>
+                                <td class="n co-stock-col"><button type="button" class="txt co-stock" th:classappend="${r.stock == 0} ? 'co-stock--zero'" th:text="${r.stock}"
+                                         th:title="#{admin.stock.restock}" th:aria-label="|#{admin.stock.restock} ${r.sku} (${r.stock})|"
+                                         onclick="openRestockForRow(this.closest('tr').querySelector('.more'))">18</button></td>
                                 <td class="date col-md" th:text="${r.updatedAt}">2026.11.13</td>
                                 <td><span class="tag" th:classappend="${r.statusClass}" th:text="${r.statusLabel}">在售</span></td>
                                 <td><div class="acts">
@@ -123,12 +136,13 @@
                                             th:text="${r.status == 'ON_SALE'} ? #{admin.action.unpublish} : #{admin.action.publish}">下架</button>
                                     <button type="button" class="more"
                                             th:attr="data-id=${r.id},data-stock=${r.stock},data-target=${r.status == 'ON_SALE'} ? 'DRAFT' : 'ON_SALE',data-label=${r.status == 'ON_SALE'} ? #{admin.action.unpublish} : #{admin.action.publish}"
-                                            onclick="openRowMenu(this)" th:aria-label="#{admin.action.more}">···</button>
+                                            onclick="openRowMenu(this)" aria-controls="rowMenu" aria-expanded="false" th:aria-label="#{admin.action.more}">···</button>
                                 </div></td>
                             </tr>
                             </tbody>
                         </table>
                     </div>
+                </form>
 
                     <div class="pager" th:unless="${result.total == 0}">
                         <div class="pager__info"
@@ -158,7 +172,7 @@
                             </select>
                         </form>
                     </div>
-                </form>
+                </div>
 
                 <div class="rowmenu" id="rowMenu" hidden>
                     <button type="button" id="menuAlbum" th:text="#{admin.prod.album}">相册</button>
@@ -202,7 +216,7 @@
                 <span th:text="#{admin.stock.unit}">件</span></p>
             <div class="field" style="margin-top:22px">
                 <label for="rsDelta"><span th:text="#{admin.stock.delta}">本次补货数量</span><em>*</em></label>
-                <input class="ctl" id="rsDelta" name="delta" type="number" min="1" step="1" value="1" />
+                <input class="ctl" id="rsDelta" name="delta" type="number" min="1" step="1" value="1" required />
             </div>
             <div class="dlg__meta">
                 <span th:text="#{admin.stock.after}">补货后</span>
@@ -253,8 +267,17 @@
     }
     var rowMenu = document.getElementById('rowMenu');
     var rowBtn = null;
+    function closeRowMenu(restoreFocus) {
+        if (rowMenu.hidden) return;
+        rowMenu.hidden = true;
+        rowBtn.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) rowBtn.focus();
+    }
     window.openRowMenu = function (btn) {
+        if (rowBtn === btn && !rowMenu.hidden) { closeRowMenu(true); return; }
+        closeRowMenu(false);
         rowBtn = btn;
+        btn.setAttribute('aria-expanded', 'true');
         var id = btn.getAttribute('data-id');
         var status = document.getElementById('menuStatus');
         status.formAction = '/admin/products/' + id + '/status';
@@ -272,25 +295,25 @@
         }
         rowMenu.style.left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8)) + 'px';
         rowMenu.style.top = top + 'px';
+        document.getElementById('menuAlbum').focus({ preventScroll: true });
     };
     document.getElementById('menuAlbum').addEventListener('click', function () {
-        rowMenu.hidden = true;
+        closeRowMenu(false);
         location.href = '/admin/products/' + rowBtn.getAttribute('data-id') + '/album';
     });
     var rsBase = 0;
     var rsDelta = document.getElementById('rsDelta');
     var rsAfter = document.getElementById('rsAfter');
     function rsSync() {
-        var n = parseInt(rsDelta.value, 10);
-        rsAfter.textContent = rsBase + (isNaN(n) ? 0 : n);
+        rsAfter.textContent = rsDelta.validity.valid ? rsBase + rsDelta.valueAsNumber : '—';
     }
     rsDelta.addEventListener('input', rsSync);
-    document.getElementById('menuRestock').addEventListener('click', function () {
-        rowMenu.hidden = true;
-        rsBase = parseInt(rowBtn.getAttribute('data-stock'), 10) || 0;
+    window.openRestockForRow = function (btn) {
+        closeRowMenu(false);
+        rsBase = parseInt(btn.getAttribute('data-stock'), 10) || 0;
         document.getElementById('restockForm').action =
-            '/admin/products/' + rowBtn.getAttribute('data-id') + '/restock';
-        var row = rowBtn.closest('tr');
+            '/admin/products/' + btn.getAttribute('data-id') + '/restock';
+        var row = btn.closest('tr');
         var nm = row.querySelector('.nm').textContent.trim();
         var sku = row.querySelector('.sku').textContent.trim();
         document.getElementById('rsName').textContent = nm + ' · ' + sku;
@@ -298,18 +321,22 @@
         rsDelta.value = 1;
         rsSync();
         document.getElementById('restockDlg').showModal();
-    });
+        rsDelta.focus();
+    };
+    document.getElementById('menuRestock').addEventListener('click', function () { openRestockForRow(rowBtn); });
     document.getElementById('menuDel').addEventListener('click', function () {
-        rowMenu.hidden = true;
+        closeRowMenu(false);
         document.getElementById('delForm').action = '/admin/products/' + this.getAttribute('data-id') + '/delete';
         document.getElementById('del').showModal();
     });
     document.addEventListener('click', function (e) {
-        if (!rowMenu.hidden && !e.target.closest('#rowMenu') && !e.target.closest('.more')) {
-            rowMenu.hidden = true;
-        }
+        if (!e.target.closest('#rowMenu') && !e.target.closest('.more')) closeRowMenu(false);
     });
-    window.addEventListener('scroll', function () { if (!rowMenu.hidden) rowMenu.hidden = true; }, true);
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeRowMenu(true);
+    });
+    window.addEventListener('scroll', function () { closeRowMenu(false); }, true);
+    window.addEventListener('resize', function () { closeRowMenu(false); });
 })();
 </script>
 </body>
