@@ -6,7 +6,8 @@
 <th:block th:fragment="header(active)">
     <!-- 键盘用户可跳过重复导航，聚焦到主内容锚点 -->
     <a class="skip" th:href="'#main'" th:text="#{a11y.skip}">跳到主要内容</a>
-    <header class="hdw">
+    <header class="hdw" id="masthead">
+        <button class="directory-toggle" hidden type="button" aria-controls="directory" aria-expanded="false" th:aria-label="#{issue.directory}"><i></i><i></i></button>
         <div class="hdr">
             <a class="logo" aria-label="FABRICLAB 未染" th:href="@{/main}">
                 <img th:src="@{/images/mark.png}" alt=""/>
@@ -73,6 +74,38 @@
                 </a>
             </div>
         </div>
+        <dialog class="contents-panel" id="directory" th:aria-label="#{issue.directory}">
+            <div class="directory-bar"><img th:src="@{/images/mark.png}" alt=""/> FABRICLAB
+                <button type="button" data-directory-close th:aria-label="#{studio.close}">×</button>
+            </div>
+            <div class="directory-body">
+                <div>
+                    <form role="search" th:action="@{/category}" method="get" class="directory-search">
+                        <input type="search" name="keyword" maxlength="120" th:placeholder="#{issue.search}" th:aria-label="#{issue.search}"/>
+                        <button type="submit" th:aria-label="#{nav.search}">→</button>
+                    </form>
+                    <nav th:aria-label="#{issue.series}">
+                        <a th:href="@{/category}" th:text="#{shop.all}"></a>
+                        <a th:each="name,i : ${ {'commute','leisure','outdoor','occasion','home'} }"
+                           th:href="@{/category(category=${i.count})}" th:attr="data-line=${i.count}">
+                            <span th:text="${#messages.msg('line.' + name)}"></span>
+                            <small th:text="${#messages.msg('line.' + name + '.d')}"></small>
+                        </a>
+                    </nav>
+                    <div class="directory-more">
+                        <a th:href="@{/main}" th:text="#{nav.home}"></a>
+                        <a th:href="@{/fabrics}" th:text="#{fabrics.title}"></a>
+                        <a th:href="@{/crafts}" th:text="#{crafts.title}"></a>
+                        <a th:href="@{/service}" th:text="#{svc.title}"></a>
+                        <a th:href="@{/orders}" th:text="#{issue.account}"></a>
+                    </div>
+                </div>
+                <a class="directory-print" th:href="@{/main#lookbook}" th:aria-label="#{home.lookbook}">
+                    <img th:src="@{/images/look/shore.webp}" alt="" loading="lazy"/>
+                    <span th:text="#{home.lookbook}"></span>
+                </a>
+            </div>
+        </dialog>
     </header>
 </th:block>
 
@@ -85,53 +118,58 @@
                     <img th:src="@{/images/mark.png}" alt=""/>
                     <b>FABRICLAB</b>
                 </div>
-                <p style="max-width:250px" th:utext="#{foot.brand}">FABRICLAB 工坊<br>二〇一九年 · 上海</p>
+                <p th:utext="#{foot.brand}">FABRICLAB 工坊<br>二〇一九年 · 上海</p>
                 <a class="tlink contact-link" th:href="@{/service}" th:text="#{studio.contact}"></a>
             </div>
             <div class="c">
                 <b class="t" th:text="#{foot.shop}">选购</b>
                 <p>
-                    <a style="color:inherit" th:href="@{/series/1}" th:text="#{line.commute}">通勤出行</a><br>
-                    <a style="color:inherit" th:href="@{/series/2}" th:text="#{line.leisure}">休闲生活</a><br>
-                    <a style="color:inherit" th:href="@{/series/3}" th:text="#{line.outdoor}">户外运动</a><br>
-                    <a style="color:inherit" th:href="@{/series/4}" th:text="#{line.occasion}">礼服场合</a><br>
-                    <a style="color:inherit" th:href="@{/series/5}" th:text="#{line.home}">居家舒适</a>
+                    <a th:href="@{/series/1}" th:text="#{line.commute}">通勤出行</a><br>
+                    <a th:href="@{/series/2}" th:text="#{line.leisure}">休闲生活</a><br>
+                    <a th:href="@{/series/3}" th:text="#{line.outdoor}">户外运动</a><br>
+                    <a th:href="@{/series/4}" th:text="#{line.occasion}">礼服场合</a><br>
+                    <a th:href="@{/series/5}" th:text="#{line.home}">居家舒适</a>
                 </p>
             </div>
             <div class="c">
                 <b class="t" th:text="#{foot.service}">服务</b>
                 <p>
-                    <a style="color:inherit" th:href="@{/service}" th:text="#{svc.title}">客服中心</a><br>
-                    <a style="color:inherit" th:href="@{/fabrics}" th:text="#{fabrics.title}">面料档案</a><br>
-                    <a style="color:inherit" th:href="@{/crafts}" th:text="#{crafts.title}">工艺说明</a><br>
+                    <a th:href="@{/service}" th:text="#{svc.title}">客服中心</a><br>
+                    <a th:href="@{/fabrics}" th:text="#{fabrics.title}">面料档案</a><br>
+                    <a th:href="@{/crafts}" th:text="#{crafts.title}">工艺说明</a><br>
                     <a th:href="@{/service}" th:utext="#{foot.service.mini}">尺码指南<br>修改与修补</a>
                 </p>
             </div>
             <div class="c">
                 <b class="t" th:text="#{foot.store}">门店</b>
-                <p th:utext="#{foot.store.list}">静安区陕西北路 688 号 2F<br><br><br>HELLO@FABRICLAB.CN<br>+86 21 6258 0031</p>
+                <p><span th:text="#{issue.address}"></span><br/>
+                    <a href="tel:+862162580031">+86 21 6258 0031</a><br/>
+                    <a href="mailto:hello@fabriclab.cn">hello@fabriclab.cn</a></p>
             </div>
         </div>
-        <div class="foot-type" aria-hidden="true">FABRICLAB</div>
+        <a class="signature" th:href="@{/main}" aria-label="FABRICLAB">
+            <svg viewBox="0 0 1000 140" aria-hidden="true"><text x="0" y="129" textLength="1000" lengthAdjust="spacingAndGlyphs">FABRICLAB</text></svg>
+        </a>
         <div class="sub">
             <span>© 2026 FABRICLAB ATELIER</span>
-            <span style="margin-left:26px" th:text="#{foot.icp}">沪 ICP 备 2026018842 号</span>
+            <span th:text="#{foot.icp}">沪 ICP 备 2026018842 号</span>
             <div class="r">
+                <button type="button" data-top hidden th:text="#{issue.back}"></button>
                 <span th:text="#{foot.wechat}">微信</span>
                 <span th:text="#{foot.red}">小红书</span>
                 <span>INSTAGRAM</span>
             </div>
         </div>
     </footer>
-    <script defer th:src="@{/js/atelier.js?v=20261215c}"></script>
-    <script th:src="@{/js/app.js?v=20261215c}"></script>
+    <script defer th:src="@{/js/atelier.js?v=20261216a}"></script>
+    <script th:src="@{/js/app.js?v=20261216a}"></script>
 </th:block>
 
 <!-- ============================================================ 商品卡 -->
 <a th:fragment="card(p, no)" class="card" th:href="@{/product(id=${p.id})}">
     <div class="ph">
         <img th:src="${#strings.isEmpty(p.coverImage) ? '/images/mark.png' : '/' + p.coverImage}"
-             th:alt="${tr.t(p.name)}" loading="lazy"/>
+             th:alt="${tr.t(p.name)}" loading="lazy" decoding="async"/>
         <span class="tag sold" th:if="${p.stock == null or p.stock == 0}"
               th:text="#{card.soldout}">暂时缺货</span>
     </div>
@@ -141,6 +179,7 @@
     </div>
     <div class="sub">
         <em th:text="${p.sku}">FL-CM-01</em>
+        <span class="card-index" aria-hidden="true" th:text="${no}"></span>
     </div>
 </a>
 
@@ -148,7 +187,7 @@
 <a th:fragment="homeCard(p, no, isNew)" class="card" th:href="@{/product(id=${p.id})}">
     <div class="ph">
         <img th:src="${#strings.isEmpty(p.coverImage) ? '/images/mark.png' : '/' + p.coverImage}"
-             th:alt="${tr.t(p.name)}" loading="lazy"/>
+             th:alt="${tr.t(p.name)}" loading="lazy" decoding="async"/>
         <span class="tag sold" th:if="${p.stock == null or p.stock == 0}"
               th:text="#{card.soldout}">暂时缺货</span>
         <span class="tag" th:if="${p.stock != null and p.stock > 0 and p.stock <= 2}"
@@ -162,6 +201,7 @@
     </div>
     <div class="sub">
         <em th:text="${p.sku}">FL-CM-01</em>
+        <span class="card-index" aria-hidden="true" th:text="${no}"></span>
     </div>
 </a>
 

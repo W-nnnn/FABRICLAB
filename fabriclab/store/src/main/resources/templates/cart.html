@@ -5,163 +5,111 @@
     <link rel="icon" type="image/png" th:href="@{/images/mark.png}"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="|#{nav.brand} · #{cart.title}|">FABRICLAB · 购物袋</title>
-    <link rel="stylesheet" th:href="@{/css/store.css?v=20261215c}"/>
+    <link rel="stylesheet" th:href="@{/css/store.css?v=20261216a}"/>
+    <link rel="stylesheet" th:href="@{/css/concierge.css?v=20261216a}"/>
 </head>
-<body class="pg-cart" th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
+<body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
 <div class="page" data-view="cart">
-
     <th:block th:replace="~{fragments :: header(null)}"></th:block>
-
-    <span id="main" tabindex="-1"></span>
-    <p class="flash warn" th:if="${cartError != null}" th:text="${tr.t(cartError)}">提示</p>
-
-    <!-- 空袋 -->
-    <div class="empty" th:if="${view.empty}">
-        <h2 th:text="#{cart.empty.title}">购物车是空的</h2>
-        <p th:text="#{cart.empty.body}">先去挑选几件喜欢的成衣吧，加入后可以随时回来结算。</p>
-        <div class="acts">
-            <a class="btn" th:href="@{/category}" th:text="#{cart.empty.cta}">去选购</a>
-        </div>
-    </div>
-
-    <th:block th:unless="${view.empty}">
-        <div class="cart-head">
+    <main id="main" tabindex="-1" class="bag-book">
+        <p class="flash warn" role="alert" th:if="${cartError != null}" th:text="${tr.t(cartError)}"></p>
+        <section class="empty" th:if="${view.empty}">
+            <figure><img th:src="@{/images/look/lb-11.jpg}" alt=""/></figure>
             <div>
-                <div class="eyebrow" th:text="#{cart.eyebrow}">购物袋</div>
-                <h1 class="h2 cart-head__title"
-                    th:text="|#{cart.bag} (${view.lines.size()})|">购物袋 (1)</h1>
+                <p class="edition-label" th:text="#{cart.bag}"></p>
+                <h1 th:text="#{cart.empty.title}"></h1>
+                <p th:text="#{cart.empty.body}"></p>
+                <a class="btn" th:href="@{/category}" th:text="#{cart.empty.cta}"></a>
+                <a class="tlink" th:href="@{/main#lookbook}" th:text="#{home.lookbook}"></a>
             </div>
-            <div class="cart-steps">
+        </section>
+        <th:block th:unless="${view.empty}">
+            <header class="bag-title">
+                <div><p class="edition-label" th:text="#{issue.bag(${view.lines.size()})}"></p>
+                    <h1 th:text="#{cart.bag}"></h1></div>
                 <th:block th:replace="~{fragments :: steps(1)}"></th:block>
-            </div>
-        </div>
-
-        <p class="flash warn" th:if="${view.hasInvalid}" th:text="#{cart.invalid}">
-            购物车包含失效条目，暂时不能整车结算；失效条目仍会保留，可移除后再结算。
-        </p>
-
-        <div class="cart-layout">
-            <section class="cart-list">
-                <div class="cart-lhead">
-                    <span class="cart-lhead__item" th:text="#{cart.col.item}">商品</span>
-                    <span th:text="#{cart.unit}">单价</span>
-                    <span th:text="#{cart.qty.aria}">购买数量</span>
-                    <span class="cart-lhead__amt" th:text="#{cart.total}">金额</span>
-                </div>
-
-                <div class="cart-row" th:each="line : ${view.lines}"
-                     th:classappend="${line.unavailable} ? 'invalid'">
-                    <a class="cart-thumb" th:href="@{/product(id=${line.productId})}">
-                        <img th:src="${#strings.isEmpty(line.coverImage) ? '/images/mark.png' : '/' + line.coverImage}"
-                             th:alt="${tr.t(line.name)}" loading="lazy"/>
-                    </a>
-                    <div class="cart-info">
-                        <a class="cart-name" th:href="@{/product(id=${line.productId})}"
-                           th:text="${tr.t(line.name)}">商品名称</a>
-                        <div class="cart-sku" th:text="${line.sku}">FL-CM-01</div>
-                        <div class="cart-reason" th:if="${line.unavailable}" th:text="${tr.t(line.reason)}">商品已下架</div>
-                    </div>
-                    <div class="cart-unit" th:text="|#{cart.unit} ¥ ${#numbers.formatDecimal(line.unitPrice, 1, 2)}|">
-                        单价 ¥ 0.00
-                    </div>
-                    <div class="cart-actions">
-                        <form th:action="@{/cart/update}" method="post" th:if="${!line.unavailable}">
+            </header>
+            <p class="flash warn" role="alert" th:if="${view.hasInvalid}" th:text="#{cart.invalid}"></p>
+            <div class="cart-layout">
+                <section class="bag-list" th:aria-label="#{cart.eyebrow}">
+                    <div class="bag-labels"><span th:text="#{cart.col.item}"></span><span th:text="#{cart.qty.aria}"></span><span th:text="#{cart.total}"></span></div>
+                    <article class="cart-row" th:each="line,s : ${view.lines}" th:with="label=${tr.t(line.name)}" th:classappend="${line.unavailable} ? 'invalid'" th:id="|piece-${line.itemId}|">
+                        <a class="bag-photo" th:href="@{/product(id=${line.productId})}">
+                            <img th:src="${#strings.isEmpty(line.coverImage) ? '/images/mark.png' : '/' + line.coverImage}"
+                                 th:alt="${tr.t(line.name)}" th:loading="${s.first ? 'eager' : 'lazy'}"/>
+                        </a>
+                        <div class="bag-info">
+                            <p class="bag-ref" th:text="${line.sku}"></p>
+                            <h2><a th:href="@{/product(id=${line.productId})}" th:text="${tr.t(line.name)}"></a></h2>
+                            <p class="bag-unit" th:text="|#{cart.unit}　¥ ${#numbers.formatDecimal(line.unitPrice, 1, 2)}|"></p>
+                            <p class="bag-reason" th:if="${line.unavailable}" th:text="${tr.t(line.reason)}"></p>
+                            <form class="bag-remove" th:action="@{/cart/remove}" method="post">
+                                <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
+                                <input type="hidden" name="itemId" th:value="${line.itemId}"/>
+                                <input type="hidden" name="version" th:value="${line.version}"/>
+                                <button type="submit" th:text="#{cart.remove}" th:attr="aria-label=|#{cart.remove} ${label}|"></button>
+                            </form>
+                        </div>
+                        <form class="bag-update" th:action="@{/cart/update}" method="post" th:unless="${line.unavailable}">
                             <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
                             <input type="hidden" name="itemId" th:value="${line.itemId}"/>
                             <input type="hidden" name="version" th:value="${line.version}"/>
                             <span class="qbox" data-qty>
                                 <button type="button" data-minus th:aria-label="#{cart.qty.minus}">−</button>
-                                <input class="qty-input" type="number" name="quantity"
-                                       th:value="${line.quantity}" min="1" max="99" step="1"
-                                       required th:aria-label="#{cart.qty.aria}"/>
+                                <input class="qty-input" type="number" name="quantity" min="1" max="99" step="1" required
+                                       th:value="${line.quantity}" th:aria-label="|${label} · #{cart.qty.aria}|"/>
                                 <button type="button" data-plus th:aria-label="#{cart.qty.plus}">+</button>
                             </span>
-                            <button type="submit" class="cart-act" th:text="#{cart.update}">更新</button>
+                            <button class="bag-save" type="submit" th:text="#{cart.update}"></button>
                         </form>
-                        <span class="cart-qty-static" th:if="${line.unavailable}" th:text="${line.quantity}">1</span>
-                        <form th:action="@{/cart/remove}" method="post">
-                            <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
-                            <input type="hidden" name="itemId" th:value="${line.itemId}"/>
-                            <input type="hidden" name="version" th:value="${line.version}"/>
-                            <button type="submit" class="cart-act cart-act--mute" th:text="#{cart.remove}">移除</button>
-                        </form>
+                        <span class="bag-count" th:if="${line.unavailable}" th:text="|× ${line.quantity}|"></span>
+                        <p class="bag-price" th:text="|¥ ${#numbers.formatDecimal(line.subtotal(), 1, 2)}|"></p>
+                    </article>
+                    <a class="tlink" data-nav="back" th:href="@{/category}" th:text="#{cart.continue}"></a>
+                </section>
+                <aside class="bag-aside">
+                    <div class="bag-invoice">
+                        <h2 th:text="#{checkout.summary}"></h2>
+                        <nav th:aria-label="#{issue.snapshot}" class="bag-contact" th:if="${view.lines.size() > 1}">
+                            <a th:each="line : ${view.lines}" th:href="|#piece-${line.itemId}|" th:title="${tr.t(line.name)}">
+                                <img th:src="${#strings.isEmpty(line.coverImage) ? '/images/mark.png' : '/' + line.coverImage}" th:alt="${tr.t(line.name)}" loading="lazy"/>
+                            </a>
+                        </nav>
+                        <dl>
+                            <div><dt th:text="#{cart.subtotal}"></dt><dd th:text="${view.totalQuantity}"></dd></div>
+                            <div><dt th:text="#{cart.k.ship}"></dt><dd th:text="#{checkout.free}"></dd></div>
+                            <div class="bag-due"><dt th:text="${view.hasInvalid} ? #{cart.payable} : #{cart.total}"></dt>
+                                <dd th:text="|¥ ${#numbers.formatDecimal(view.payableTotal, 1, 2)}|"></dd></div>
+                        </dl>
+                        <p class="tax" th:text="#{cart.tax}"></p>
+                        <div class="cart-pending" role="status" hidden><p th:text="#{issue.unsaved}"></p>
+                            <button type="button" class="tlink" data-reset-bag th:text="#{studio.reset}"></button></div>
+                        <a class="btn wide cart-checkout" th:unless="${view.hasInvalid}" th:href="@{/checkout}" th:text="#{cart.checkout}"></a>
+                        <button type="button" class="btn wide cart-checkout" th:if="${view.hasInvalid}" disabled th:text="#{cart.checkout}"></button>
+                        <p class="bag-guidance" th:text="#{cart.note}"></p>
                     </div>
-                    <div class="cart-amt">
-                        <span th:text="|¥ ${#numbers.formatDecimal(line.subtotal(), 1, 2)}|">¥ 0.00</span>
-                    </div>
-                </div>
-
-                <div class="cart-note">
-                    <span class="cart-note__mk">
-                        <svg width="11" height="9" viewBox="0 0 12 9" fill="none" stroke="currentColor"
-                             stroke-width="1.5"><path d="M1 4.6L4.3 7.8 11 1.2"/></svg>
-                    </span>
-                    <span th:text="#{cart.note}">一次结算购物袋里的全部商品；购物袋随账号保存。</span>
-                </div>
-
-                <div class="cart-foot">
-                    <a class="tlink" data-nav="back" th:href="@{/category}" th:text="#{cart.continue}">← 继续选购</a>
-                    <span class="tiny" th:text="#{cart.tax}">价格含税</span>
-                </div>
-            </section>
-
-            <aside class="cart-summary">
-                <div class="cart-sum-card">
-                    <p class="cart-pending" role="status" hidden><span th:text="#{studio.dirty}"></span>
-                        <button type="button" class="tlink" data-reset-bag th:text="#{studio.reset}"></button></p>
-                    <div class="cart-sum-title" th:text="#{checkout.summary}">订单摘要</div>
-                    <div class="sum">
-                        <div class="l"><span th:text="#{cart.subtotal}">商品件数</span>
-                            <b th:text="|${view.totalQuantity}|">0</b></div>
-                        <div class="l" th:if="${view.hasInvalid}"><span th:text="#{cart.payable}">可结算合计</span>
-                            <b th:text="|¥ ${#numbers.formatDecimal(view.payableTotal, 1, 2)}|">¥ 0.00</b></div>
-                        <div class="l tot"><span th:text="#{cart.total}">合计</span>
-                            <b th:text="|¥ ${#numbers.formatDecimal(view.payableTotal, 1, 2)}|">¥ 0.00</b></div>
-                    </div>
-
-                    <a class="btn wide cart-checkout" th:if="${!view.hasInvalid}"
-                       th:href="@{/checkout}" th:text="#{cart.checkout}">去结算 →</a>
-                    <span class="btn wide disabled cart-checkout" th:if="${view.hasInvalid}"
-                          th:text="#{cart.checkout}">去结算 →</span>
-
-                    <div class="cart-terms">
-                        <div>
-                            <span th:text="#{cart.k.ship}">配送</span>
-                            <span th:text="#{cart.v.ship}">顺丰包邮 2–3 天</span>
-                        </div>
-                        <div>
-                            <span th:text="#{cart.k.return}">退换</span>
-                            <span th:text="#{cart.v.return}">7 天，上门取件</span>
-                        </div>
-                        <div>
-                            <span th:text="#{cart.k.repair}">修补</span>
-                            <span th:text="#{cart.v.repair}">终身免费</span>
-                        </div>
-                    </div>
-                </div>
-            </aside>
-        </div>
-
-        <div class="cart-recs">
-            <div class="ptitle">
-                <div>
-                    <div class="eyebrow" th:text="#{cart.rec.eb}">为你而选</div>
-                    <h2 class="h2" style="margin-top:14px" th:text="#{cart.rec.title}">和袋里的配一配</h2>
-                </div>
-                <div class="r">
-                    <a class="tlink mute" th:href="@{/category}"
-                       th:text="#{cart.rec.more(${onSaleTotal})}">查看全部 42 件</a>
-                </div>
+                    <dl class="bag-terms">
+                        <div th:each="k : ${ {'ship','return','repair'} }"><dt th:text="${#messages.msg('cart.k.' + k)}"></dt>
+                            <dd th:text="${#messages.msg('cart.v.' + k)}"></dd></div>
+                    </dl>
+                </aside>
             </div>
+            <dialog class="confirm-removal" aria-labelledby="removal-name">
+                <img alt=""/><div><p class="edition-label" th:text="#{cart.bag}"></p><h2 id="removal-name"></h2>
+                    <button type="button" class="btn wide" data-accept th:text="#{issue.remove}"></button>
+                    <button type="button" class="tlink" data-dismiss autofocus th:text="#{issue.keep}"></button></div>
+            </dialog>
+        </th:block>
+        <section class="bag-recommend" th:if="${!view.empty and !#lists.isEmpty(recommendations)}">
+            <header><div><p class="edition-label" th:text="#{cart.rec.eb}"></p><h2 th:text="#{cart.rec.title}"></h2></div>
+                <a class="tlink" th:href="@{/category(sort='NEWEST')}" th:text="#{cart.rec.more(${onSaleTotal})}"></a></header>
             <div class="g4">
-                <th:block th:each="p, s : ${recommendations}">
+                <th:block th:each="p,s : ${recommendations}">
                     <a th:replace="~{fragments :: card(${p}, ${#numbers.formatInteger(s.count, 2)})}"></a>
                 </th:block>
             </div>
-        </div>
-    </th:block>
-
-    <div style="height:80px"></div>
+        </section>
+    </main>
     <th:block th:replace="~{fragments :: footer}"></th:block>
 </div>
 </body>

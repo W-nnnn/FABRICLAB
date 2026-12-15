@@ -3,49 +3,52 @@
   'use strict';
   const $ = (selector, root = document) => root.querySelector(selector);
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-  const cover = $('.campaign');
-  const book = $('.hm-lines');
-
-  // 以每个跨页自身的位置驱动照片和书脊，保留浏览器原生滚动与键盘导航。
-  if (cover) {
-    let scheduled = false;
-    function compose() {
-      scheduled = false;
-      const rect = cover.getBoundingClientRect();
-      const progress = Math.min(1, Math.max(0, -rect.top / rect.height));
-      cover.style.setProperty('--turn', motion.matches ? progress : 0);
-    }
-    function request() {
-      if (!scheduled) { scheduled = true; requestAnimationFrame(compose); }
-    }
-    addEventListener('scroll', request, {passive:true});
-    addEventListener('resize', request);
-    motion.addEventListener('change', request);
-    compose();
-    let start;
-    cover.addEventListener('touchstart', e => { start = e.touches.length === 1 ? e.touches[0] : null; }, {passive:true});
-    cover.addEventListener('touchend', e => {
-      if (!start) return;
-      const dx = e.changedTouches[0].clientX - start.clientX;
-      const dy = e.changedTouches[0].clientY - start.clientY;
-      start = null;
-      if (Math.abs(dx) > Math.max(60, Math.abs(dy) * 1.6)) $(dx < 0 ? '[data-step="1"]' : '[data-step="-1"]', cover)?.click();
+  const directory = $('#directory');
+  const toggle = $('.directory-toggle');
+  if (directory?.showModal && toggle) {
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => {
+      directory.showModal();
+      document.documentElement.classList.add('directory-open');
+      toggle.setAttribute('aria-expanded', 'true');
     });
-  }
-  if (book) {
-    const intro = $('.folio-intro');
-    const number = $('.folio-mark', intro);
-    const links = Array.from(book.querySelectorAll('a'));
-    function index(el) {
-      number.textContent = el ? $('i', el).textContent : 'VII';
-      intro.classList.toggle('is-reading', Boolean(el));
+    function close() { if (directory.open) directory.close(); }
+    $('[data-directory-close]', directory).addEventListener('click', close);
+    directory.addEventListener('close', () => {
+      document.documentElement.classList.remove('directory-open');
+      toggle.setAttribute('aria-expanded', 'false');
+    });
+    directory.addEventListener('click', event => {
+      if (event.target === directory || event.target.closest('a')) close();
+    });
+    document.addEventListener('submit', e => { if (directory.contains(e.target)) close(); }, true);
+    const photo = $('.directory-print img', directory);
+    const selection = ['lb-04', 'lb-02', 'lb-10', 'lb-07', 'lb-03'];
+    let version = 0;
+    function preview(link) {
+      const number = Number(link.dataset.line);
+      const src = number ? '/images/look/' + selection[number - 1] + '.jpg' : '/images/look/shore.webp';
+      const serial = ++version;
+      const pending = new Image();
+      pending.onload = () => {
+        if (serial !== version) return;
+        photo.src = src;
+        if (motion.matches) photo.animate?.([{opacity:.45},{opacity:1}],{duration:320});
+      };
+      pending.src = src;
     }
-    for (const link of links) {
-      link.addEventListener('pointerenter', () => index(link));
-      link.addEventListener('focus', () => index(link));
+    directory.querySelectorAll('nav a').forEach(link => {
+      link.addEventListener('pointerenter', () => preview(link));
+      link.addEventListener('focus', () => preview(link));
+    });
+    const top = $('[data-top]');
+    if (top) {
+      top.hidden = false;
+      top.addEventListener('click', () => {
+        scrollTo({top:0,behavior: motion.matches ? 'smooth' : 'instant'});
+        toggle.focus({preventScroll:true});
+      });
     }
-    book.addEventListener('pointerleave', () => index(null));
-    book.addEventListener('focusout', e => { if (!book.contains(e.relatedTarget)) index(null); });
   }
 
   // 大图及紧凑视图使用同一商品集合，筛选替换节点后恢复原选择。
@@ -72,6 +75,15 @@
       if (grid && motion.matches) grid.animate?.([{opacity:.55, transform:'translateY(7px)'},{opacity:1, transform:'none'}], {duration:300,easing:'ease-out'});
     });
     catalogue.addEventListener('fl:catalogue', layout);
+    document.addEventListener('click', event => {
+      const panel = $('details.catpanel[open]', catalogue);
+      if (panel && !panel.contains(event.target)) panel.open = false;
+    });
+    catalogue.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      const panel = $('details.catpanel[open]', catalogue);
+      if (panel) { panel.open = false; $('summary',panel).focus(); }
+    });
     layout();
   }
 
@@ -98,6 +110,11 @@
       frame.alt = slides[at].alt;
       magnify(false);
     }
+    const measurements = $('#measurements');
+    $('a[href="#measurements"]')?.addEventListener('click', () => {
+      const sheet = measurements?.closest('details');
+      if (sheet) sheet.open = true;
+    });
     trigger.hidden = false;
     trigger.addEventListener('click', () => {
       display(Math.max(0, slides.findIndex(im => im.classList.contains('on'))));
@@ -148,10 +165,49 @@
         if (dirty) checkout.removeAttribute('href'); else checkout.setAttribute('href', target);
       }
     }
+    function guardEdit(event) {
+      const input = event.target.closest('.bag-update')?.querySelector('input.qty-input');
+      const other = quantities.find(item => item !== input && item.value !== item.defaultValue);
+      if (!input || !other) return;
+      event.preventDefault();
+      event.stopPropagation();
+      other.focus();
+    }
+    bag.addEventListener('click', guardEdit, true);
+    bag.addEventListener('beforeinput', guardEdit, true);
     bag.addEventListener('input', pending);
     bag.addEventListener('change', pending);
     bag.addEventListener('click', e => { if (e.target.closest('[data-qty]')) pending(); });
     $('[data-reset-bag]', bag).addEventListener('click', () => { quantities.forEach(el => { el.value = el.defaultValue; }); pending(); });
+    // 每个更新表单使用自己的版本号，编辑中的其他行不应因一次提交被静默覆盖。
+    const removal = $('.confirm-removal');
+    let intent;
+    if (removal?.showModal && typeof HTMLFormElement.prototype.requestSubmit === 'function') {
+      bag.addEventListener('submit', event => {
+        const form = event.target;
+        if (event.defaultPrevented || !form.matches('.bag-remove') || form === intent && !removal.open) return;
+        event.preventDefault();
+        intent = form;
+        const image = $('.bag-photo img', form.closest('article'));
+        $('img', removal).src = image.src;
+        $('h2', removal).textContent = image.alt;
+        removal.showModal();
+      });
+      $('[data-accept]', removal).addEventListener('click', () => {
+        const form = intent;
+        removal.close();
+        if (form) form.requestSubmit();
+        intent = null;
+      });
+      $('[data-dismiss]', removal).addEventListener('click', () => removal.close());
+      removal.addEventListener('close', () => { intent = null; });
+    }
+    bag.addEventListener('submit', e => {
+      const other = quantities.find(input => input.form !== e.target && input.value !== input.defaultValue);
+      if (!other) return;
+      e.preventDefault();
+      other.focus();
+    }, true);
     addEventListener('pageshow', pending);
     pending();
   }
@@ -165,6 +221,17 @@
       $('#no-faq').hidden = rows.some(row => !row.hidden);
     });
   }
+  const conversation = $('.svc-thread');
+  if (conversation) conversation.scrollTop = conversation.scrollHeight;
+  document.querySelectorAll('.svc-page textarea[maxlength]').forEach(field => {
+    const counter = document.createElement('span');
+    counter.className = 'care-length';
+    counter.setAttribute('aria-hidden', 'true');
+    field.after(counter);
+    const update = () => { counter.textContent = `${field.value.length} / ${field.maxLength}`; };
+    field.addEventListener('input', update);
+    update();
+  });
   const entry = $('.account-form');
   if (entry) {
     entry.querySelectorAll('input[type="password"]').forEach(input => {

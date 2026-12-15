@@ -39,6 +39,8 @@ class StorefrontJourneyIntegrationTest {
         assertTrue(body.contains("/js/atelier.js"), name);
         assertFalse(body.contains("??"), name);
         assertTrue(body.contains("lang=\"" + lang), name);
+        assertEquals(1, body.split("/js/atelier\\.js", -1).length - 1, name);
+        assertFalse(body.contains(" style=\""), name + " should use its own stylesheet");
         return body;
     }
 

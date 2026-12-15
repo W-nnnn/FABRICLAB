@@ -5,298 +5,180 @@
     <link rel="icon" type="image/png" th:href="@{/images/mark.png}"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="|#{nav.brand} · ${tr.t(view.product().name)}|">FABRICLAB · 商品详情</title>
-    <link rel="stylesheet" th:href="@{/css/store.css?v=20261215c}"/>
+    <link rel="stylesheet" th:href="@{/css/store.css?v=20261216a}"/>
+    <link rel="stylesheet" th:href="@{/css/selection.css?v=20261216a}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
 <div class="page" data-view="product">
-
     <th:block th:replace="~{fragments :: header('shop')}"></th:block>
+    <main id="main" class="dossier" tabindex="-1"
+          th:with="piece=${view.product()}, gallery=${view.gallery()}, sold=${view.soldOut()},
+                   pieceName=${tr.t(piece.name)}, lineName=${tr.t(view.line().name)}, categoryName=${tr.t(view.second().name)}">
+        <nav class="crumb">
+            <a th:href="@{/main}" th:text="#{nav.home}">首页</a> /
+            <a th:href="@{/category(category=${view.line().id})}" th:text="${lineName}"></a> /
+            <a th:href="@{/category(category=${view.second().id})}" th:text="${categoryName}"></a> /
+            <span th:text="${pieceName}"></span>
+        </nav>
+        <p class="flash warn" role="alert" th:if="${cartError != null}" th:text="${cartError}"></p>
+        <p class="flash" role="status" th:if="${cartError == null and cartAdded != null}">
+            <span th:text="|#{product.added} ${cartAdded}|"></span>
+            <a class="tlink" th:href="@{/cart}" th:text="#{product.view.bag}">查看购物袋</a>
+        </p>
 
-    <span id="main" tabindex="-1"></span>
-    <div class="crumb">
-        <a th:href="@{/main}" th:text="#{nav.home}">首页</a><span> / </span>
-        <a th:href="@{/category(category=${view.line().id})}" th:text="${tr.t(view.line().name)}">通勤出行</a><span> / </span>
-        <a th:href="@{/category(category=${view.second().id})}" th:text="${tr.t(view.second().name)}">通勤成衣</a><span> / </span>
-        <span th:text="${tr.t(view.product().name)}">商品名称</span>
-    </div>
-
-    <p class="flash warn" th:if="${cartError != null}">
-        <span class="mk"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor"
-                             stroke-width="1.4"><circle cx="6" cy="6" r="5"/><path d="M6 3.4v3.2M6 8.4v.6"/></svg></span>
-        <span th:text="${cartError}">加入失败提示</span>
-    </p>
-    <p class="flash" th:if="${cartError == null and cartAdded != null}">
-        <span class="mk"><svg width="11" height="9" viewBox="0 0 12 9" fill="none" stroke="currentColor"
-                             stroke-width="1.5"><path d="M1 4.6L4.3 7.8 11 1.2"/></svg></span>
-        <span th:text="|#{product.added} ${cartAdded}|">已加入购物袋</span>
-    </p>
-
-    <div class="piece-layout">
-        <div data-gallery>
-            <div class="gstage">
-                <button type="button" class="inspect-trigger" th:aria-label="#{product.enlarge}" th:title="#{product.enlarge}" hidden>
-                    <svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" fill="none" aria-hidden="true"><path d="M1 10h18M10 1v18"/></svg>
-                </button>
-                <img th:each="image, i : ${view.gallery()}"
-                     th:classappend="${i.first} ? 'on'"
-                     th:src="@{|/${image.path()}|}"
-                     th:alt="${#strings.isEmpty(image.alt()) ? tr.t(view.product().name) : tr.t(image.alt())}"
-                     th:loading="${i.first} ? 'eager' : 'lazy'"
-                     th:attr="fetchpriority=${i.first} ? 'high' : 'low'"/>
-                <span class="tag sold" style="position:absolute;left:14px;top:14px;z-index:3;background:var(--ink);
-                                              color:var(--wall);font-family:var(--f-body);font-size:11px;
-                                              letter-spacing:.1em;padding:4px 8px"
-                      th:if="${view.soldOut()}" th:text="#{product.soldout}">售罄</span>
-                <button type="button" class="garrow prev" th:if="${view.gallery().size() > 1}"
-                        th:aria-label="#{product.prev.img}">
-                    <svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="currentColor"
-                         stroke-width="1.3"><path d="M7 1L1.5 6.5 7 12"/></svg>
-                </button>
-                <button type="button" class="garrow next" th:if="${view.gallery().size() > 1}"
-                        th:aria-label="#{product.next.img}">
-                    <svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="currentColor"
-                         stroke-width="1.3"><path d="M1 1l5.5 5.5L1 12"/></svg>
-                </button>
-            </div>
-
-            <div style="display:flex;gap:10px;margin-top:10px" th:if="${view.gallery().size() > 1}">
-                <button type="button" class="gthumb" th:each="image, i : ${view.gallery()}"
-                        th:classappend="${i.first} ? 'on'"
-                        th:aria-label="|#{product.view.aria} ${i.count}|">
-                    <img th:src="@{|/${image.path()}|}" alt="" loading="lazy"/>
-                </button>
-            </div>
-            <p class="tiny" style="margin-top:12px" th:if="${view.gallery().size() == 1}"
-               th:text="#{product.album.fallback}">该商品暂无相册，展示封面图</p>
-
-            <div style="margin-top:14px;display:flex;align-items:center;gap:14px">
-                <span class="din gcount" style="font-size:11px;letter-spacing:.22em;color:var(--ink)"
-                      th:text="|${#numbers.formatInteger(1, 2)} / ${#numbers.formatInteger(view.gallery().size(), 2)}|">01 / 04</span>
-                <span style="flex:1;height:1px;background:var(--line)"></span>
-                <span class="tiny" th:text="${view.product().sku}">FL-CM-01</span>
-            </div>
-        </div>
-
-        <dialog class="loupe" th:aria-label="#{studio.zoom}">
-            <div class="loupe__surface"><img alt=""/></div>
-            <button type="button" class="loupe__close" th:aria-label="#{studio.close}">×</button>
-            <div class="loupe__tools"><button type="button" data-move="-1" th:aria-label="#{product.prev.img}">←</button>
-                <button type="button" data-zoom th:text="#{studio.zoom}"></button>
-                <button type="button" data-move="1" th:aria-label="#{product.next.img}">→</button></div>
-        </dialog>
-        <!-- 右：信息 -->
-        <div class="piece-info">
-            <div style="display:flex;align-items:baseline">
-                <span class="tiny" style="letter-spacing:.18em" th:text="${view.product().sku}">FL-CM-01</span>
-                <span class="tiny" style="margin-left:auto;letter-spacing:.16em">
-                    <b class="din" style="color:var(--ink)" th:text="${view.product().stock}">25</b>
-                    <span th:text="#{product.stock.unit}"> 件在库</span>
-                </span>
-            </div>
-
-            <h1 class="h2" th:text="${tr.t(view.product().name)}">商品名称</h1>
-            <div class="tiny" style="margin-top:10px;letter-spacing:.2em"
-                 th:text="${tr.t(view.line().name)} + ' · ' + ${tr.t(view.second().name)}">通勤出行 · 通勤成衣</div>
-
-            <div style="margin-top:20px;display:flex;align-items:baseline;gap:12px">
-                <span class="din" style="font-size:22px;font-weight:500;letter-spacing:.01em"
-                      th:text="|¥ ${#numbers.formatDecimal(view.product().price, 1, 2)}|">¥ 0.00</span>
-                <span class="tiny" th:text="#{product.tax}">含税</span>
-                <a class="tiny" data-nav="back" style="margin-left:auto;color:var(--rust-ink);letter-spacing:.12em"
-                   th:href="@{/category(category=${view.second().id})}" th:text="#{product.back.list}">返回商品列表</a>
-            </div>
-
-            <div class="lead piece-summary"
-                 th:text="${tr.copy(view.product().summary)}">简介</div>
-
-            <p class="tiny piece-spec" th:text="#{product.single.spec}"></p>
-
-            <!-- 库存状态 -->
-            <div style="margin-top:20px;display:flex;align-items:center;gap:10px">
-                <b th:if="${!view.soldOut()}" style="font-family:var(--f-body);font-size:11px;
-                           letter-spacing:.1em;color:var(--ink)" th:text="#{product.in.stock}">现货</b>
-                <b th:if="${view.soldOut()}" style="font-family:var(--f-body);font-size:11px;
-                           letter-spacing:.1em;color:var(--rust-ink)" th:text="#{product.soldout}">售罄</b>
-                <span class="tiny" th:if="${view.soldOut()}" th:text="#{product.soldout.note}">该商品暂时无法购买</span>
-            </div>
-
-            <!-- 加入购物袋（数量步进器可用） -->
-            <form th:action="@{/cart/add}" method="post" style="margin-top:24px">
-                <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
-                <input type="hidden" name="productId" th:value="${view.product().id}"/>
-                <div style="display:flex;align-items:center;gap:14px">
+        <article class="piece-layout">
+            <figure class="piece-plate" data-gallery>
+                <div class="gstage">
+                    <img th:each="image, i : ${gallery}" th:classappend="${i.first} ? 'on'"
+                         th:src="@{|/${image.path()}|}" th:alt="${#strings.isEmpty(image.alt()) ? pieceName : tr.t(image.alt())}"
+                         th:loading="${i.first} ? 'eager' : 'lazy'" th:attr="fetchpriority=${i.first} ? 'high' : 'low'"/>
+                    <span class="tag sold" th:if="${sold}" th:text="#{product.soldout}">售罄</span>
+                    <button type="button" class="inspect-trigger" th:aria-label="#{product.enlarge}" th:title="#{product.enlarge}" hidden>
+                        <svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" fill="none" aria-hidden="true"><path d="M1 10h18M10 1v18"/></svg>
+                        <span th:text="#{studio.zoom}">查看原图</span>
+                    </button>
+                    <button type="button" class="garrow prev" th:if="${gallery.size() > 1}" th:aria-label="#{product.prev.img}">
+                        <svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M7 1L1.5 6.5 7 12"/></svg>
+                    </button>
+                    <button type="button" class="garrow next" th:if="${gallery.size() > 1}" th:aria-label="#{product.next.img}">
+                        <svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 1l5.5 5.5L1 12"/></svg>
+                    </button>
+                </div>
+                <div class="piece-frames" th:if="${gallery.size() > 1}">
+                    <button type="button" class="gthumb" th:each="image, i : ${gallery}"
+                            th:classappend="${i.first} ? 'on'" th:aria-label="|#{product.view.aria} ${i.count}|">
+                        <img th:src="@{|/${image.path()}|}" alt="" loading="lazy"/>
+                    </button>
+                </div>
+                <figcaption>
+                    <span class="din gcount" aria-live="polite" th:text="|01 / ${#numbers.formatInteger(gallery.size(), 2)}|">01 / 04</span>
+                    <span th:if="${gallery.size() == 1}" th:text="#{product.album.fallback}"></span>
+                    <span class="din" th:text="${piece.sku}"></span>
+                </figcaption>
+            </figure>
+            <dialog class="loupe" th:aria-label="#{studio.zoom}">
+                <div class="loupe__surface"><img alt=""/></div>
+                <button type="button" class="loupe__close" th:aria-label="#{studio.close}">×</button>
+                <div class="loupe__tools">
+                    <button type="button" data-move="-1" th:aria-label="#{product.prev.img}">←</button>
+                    <button type="button" data-zoom th:text="#{studio.zoom}"></button>
+                    <button type="button" data-move="1" th:aria-label="#{product.next.img}">→</button>
+                </div>
+            </dialog>
+            <section class="piece-info">
+                <header class="piece-heading">
+                    <a class="tiny" th:href="@{/series/{id}(id=${view.line().id})}" th:text="${lineName}"></a>
+                    <span class="tiny din" th:text="${piece.sku}"></span>
+                </header>
+                <h1 class="h2" th:text="${pieceName}">商品名称</h1>
+                <div class="piece-price">
+                    <span class="din" th:text="|¥ ${#numbers.formatDecimal(piece.price, 1, 2)}|">¥ 0.00</span>
+                    <span class="tiny" th:text="#{product.tax}">含税</span>
+                    <span class="piece-stock" th:unless="${sold}" th:text="|#{product.in.stock} · ${piece.stock} #{product.stock.unit}|">现货</span>
+                    <span class="piece-stock is-sold" th:if="${sold}" th:text="#{product.soldout}">售罄</span>
+                </div>
+                <p class="lead piece-summary" th:if="${!#strings.isEmpty(piece.summary)}" th:text="${tr.copy(piece.summary)}"></p>
+                <div class="piece-sizing">
+                    <dl>
+                        <dt th:text="#{fit.size}">尺码</dt><dd th:text="#{fit.size.v}">均码</dd>
+                        <dt th:text="#{fit.fit}">版型</dt><dd th:text="${tr.copy(fitShape)}"></dd>
+                    </dl>
+                    <a class="tlink mute" href="#measurements" th:text="#{fit.title}">版型与尺寸</a>
+                </div>
+                <p class="tiny piece-spec" th:text="#{product.single.spec}"></p>
+                <p class="piece-unavailable" role="status" th:if="${sold}" th:text="#{product.soldout.note}">该商品暂时无法购买</p>
+                <form class="piece-purchase" th:action="@{/cart/add}" method="post">
+                    <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
+                    <input type="hidden" name="productId" th:value="${piece.id}"/>
                     <span class="qbox lg" data-qty>
-                        <button type="button" data-minus th:aria-label="#{cart.qty.minus}"
-                                th:disabled="${view.soldOut()}">−</button>
-                        <input type="number" name="quantity" value="1" min="1" max="99" step="1"
-                               th:disabled="${view.soldOut()}" th:aria-label="#{cart.qty.aria}"/>
-                        <button type="button" data-plus th:aria-label="#{cart.qty.plus}"
-                                th:disabled="${view.soldOut()}">+</button>
+                        <button type="button" data-minus th:aria-label="#{cart.qty.minus}" th:disabled="${sold}">−</button>
+                        <input type="number" name="quantity" value="1" min="1" max="99" step="1" required
+                               th:disabled="${sold}" th:aria-label="#{cart.qty.aria}"/>
+                        <button type="button" data-plus th:aria-label="#{cart.qty.plus}" th:disabled="${sold}">+</button>
                     </span>
-                    <button type="submit" class="btn" style="flex:1" th:disabled="${view.soldOut()}"
-                            th:text="#{product.add.bag}">加入购物袋</button>
+                    <button type="submit" class="btn" th:disabled="${sold}" th:text="${sold} ? #{product.soldout} : #{product.add.bag}">加入购物袋</button>
+                </form>
+                <div class="piece-links">
+                    <a class="tlink rust" th:href="@{/service(ask=1,sku=${piece.sku},category='SIZING')}" th:text="#{svc.askAboutStyle}"></a>
+                    <a class="tlink" th:href="@{/cart}" th:text="#{product.view.bag}">查看购物袋</a>
                 </div>
-            </form>
-            <div style="margin-top:10px">
-                <a class="btn ghost wide" style="height:46px" th:href="@{/cart}"
-                   th:text="#{product.view.bag}">查看购物袋</a>
+                <details class="fit-sheet" open>
+                    <summary th:text="#{fit.title}">版型与尺寸</summary>
+                    <dl id="measurements" class="piece-dimensions">
+                        <div th:each="row : ${fit}">
+                            <dt th:text="${#messages.msg(row.labelKey())}"></dt><dd th:text="${row.value()}"></dd>
+                        </div>
+                        <div th:if="${#lists.isEmpty(fit)}">
+                            <dt th:text="#{fit.size}">尺码</dt><dd th:text="#{fit.size.v}">均码</dd>
+                        </div>
+                    </dl>
+                    <p class="tiny" th:if="${!#lists.isEmpty(fit)}" th:text="#{fit.note}"></p>
+                </details>
+                <details class="fit-sheet">
+                    <summary th:text="#{studio.details}">查看详情</summary>
+                    <dl>
+                        <dt th:text="#{product.spec.sku}">款号</dt><dd th:text="${piece.sku}"></dd>
+                        <dt th:text="#{product.spec.line}">系列</dt><dd th:text="|${lineName} / ${categoryName}|"></dd>
+                        <dt th:text="#{product.spec.stock}">库存</dt><dd th:text="|${piece.stock} #{product.stock.unit}|"></dd>
+                        <dt th:text="#{product.spec.price}">价格</dt><dd th:text="|¥ ${#numbers.formatDecimal(piece.price, 1, 2)} #{product.tax}|"></dd>
+                    </dl>
+                </details>
+                <div class="piece-services">
+                    <span th:text="#{product.svc.ship}"></span><span th:text="#{product.svc.return}"></span>
+                    <span th:text="#{product.svc.repair}"></span><span th:text="#{product.svc.fit}"></span>
+                </div>
+            </section>
+        </article>
+        <section class="piece-story">
+            <div class="piece-notes">
+                <div class="eyebrow" th:text="#{product.tab.story}">单品细节</div>
+                <h2 class="h2" th:text="#{product.story.title}">面料与工艺</h2>
+                <div class="lead fabric-info" th:if="${!view.descriptionLines().isEmpty()}">
+                    <p th:each="paragraph : ${view.descriptionLines()}" th:text="${tr.copy(paragraph)}"></p>
+                </div>
+                <a class="tlink mute" th:href="@{/crafts}" th:text="#{crafts.more}"></a>
+                <div class="craft">
+                    <div class="c" th:each="n : ${#numbers.sequence(1,4)}">
+                        <span class="zi" th:text="${#messages.msg('home.craft' + n + '.t')}"></span>
+                        <span class="d" th:text="${#messages.msg('home.craft' + n + '.d')}"></span>
+                    </div>
+                </div>
+                <h3 class="h3" th:text="#{care.title}">洗护建议</h3>
+                <p class="lead" th:text="${#messages.msg(careKey)}"></p>
+                <a class="tlink mute" th:href="@{/fabrics}" th:text="#{fabrics.more}"></a>
             </div>
-            <div style="margin-top:14px">
-                <a class="tlink" style="font-size:12px;color:var(--rust-ink)"
-                   th:href="@{/service(ask=1,sku=${view.product().sku},category='SIZING')}"
-                   th:text="#{svc.askAboutStyle}">就这件咨询尺码或面料 →</a>
-            </div>
-
-            <!-- 服务 -->
-            <div class="piece-services">
-                <span th:text="#{product.svc.ship}"></span><span th:text="#{product.svc.return}"></span>
-                <span th:text="#{product.svc.repair}"></span><span th:text="#{product.svc.fit}"></span>
-            </div>
-
-            <details class="fit-sheet" open>
-                <summary th:text="#{fit.title}"></summary>
-                <dl>
-                    <dt th:text="#{fit.fit}"></dt><dd th:text="${tr.copy(fitShape)}"></dd>
-                    <dt th:text="#{fit.size}"></dt><dd th:text="#{fit.size.v}"></dd>
-                    <th:block th:each="row : ${fit}">
-                        <dt th:text="${#messages.msg(row.labelKey())}"></dt><dd th:text="${row.value()}"></dd>
-                    </th:block>
-                </dl>
-                <p class="tiny" th:if="${!#lists.isEmpty(fit)}" th:text="#{fit.note}"></p>
-            </details>
-
-            <details class="fit-sheet"><summary th:text="#{studio.details}"></summary>
-            <div>
-                <div style="display:flex;padding:12px 0;border-bottom:1px solid var(--line)">
-                    <span class="tiny" style="width:88px;flex:none;letter-spacing:.18em" th:text="#{product.spec.sku}">款号</span>
-                    <span style="font-size:12px;letter-spacing:.03em;color:var(--mute)" th:text="${view.product().sku}">FL-CM-01</span>
-                </div>
-                <div style="display:flex;padding:12px 0;border-bottom:1px solid var(--line)">
-                    <span class="tiny" style="width:88px;flex:none;letter-spacing:.18em" th:text="#{product.spec.line}">系列线</span>
-                    <span style="font-size:12px;letter-spacing:.03em;color:var(--mute)"
-                          th:text="${tr.t(view.line().name)} + ' / ' + ${tr.t(view.second().name)}">通勤出行 / 通勤成衣</span>
-                </div>
-                <div style="display:flex;padding:12px 0;border-bottom:1px solid var(--line)">
-                    <span class="tiny" style="width:88px;flex:none;letter-spacing:.18em" th:text="#{product.spec.stock}">库存</span>
-                    <span style="font-size:12px;letter-spacing:.03em;color:var(--mute)"
-                          th:text="|${view.product().stock} #{product.stock.unit}|">25 件</span>
-                </div>
-                <div style="display:flex;padding:12px 0;border-bottom:1px solid var(--line)">
-                    <span class="tiny" style="width:88px;flex:none;letter-spacing:.18em" th:text="#{product.spec.price}">价格</span>
-                    <span style="font-size:12px;letter-spacing:.03em;color:var(--mute)"
-                          th:text="|¥ ${#numbers.formatDecimal(view.product().price, 1, 2)} #{product.tax}|">¥ 429.00 含税</span>
-                </div>
-            </div>
-            </details>
-        </div>
-    </div>
-
-    <!-- 商品详情：完整图集（点击回联主图）+ 逐段工艺文本 -->
-    <div style="margin-top:76px;padding:0 var(--gx)" th:if="${!view.descriptionLines().isEmpty()}">
-        <div style="border-bottom:1px solid var(--line);padding-bottom:14px;display:flex;gap:36px">
-            <span style="font-family:var(--f-body);font-size:12px;letter-spacing:.12em;color:var(--ink);
-                         border-bottom:1px solid var(--ink);padding-bottom:14px;margin-bottom:-15px"
-                  th:text="#{product.tab.story}">商品详情</span>
-        </div>
-        <div class="piece-story">
-            <div class="sgrid" style="flex:1.15;min-width:0;max-width:760px" th:if="${view.gallery().size() > 1}">
-                <button type="button" data-jump th:each="image, i : ${view.gallery()}"
-                        th:attr="data-jump=${i.index}" th:aria-label="|#{product.view.aria} ${i.count}|">
-                    <img th:src="@{|/${image.path()}|}"
-                         th:alt="${#strings.isEmpty(image.alt()) ? tr.t(view.product().name) : tr.t(image.alt())}"
-                         loading="lazy"/>
-                    <span class="ix" th:text="${#numbers.formatInteger(i.count, 2)}">01</span>
+            <div class="sgrid" th:if="${gallery.size() > 1}">
+                <button type="button" th:each="image, i : ${gallery}" th:attr="data-jump=${i.index}" th:aria-label="|#{product.view.aria} ${i.count}|">
+                    <img th:src="@{|/${image.path()}|}" th:alt="${#strings.isEmpty(image.alt()) ? pieceName : tr.t(image.alt())}" loading="lazy"/>
+                    <span class="ix" th:text="${#numbers.formatInteger(i.count, 2)}"></span>
                 </button>
             </div>
-            <div style="flex:1;min-width:0;max-width:560px">
-                <h3 class="h3" style="font-size:16px" th:text="#{product.story.title}">面料与工艺</h3>
-                <div class="lead fabric-info">
-                    <p th:each="paragraph : ${view.descriptionLines()}" th:text="${tr.copy(paragraph)}"
-                       style="margin-bottom:10px">纯文本详情段落</p>
+        </section>
+        <section class="piece-related" th:if="${!#lists.isEmpty(related)}">
+            <div class="ptitle">
+                <div>
+                    <div class="eyebrow" th:text="${categoryName}"></div>
+                    <h2 class="h2" th:text="#{related.title}">同系列搭配</h2>
                 </div>
-                <!-- 工艺索引（自首页迁入）：染织裁缝四格 -->
-                <a class="tlink mute" style="display:inline-block;margin-top:14px"
-                   th:href="@{/crafts}" th:text="#{crafts.more}">看工艺说明 →</a>
-                <div class="craft" style="margin-top:30px">
-                    <div class="c">
-                        <span class="zi" th:text="#{home.craft1.t}">染</span>
-                        <span class="d" th:text="#{home.craft1.d}">不过染缸</span>
-                    </div>
-                    <div class="c">
-                        <span class="zi" th:text="#{home.craft2.t}">织</span>
-                        <span class="d" th:text="#{home.craft2.d}">天然纤维纱线</span>
-                    </div>
-                    <div class="c">
-                        <span class="zi" th:text="#{home.craft3.t}">裁</span>
-                        <span class="d" th:text="#{home.craft3.d}">第九版版型</span>
-                    </div>
-                    <div class="c">
-                        <span class="zi" th:text="#{home.craft4.t}">缝</span>
-                        <span class="d" th:text="#{home.craft4.d}">终身免费修补</span>
-                    </div>
-                </div>
-                <!-- 洗护建议：按详情里的面料归到四类纤维，文案见 care.* -->
-                <div style="margin-top:28px;padding-top:18px;border-top:1px solid var(--line)">
-                    <h3 class="h3" style="font-size:16px" th:text="#{care.title}">洗护</h3>
-                    <p class="tiny" style="margin-top:12px;line-height:1.95;color:var(--mute)"
-                       th:text="${#messages.msg(careKey)}">仅干洗；中低温蒸汽熨烫；避光平放收纳</p>
-                    <a class="tlink mute" style="display:inline-block;margin-top:12px"
-                       th:href="@{/fabrics}" th:text="#{fabrics.more}">看面料档案 →</a>
-                </div>
+                <a class="tlink mute" th:href="@{/category(category=${view.second().id})}" th:text="#{related.more}"></a>
             </div>
-        </div>
-    </div>
-
-    <!-- 同系列搭配：取同二级分类的在售款，补齐详情页的横向浏览 -->
-    <div style="margin-top:70px;padding:0 var(--gx)" th:if="${related != null and !related.isEmpty()}">
-        <div class="ptitle">
-            <div>
-                <div class="eyebrow" th:text="${tr.t(view.second().name)}">通勤成衣</div>
-                <h2 class="h2" style="margin-top:14px" th:text="#{related.title}">同系列搭配</h2>
+            <div class="g4">
+                <th:block th:each="p, s : ${related}">
+                    <a th:replace="~{fragments :: card(${p}, ${#numbers.formatInteger(s.count, 2)})}"></a>
+                </th:block>
             </div>
-            <div class="r">
-                <a class="tlink mute" th:href="@{/category(category=${view.second().id})}"
-                   th:text="#{related.more}">看同系列全部</a>
-            </div>
-        </div>
-        <div class="g4">
-            <th:block th:each="p, s : ${related}">
-                <a th:replace="~{fragments :: card(${p}, ${#numbers.formatInteger(s.count, 2)})}"></a>
-            </th:block>
-        </div>
-    </div>
-
-    <div style="padding:52px var(--gx) 80px">
+        </section>
         <div class="svc">
-            <div class="c">
-                <div class="no">SHIPPING</div>
-                <div class="t" th:text="#{svc.ship.t}">配送</div>
-                <div class="d" th:utext="#{svc.ship.d}">满 ¥1,500 包邮<br>2–3 个工作日送达</div>
-            </div>
-            <div class="c">
-                <div class="no">RETURNS</div>
-                <div class="t" th:text="#{svc.return.t}">退换</div>
-                <div class="d" th:utext="#{svc.return.d}">7 天无理由<br>上门取件</div>
-            </div>
-            <div class="c">
-                <div class="no">REPAIRS</div>
-                <div class="t" th:text="#{svc.repair.t}">修补</div>
-                <div class="d" th:utext="#{svc.repair.d}">终身免费<br>全国门店可收</div>
-            </div>
-            <div class="c">
-                <div class="no">FITTING</div>
-                <div class="t" th:text="#{svc.fit.t}">试穿</div>
-                <div class="d" th:utext="#{svc.fit.d}">预约 45 分钟<br>静安工坊</div>
+            <div class="c" th:each="service : ${ {'ship','return','repair','fit'} }">
+                <div class="t" th:text="${#messages.msg('svc.' + service + '.t')}"></div>
+                <div class="d" th:utext="${#messages.msg('svc.' + service + '.d')}"></div>
             </div>
         </div>
-        <div style="margin-top:36px;display:flex;align-items:center;gap:20px">
-            <a class="tlink mute" data-nav="back" th:href="@{/category(category=${view.second().id})}"
-               th:text="#{product.back.list}">返回商品列表</a>
-            <a class="tlink mute" th:href="@{/category(category=${view.line().id})}"
-               th:text="#{product.more.line}">看同系列其他款</a>
-        </div>
-    </div>
-
+        <nav class="piece-links">
+            <a class="tlink mute" data-nav="back" th:href="@{/category(category=${view.second().id})}" th:text="#{product.back.list}">返回商品列表</a>
+            <a class="tlink mute" th:href="@{/category(category=${view.line().id})}" th:text="#{product.more.line}">同系列</a>
+        </nav>
+    </main>
     <th:block th:replace="~{fragments :: footer}"></th:block>
 </div>
 </body>

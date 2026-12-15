@@ -4,51 +4,35 @@
     <meta charset="UTF-8"/>
     <link rel="icon" type="image/png" th:href="@{/images/mark.png}"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title th:text="|#{nav.brand} · #{error.title}|">FABRICLAB · 提示</title>
-    <link rel="stylesheet" th:href="@{/css/store.css?v=20261215c}"/>
+    <title th:text="|#{nav.brand} · #{error.title}|">FABRICLAB</title>
+    <link rel="stylesheet" th:href="@{/css/store.css?v=20261216a}"/>
+    <link rel="stylesheet" th:href="@{/css/concierge.css?v=20261216a}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
 <div class="page" data-view="error">
-
     <th:block th:replace="~{fragments :: header(null)}"></th:block>
-
-    <div class="missing-page" id="main" tabindex="-1">
-        <div style="flex:1">
-            <div class="din" style="font-size:120px;font-weight:700;letter-spacing:-.04em;line-height:.86"
-                 th:text="${statusCode != null ? statusCode : (status != null ? status : 500)}">404</div>
-            <h1 class="h2" style="margin-top:26px;font-size:34px"
-                 th:if="${errorTitle != null}" th:text="${tr.t(errorTitle)}">页面不存在</h1>
-            <h1 class="h2" style="margin-top:26px;font-size:34px"
-                 th:unless="${errorTitle != null}" th:text="#{error.notfound.title}">页面不存在</h1>
-            <div class="lead" style="margin-top:18px;max-width:440px;font-size:14px"
-                 th:if="${errorMessage != null}" th:text="${tr.t(errorMessage)}">
-                链接可能失效，或者这件已经卖完下架。
-            </div>
-            <div class="lead" style="margin-top:18px;max-width:440px;font-size:14px"
-                 th:unless="${errorMessage != null}" th:text="#{error.notfound.body}">
-                链接可能失效，或者这件已经卖完下架。
-            </div>
-            <div style="margin-top:34px;display:flex;gap:12px">
-                <a class="btn" data-nav="back" th:href="@{/main}" th:text="#{error.home}">返回首页</a>
-                <a class="btn ghost" data-nav="back" th:href="@{/category}">
-                    <span th:text="#{error.shop}">返回商品列表</span>
-                    <svg width="14" height="9" viewBox="0 0 15 9" fill="none" stroke="currentColor"
-                         stroke-width="1.2"><path d="M0 4.5h13.4M9.8 1l3.6 3.5-3.6 3.5"/></svg>
-                </a>
-            </div>
-            <div style="margin-top:44px;display:flex;align-items:center;gap:26px">
-                <span class="tiny" style="letter-spacing:.2em" th:text="#{error.try}">也可以去</span>
-                <a class="tlink mute" th:href="@{/category}" th:text="#{error.try1}">全部商品</a>
-                <a class="tlink mute" th:href="@{/orders}" th:text="#{error.try2}">我的订单</a>
-                <a class="tlink mute" th:href="@{/cart}" th:text="#{error.try3}">购物袋</a>
-            </div>
-        </div>
-        <div class="missing-photo">
-            <img th:src="@{/images/look/shore.webp}" alt="" loading="lazy"
-                 style="width:100%;height:100%;object-fit:cover;object-position:50% 20%"/>
-        </div>
-    </div>
-
+    <main class="erratum" id="main" tabindex="-1">
+        <figure>
+            <img th:src="@{/images/look/shore.webp}" th:alt="#{home.photo.two}"/>
+            <figcaption th:text="${statusCode != null ? statusCode : (status != null ? status : 500)}">404</figcaption>
+        </figure>
+        <section>
+            <p class="edition-label" th:text="#{error.title}"></p>
+            <h1 th:text="${errorTitle != null} ? ${tr.t(errorTitle)} : #{error.notfound.title}"></h1>
+            <p class="lead" th:text="${errorMessage != null} ? ${tr.t(errorMessage)} : #{error.notfound.body}"></p>
+            <form role="search" method="get" th:action="@{/category}" class="directory-search">
+                <input type="search" name="keyword" maxlength="120" th:placeholder="#{issue.search}" th:aria-label="#{issue.search}"/>
+                <button type="submit" th:aria-label="#{nav.search}">→</button>
+            </form>
+            <div class="restart"><a class="btn" data-nav="back" th:href="@{/category}" th:text="#{error.shop}"></a>
+                <a class="tlink" data-nav="back" th:href="@{/main}" th:text="#{error.home}"></a></div>
+            <nav th:aria-label="#{error.try}">
+                <a th:href="@{/orders}" th:text="#{error.try2}"></a>
+                <a th:href="@{/cart}" th:text="#{error.try3}"></a>
+                <a th:href="@{/service}" th:text="#{svc.title}"></a>
+            </nav>
+        </section>
+    </main>
     <th:block th:replace="~{fragments :: footer}"></th:block>
 </div>
 </body>

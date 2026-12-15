@@ -5,93 +5,64 @@
     <link rel="icon" type="image/png" th:href="@{/images/mark.png}"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="|#{nav.brand} · #{signin.title}|">FABRICLAB · 登录</title>
-    <link rel="stylesheet" th:href="@{/css/store.css?v=20261215c}"/>
+    <link rel="stylesheet" th:href="@{/css/store.css?v=20261216a}"/>
+    <link rel="stylesheet" th:href="@{/css/members.css?v=20261216a}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
-<div class="page" data-view="signon">
-
-    <div class="account-layout">
-        <!-- 左：大片 -->
-        <div class="account-portrait">
-            <a style="position:absolute;left:44px;top:40px;display:flex;align-items:center;gap:10px"
-               th:href="@{/main}">
-                <img th:src="@{/images/mark.png}" alt="" style="height:24px"/>
-                <b class="din" style="font-size:13px;letter-spacing:.22em;font-weight:700">FABRICLAB</b>
-            </a>
-            <div class="portrait-caption">
-                <div class="din" style="font-size:11px;letter-spacing:.17em;color:var(--cream)"
-                     th:text="#{signin.place}">工坊，08:40</div>
-                <div style="margin-top:10px;font-size:12px;line-height:1.95;color:var(--wall);
-                            letter-spacing:.04em" th:utext="#{signin.quote}">
-                    十八位版师，四家工坊，<br>一季只做七件。
-                </div>
-            </div>
-        </div>
-
-        <!-- 右：表单 -->
-        <div class="account-form" th:attr="data-show=#{studio.show},data-hide=#{studio.hide}">
-            <div style="display:flex;justify-content:flex-end">
-                <a class="lang" th:href="${langHref + (lang == 'en' ? 'lang=zh' : 'lang=en')}">
-                    <b class="lang__opt" th:classappend="${lang == 'en'} ? 'on'">EN</b>
-                    <i>/</i>
-                    <b class="lang__opt" th:classappend="${lang != 'en'} ? 'on'">中文</b>
-                </a>
-            </div>
-
-            <div style="margin-top:auto">
-                <div class="eyebrow" th:text="#{signin.eyebrow}">会员登录</div>
-                <h1 class="h2" style="margin-top:22px;font-size:38px" th:text="#{signin.heading}">欢迎回来</h1>
-                <div class="lead" style="margin-top:14px;max-width:36em;font-size:13px" th:text="#{signin.lead}">
-                    登录后可查看订单、保存购物袋，并优先预约限量发售。
-                </div>
-
-                <p class="flash warn" style="margin:24px 0 0" th:if="${error != null}" th:text="${tr.t(error)}">错误提示</p>
-
-                <form th:action="@{/signon}" method="post" style="margin-top:36px">
+<div class="page member-entry" data-view="signon">
+    <header class="entry-bar" th:fragment="entryBar">
+        <a class="entry-brand" th:href="@{/main}">
+            <img th:src="@{/images/mark.png}" alt=""/>
+            <b th:text="#{nav.brand}">FABRICLAB</b>
+        </a>
+        <a class="lang" th:href="${langHref + (lang == 'en' ? 'lang=zh' : 'lang=en')}" th:aria-label="#{lang.switch}">
+            <b class="lang__opt" th:classappend="${lang == 'en'} ? 'on'" lang="en">EN</b>
+            <i>/</i>
+            <b class="lang__opt" th:classappend="${lang != 'en'} ? 'on'" lang="zh-CN">中文</b>
+        </a>
+    </header>
+    <main class="entry-spread" id="main">
+        <figure class="entry-photo">
+            <img th:src="@{/images/look/portrait.webp}" alt="" fetchpriority="high"/>
+            <figcaption>
+                <span th:text="#{signin.place}">未染 · 秋冬系列</span>
+                <strong th:text="#{signin.quote}">风起时</strong>
+            </figcaption>
+        </figure>
+        <section class="account-form" th:attr="data-show=#{studio.show},data-hide=#{studio.hide}">
+            <div class="entry-copy">
+                <p class="eyebrow" th:text="#{signin.eyebrow}">会员登录</p>
+                <h1 th:text="#{signin.heading}">欢迎回来</h1>
+                <p class="entry-desc" th:text="#{signin.lead}">登录后，购物袋与订单会保存在你的账户里。</p>
+                <p class="flash warn" role="alert" th:if="${error != null}" th:text="${tr.t(error)}"></p>
+                <form th:action="@{/signon}" method="post">
                     <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
                     <input type="hidden" name="returnTo" th:value="${returnTo}"/>
-
-                    <div class="field">
-                        <label class="lb" for="username" th:text="#{signin.username}">用户名</label>
+                    <div class="entry-field">
+                        <label for="username" th:text="#{signin.username}">用户名</label>
                         <input id="username" type="text" name="username" maxlength="50" required
-                               th:value="${inputUsername}" autocomplete="username"/>
+                               th:value="${inputUsername}" autocomplete="username" autocapitalize="none" spellcheck="false"/>
                     </div>
-                    <div class="field">
-                        <label class="lb" for="password" th:text="#{signin.password}">密码</label>
-                        <input id="password" type="password" name="password" required
-                               autocomplete="current-password"/>
+                    <div class="entry-field">
+                        <label for="password" th:text="#{signin.password}">密码</label>
+                        <input id="password" type="password" name="password" required autocomplete="current-password"/>
                     </div>
-
-                    <button type="submit" class="btn wide" style="margin-top:16px"
-                            th:text="#{signin.submit}">登录</button>
+                    <button type="submit" class="btn wide" th:text="#{signin.submit}">登录</button>
                 </form>
-
-                <div class="divider" style="margin:28px 0 24px">
-                    <span></span><b th:text="#{signin.or}">或</b><span></span>
+                <div class="entry-links">
+                    <a th:href="@{/register}" th:text="#{signin.register}">创建账号</a>
+                    <a th:href="@{/category}" th:text="#{signin.browse}">先浏览商品</a>
                 </div>
-
-                <div style="display:flex;gap:10px">
-                    <a class="btn ghost" style="flex:1" th:href="@{/register}"
-                       th:text="#{signin.register}">创建账号</a>
-                    <a class="btn ghost" style="flex:1" th:href="@{/category}"
-                       th:text="#{signin.browse}">先逛逛</a>
-                </div>
-
-                <div style="margin-top:30px;font-size:11.5px;letter-spacing:.04em;color:var(--mute)"
-                     th:text="#{signin.note}">
-                    仅启用的顾客账号可登录；登录后可使用购物袋与订单。
-                </div>
+                <p class="entry-note" th:text="#{signin.note}">请使用已启用的顾客账号登录。</p>
             </div>
-
-            <div style="margin-top:auto;padding-top:50px;display:flex;align-items:center;
-                        font-family:var(--f-body);font-size:11px;letter-spacing:.14em;color:var(--faint)">
-                <span>© 2026 FABRICLAB ATELIER</span>
-                <span style="margin-left:auto" th:text="#{signin.foot}">隐私政策 · 会员条款</span>
-            </div>
-        </div>
-    </div>
+        </section>
+    </main>
+    <footer class="entry-foot" th:fragment="entryFoot">
+        <span>© 2026 FABRICLAB ATELIER</span>
+        <a th:href="@{/service}" th:text="#{svc.title}">客服中心</a>
+    </footer>
 </div>
-    <script th:src="@{/js/app.js?v=20261215c}"></script>
-<script defer th:src="@{/js/atelier.js?v=20261215c}"></script>
+<script th:src="@{/js/app.js?v=20261216a}"></script>
+<script defer th:src="@{/js/atelier.js?v=20261216a}"></script>
 </body>
 </html>

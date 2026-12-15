@@ -5,201 +5,127 @@
     <link rel="icon" type="image/png" th:href="@{/images/mark.png}"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="|#{nav.brand} · #{checkout.title}|">FABRICLAB · 确认订单</title>
-    <link rel="stylesheet" th:href="@{/css/store.css?v=20261215c}"/>
+    <link rel="stylesheet" th:href="@{/css/store.css?v=20261216a}"/>
+    <link rel="stylesheet" th:href="@{/css/ledger.css?v=20261216a}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
 <div class="page" data-view="checkout">
-
     <th:block th:replace="~{fragments :: header(null)}"></th:block>
-
-    <span id="main" tabindex="-1"></span>
-    <p class="flash warn" id="checkoutError" style="margin-top:24px" th:if="${checkoutError != null}"
-       th:text="${tr.t(checkoutError)}">提示</p>
-
-    <div class="checkout-top">
-        <div>
-            <div class="eyebrow" th:text="#{checkout.eyebrow}">确认订单</div>
-            <h1 class="h2" style="margin-top:12px;font-size:34px" th:text="#{checkout.heading}">确认订单</h1>
-        </div>
-        <div style="margin-left:auto">
+    <main id="main" tabindex="-1" class="ledger">
+        <a class="tlink" data-nav="back" th:href="@{/cart}" th:text="#{checkout.back}">返回购物袋修改</a>
+        <div class="ledger-head">
+            <div>
+                <div class="eyebrow" th:text="#{checkout.eyebrow}">确认订单</div>
+                <h1 th:text="#{checkout.heading}">确认订单</h1>
+            </div>
             <th:block th:replace="~{fragments :: steps(2)}"></th:block>
         </div>
-    </div>
+        <p class="flash warn" id="checkoutError" role="alert" th:if="${checkoutError != null}"
+           th:text="${tr.t(checkoutError)}">提示</p>
 
-    <div class="checkout-layout">
-        <!-- 左：收货与提交 -->
-        <div class="address-book">
-            <div class="eyebrow g" style="margin-bottom:20px" th:text="#{checkout.s1}">01 / 收货信息</div>
-
-            <form th:action="@{/checkout/submit}" method="post" id="receiver">
-                <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
-
-                <div class="field" th:classappend="${errorField == 'name'} ? ' error'">
-                    <label class="lb" for="receiverName" th:text="#{checkout.name}">收件人</label>
-                    <input id="receiverName" autocomplete="name" type="text" name="receiverName" maxlength="50" required
-                           th:value="${receiverName}" th:placeholder="#{checkout.name.ph}"
-                           th:attr="aria-invalid=${errorField == 'name'} ? 'true' : 'false',aria-describedby=${errorField != null} ? 'checkoutError' : null"/>
-                </div>
-
-                <div style="display:flex;gap:26px">
-                    <div class="field" style="flex:1" th:classappend="${errorField == 'phone'} ? ' error'">
-                        <label class="lb" for="receiverPhone" th:text="#{checkout.phone}">手机</label>
-                        <input id="receiverPhone" type="tel" name="receiverPhone" maxlength="30" required
-                               inputmode="tel" autocomplete="tel"
-                               th:value="${receiverPhone}" th:placeholder="#{checkout.phone.ph}"
-                               th:attr="aria-invalid=${errorField == 'phone'} ? 'true' : 'false',aria-describedby=${errorField != null} ? 'checkoutError' : null"/>
-                    </div>
-                </div>
-
-                <div class="field" th:classappend="${errorField == 'address'} ? ' error'">
-                    <label class="lb" for="receiverAddress" th:text="#{checkout.address}">详细地址</label>
-                    <input id="receiverAddress" autocomplete="street-address" type="text" name="receiverAddress" maxlength="255" required
-                           th:value="${receiverAddress}" th:placeholder="#{checkout.address.ph}"
-                           th:attr="aria-invalid=${errorField == 'address'} ? 'true' : 'false',aria-describedby=${errorField != null} ? 'checkoutError' : null"/>
-                </div>
-            </form>
-
-            <div class="eyebrow g" style="margin:38px 0 14px" th:text="#{checkout.s2}">02 / 配送方式</div>
-            <div class="method chosen">
-                <div style="margin-left:14px">
-                    <div style="font-size:12.5px;letter-spacing:.04em" th:text="#{checkout.ship1}">顺丰标快</div>
-                    <div class="tiny" style="margin-top:5px;letter-spacing:.1em" th:text="#{checkout.ship1.d}">
-                        2–3 个工作日送达
-                    </div>
-                </div>
-                <div class="din" style="margin-left:auto;font-size:11px;letter-spacing:.06em;color:var(--mute)"
-                     th:text="#{checkout.free}">免运费</div>
-            </div>
-            <div class="method unavailable">
-                <div style="margin-left:14px">
-                    <div style="font-size:12.5px;letter-spacing:.04em;color:var(--mute)"
-                         th:text="#{checkout.ship2}">当日达 · 内环</div>
-                    <div class="tiny" style="margin-top:5px;letter-spacing:.1em"
-                         th:text="#{checkout.ship2.d}">今日 20:00 前下单，明日送达</div>
-                </div>
-                <div class="din" style="margin-left:auto;font-size:11px;letter-spacing:.06em;color:var(--mute)">
-                    ¥ 30</div>
-            </div>
-
-            <div class="eyebrow g" style="margin:38px 0 14px" th:text="#{checkout.s3}">03 / 支付方式</div>
-            <div class="method chosen">
-                <div style="margin-left:14px">
-                    <div style="font-size:12.5px;letter-spacing:.04em">
-                        <span th:text="#{checkout.pay1}">微信支付</span>
-                    </div>
-                    <div class="tiny" style="margin-top:5px;letter-spacing:.1em" th:text="#{checkout.pay1.d}">
-                        提交后进入支付确认
-                    </div>
-                </div>
-                <div class="din" style="margin-left:auto;font-size:11px;letter-spacing:.16em;color:var(--mute)"
-                     th:text="#{checkout.recommend}">推荐</div>
-            </div>
-            <div class="method unavailable">
-                <div style="margin-left:14px">
-                    <div style="font-size:12.5px;letter-spacing:.04em;color:var(--mute)"
-                         th:text="#{checkout.pay2}">支付宝</div>
-                    <div class="tiny" style="margin-top:5px;letter-spacing:.1em" th:text="#{checkout.pay2.d}">
-                        暂未开放，仅支持货到付款
-                    </div>
-                </div>
-            </div>
-
-            <div style="margin-top:26px;display:flex;gap:12px;align-items:flex-start">
-                <span style="font-size:11.5px;line-height:1.8;color:var(--mute)" th:text="#{checkout.terms}">
-                    提交订单即表示同意《购买条款》与《隐私政策》，金额由服务端按订单计算。
-                </span>
-            </div>
-
-            <div style="margin-top:26px;display:flex;align-items:center;gap:24px">
-                <a class="tlink mute" data-nav="back" th:href="@{/cart}" th:text="#{checkout.back}">返回购物袋修改</a>
-            </div>
-        </div>
-
-        <!-- 右：摘要 -->
-        <div class="checkout-review">
-            <div class="checkout-ticket">
-                <div style="display:flex;align-items:baseline">
-                    <span class="tiny" style="letter-spacing:.2em;color:var(--ink)" th:text="#{checkout.summary}">订单摘要</span>
-                    <span class="tiny" style="margin-left:auto"
-                          th:text="|${view.lines.size()} #{checkout.items}|">3 件</span>
-                </div>
-
-                <div class="checkout-lines">
-                    <div th:each="line : ${view.lines}"
-                         style="display:flex;align-items:center;gap:14px;padding:11px 0">
-                        <div style="width:54px;aspect-ratio:3/4;overflow:hidden;background:var(--card);flex:none">
-                            <img th:src="${#strings.isEmpty(line.coverImage) ? '/images/mark.png' : '/' + line.coverImage}"
-                                 th:alt="${tr.t(line.name)}" loading="lazy"
-                                 style="width:100%;height:100%;object-fit:cover"/>
+        <div class="ledger-layout">
+            <div class="ledger-body">
+                <section>
+                    <h2 th:text="#{checkout.s1}">01 / 收货信息</h2>
+                    <form th:action="@{/checkout/submit}" method="post" id="receiver">
+                        <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
+                        <div class="field" th:classappend="${errorField == 'name'} ? ' error'">
+                            <label class="lb" for="receiverName" th:text="#{checkout.name}">收件人</label>
+                            <input id="receiverName" autocomplete="name" type="text" name="receiverName" maxlength="50" required
+                                   th:value="${receiverName}" th:placeholder="#{checkout.name.ph}"
+                                   th:attr="aria-invalid=${errorField == 'name'} ? 'true' : 'false',aria-describedby=${errorField != null} ? 'checkoutError' : null"/>
                         </div>
+                        <div class="field" th:classappend="${errorField == 'phone'} ? ' error'">
+                            <label class="lb" for="receiverPhone" th:text="#{checkout.phone}">手机</label>
+                            <input id="receiverPhone" type="tel" name="receiverPhone" maxlength="30" required
+                                   inputmode="tel" autocomplete="tel"
+                                   th:value="${receiverPhone}" th:placeholder="#{checkout.phone.ph}"
+                                   th:attr="aria-invalid=${errorField == 'phone'} ? 'true' : 'false',aria-describedby=${errorField != null} ? 'checkoutError' : null"/>
+                        </div>
+                        <div class="field" th:classappend="${errorField == 'address'} ? ' error'">
+                            <label class="lb" for="receiverAddress" th:text="#{checkout.address}">详细地址</label>
+                            <input id="receiverAddress" autocomplete="street-address" type="text" name="receiverAddress" maxlength="255" required
+                                   th:value="${receiverAddress}" th:placeholder="#{checkout.address.ph}"
+                                   th:attr="aria-invalid=${errorField == 'address'} ? 'true' : 'false',aria-describedby=${errorField != null} ? 'checkoutError' : null"/>
+                        </div>
+                    </form>
+                </section>
+                <section>
+                    <h2 th:text="#{checkout.s2}">02 / 配送方式</h2>
+                    <div class="ledger-method">
                         <div>
-                            <div style="font-size:12px;letter-spacing:.02em" th:text="${tr.t(line.name)}">商品名称</div>
-                            <div class="tiny" style="margin-top:5px;letter-spacing:.1em"
-                                 th:text="|${line.sku} · × ${line.quantity}|">FL-CM-01 · × 1</div>
+                            <span th:text="#{checkout.ship1}">顺丰标快</span>
+                            <small th:text="#{checkout.ship1.d}">2–3 个工作日送达</small>
                         </div>
-                        <div class="din" style="margin-left:auto;font-size:11.5px"
-                             th:text="|¥ ${#numbers.formatDecimal(line.subtotal(), 1, 2)}|">¥ 0.00</div>
+                        <span th:text="#{checkout.free}">免运费</span>
                     </div>
+                    <p class="ledger-note"><span th:text="#{checkout.ship2}">当日达 · 内环</span> · ¥ 30 —
+                        <span th:text="#{checkout.ship2.d}">暂未开放</span></p>
+                </section>
+                <section>
+                    <h2 th:text="#{checkout.s3}">03 / 支付方式</h2>
+                    <div class="ledger-method">
+                        <div>
+                            <span th:text="#{checkout.pay1}">微信支付</span>
+                            <small th:text="#{checkout.pay1.d}">提交后进入支付确认</small>
+                        </div>
+                        <span th:text="#{pay.sandbox}">演示</span>
+                    </div>
+                    <p class="ledger-note"><span th:text="#{checkout.pay2}">支付宝</span> —
+                        <span th:text="#{checkout.pay2.d}">暂未开放</span></p>
+                </section>
+            </div>
+
+            <aside class="ledger-slip">
+                <details class="ledger-lines" open="open">
+                    <summary class="ledger-summary">
+                        <span th:text="#{checkout.summary}">订单摘要</span>
+                        <span th:text="#{issue.lineCount(${view.lines.size()})}">3 件</span>
+                    </summary>
+                    <div class="ledger-line" th:each="line : ${view.lines}">
+                        <img th:src="${#strings.isEmpty(line.coverImage) ? '/images/mark.png' : '/' + line.coverImage}"
+                             th:alt="${tr.t(line.name)}" loading="lazy"/>
+                        <div>
+                            <div th:text="${tr.t(line.name)}">商品名称</div>
+                            <small th:text="|${line.sku} · × ${line.quantity}|">FL-CM-01 · × 1</small>
+                        </div>
+                        <span class="din" th:text="|¥ ${#numbers.formatDecimal(line.subtotal(), 1, 2)}|">¥ 0.00</span>
+                    </div>
+                </details>
+                <div class="ledger-cost">
+                    <span th:text="#{checkout.goods}">商品合计</span>
+                    <span class="din" th:text="|¥ ${#numbers.formatDecimal(view.payableTotal, 1, 2)}|">¥ 0.00</span>
                 </div>
-
-                <div style="margin-top:14px;padding-top:16px;border-top:1px solid rgba(26,26,26,.16)">
-                    <div class="l" style="display:flex;justify-content:space-between;font-family:var(--f-body);
-                                          font-size:11px;letter-spacing:.1em;color:var(--mute);margin-bottom:11px">
-                        <span th:text="#{checkout.goods}">商品合计</span>
-                        <b style="color:var(--ink);font-family:var(--f-din)"
-                           th:text="|¥ ${#numbers.formatDecimal(view.payableTotal, 1, 2)}|">¥ 0.00</b>
-                    </div>
-                    <div class="l" style="display:flex;justify-content:space-between;font-family:var(--f-body);
-                                          font-size:11px;letter-spacing:.1em;color:var(--mute);margin-bottom:11px">
-                        <span th:text="#{checkout.shipping}">运费</span>
-                        <b style="color:var(--ink);font-family:var(--f-body);font-weight:400"
-                           th:text="#{checkout.free}">免运费</b>
-                    </div>
-                    <div style="display:flex;justify-content:space-between;margin-top:16px;padding-top:14px;
-                                border-top:1px solid rgba(26,26,26,.16)">
-                        <span style="font-family:var(--f-body);font-size:12px;letter-spacing:.1em"
-                              th:text="#{checkout.due}">应付</span>
-                        <span class="din" style="font-size:19px;font-weight:500"
-                              th:text="|¥ ${#numbers.formatDecimal(view.payableTotal, 1, 2)}|">¥ 0.00</span>
-                    </div>
-                    <button type="submit" form="receiver" class="btn wide" style="margin-top:20px"
-                            th:text="#{checkout.submit}">提交订单</button>
+                <div class="ledger-cost">
+                    <span th:text="#{checkout.shipping}">运费</span>
+                    <span th:text="#{checkout.free}">免运费</span>
                 </div>
-            </div>
-
-            <div style="margin-top:18px;padding:16px 18px;border:1px solid var(--line);display:flex;
-                        align-items:flex-start;gap:11px">
-                <span style="color:var(--rust-ink);display:flex;margin-top:2px">
-                    <svg width="11" height="9" viewBox="0 0 12 9" fill="none" stroke="currentColor"
-                         stroke-width="1.5"><path d="M1 4.6L4.3 7.8 11 1.2"/></svg></span>
-                <span style="font-size:11px;line-height:1.8;color:var(--mute)" th:text="#{checkout.note}">
-                    提交订单后将按当时的价格与库存确认；若期间发生变化，会请你重新确认。
-                </span>
-            </div>
+                <div class="ledger-cost ledger-total">
+                    <span th:text="#{checkout.due}">应付</span>
+                    <span class="din" th:text="|¥ ${#numbers.formatDecimal(view.payableTotal, 1, 2)}|">¥ 0.00</span>
+                </div>
+                <div class="ledger-actions">
+                    <button type="submit" form="receiver" class="btn wide" th:text="#{checkout.submit}">提交订单</button>
+                    <p class="ledger-note" th:text="#{checkout.terms}">提交订单即表示同意《购买条款》与《隐私政策》，金额由服务端按订单计算。</p>
+                    <p class="ledger-note" th:text="#{checkout.note}">提交订单后将按当时的价格与库存确认；若期间发生变化，会请你重新确认。</p>
+                </div>
+            </aside>
         </div>
-    </div>
-
-    <div style="margin-top:70px;padding:0 var(--gx)">
-        <div class="svc">
-            <div class="c">
-                <div class="no">01</div>
-                <div class="t" th:text="#{checkout.svc1.t}">致电工坊</div>
-                <div class="d" th:utext="#{checkout.svc1.d}">+86 21 6258 0031<br>每日 10:00 – 22:00</div>
-            </div>
-            <div class="c">
-                <div class="no">02</div>
-                <div class="t" th:text="#{checkout.svc2.t}">门店自提</div>
-                <div class="d" th:utext="#{checkout.svc2.d}">陕西北路 688 号 2F<br>2 小时可取</div>
-            </div>
-            <div class="c">
-                <div class="no">03</div>
-                <div class="t" th:text="#{checkout.svc3.t}">配送与退换</div>
-                <div class="d" th:utext="#{checkout.svc3.d}">满 ¥1,500 包邮 · 7 天<br>上门取件</div>
-            </div>
-        </div>
-    </div>
-
-    <div style="height:70px"></div>
+        <footer class="ledger-services">
+            <section>
+                <h2 th:text="#{checkout.svc1.t}">致电工坊</h2>
+                <p th:utext="#{checkout.svc1.d}">+86 21 6258 0031<br>每日 10:00 – 22:00</p>
+            </section>
+            <section>
+                <h2 th:text="#{checkout.svc2.t}">门店自提</h2>
+                <p th:utext="#{checkout.svc2.d}">陕西北路 688 号 2F<br>2 小时可取</p>
+            </section>
+            <section>
+                <h2 th:text="#{checkout.svc3.t}">配送与退换</h2>
+                <p th:utext="#{checkout.svc3.d}">满 ¥1,500 包邮 · 7 天<br>上门取件</p>
+            </section>
+        </footer>
+    </main>
     <th:block th:replace="~{fragments :: footer}"></th:block>
 </div>
 </body>

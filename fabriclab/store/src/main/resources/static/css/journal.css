@@ -1,0 +1,191 @@
+/* 对页封面，工艺与面料互为镜像。 */
+.journal { --index-height: 62px; --measure: 1340px; }
+.journal .journal-cover {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0;
+    background: var(--paper);
+}
+.journal-intro { align-self: center; padding: clamp(46px, 6vw, 116px) var(--gx); }
+.journal-intro h1, .journal-heading h2, .journal-edit h2, .journal-next h2 {
+    font: 500 clamp(32px, 3.2vw, 56px)/1.28 var(--f-song);
+    letter-spacing: .045em;
+    text-wrap: balance;
+    margin-top: 15px;
+}
+.journal-intro h1 { font-size: clamp(50px, 6vw, 110px); margin-top: 30px; }
+.lang-en .journal-intro h1 { font-size: clamp(44px, 5.3vw, 100px); }
+.lang-en .journal :is(h1,h2,.journal-quote,.journal-subtitle) { font-weight: 400; letter-spacing: -.025em; }
+.journal-subtitle { font: 500 clamp(18px, 1.6vw, 26px)/1.5 var(--f-song); letter-spacing: .09em; margin-top: 20px; }
+.journal-lead, .journal-body { font-size: clamp(14px, 1.04vw, 17px); line-height: 1.95; color: var(--body); margin-top: 18px; }
+.journal-lead { max-width: 30em; }
+.journal-cover-image { position: relative; min-height: clamp(460px, 69svh, 60vw); background: var(--linen); }
+.journal-cover-image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.journal[data-view="crafts"] .journal-cover-image { order: -1; }
+.journal[data-view="crafts"] .journal-cover-image img { object-position: 50% 38%; }
+.craft-axis { position:absolute; inset:9% 0 9% var(--gx); display:flex; flex-direction:column; align-items:start; justify-content:space-between; color:var(--paper); }
+.craft-axis::before { content:''; position:absolute; left:0; top:0; bottom:0; border-left:1px dashed currentColor; opacity:.62; }
+.craft-axis i { font:italic 16px Georgia,serif; display:flex; gap:10px; align-items:center; }
+.craft-axis i::before { content:''; width:18px; height:1px; background:currentColor; }
+.journal[data-view="fabrics"] .journal-cover-image { background:#e7e1d7; overflow:hidden; }
+.journal[data-view="fabrics"] .journal-cover-image img { scale:1.36; object-position:50% 40%; }
+.journal-turn, .journal-availability a, .journal-edit-head a, .journal-next a {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 44px;
+    font-size: 14px;
+    border-bottom: 1px solid currentColor;
+}
+.journal-turn { margin-top: clamp(22px, 4vw, 60px); }
+.journal-turn::after { content: '↓'; font: 20px Georgia, serif; }
+.journal :is(.journal-turn,.journal-availability a,.journal-edit-head a):hover { color: var(--rust-ink); }
+
+.journal .fa-progress { appearance: none; position: fixed; top: 0; left: 0; width: 100%; height: 2px; border: 0; background: transparent; z-index: 100; pointer-events: none; }
+.journal .fa-progress::-webkit-progress-bar { background: transparent; }
+.journal .fa-progress::-webkit-progress-value { background: var(--rust); }
+.journal .fa-progress::-moz-progress-bar { background: var(--rust); }
+.journal .fa-chapter:focus-visible { outline-offset: -4px; }
+.journal-pages :is(summary, .journal-availability a) { scroll-margin-top: calc(var(--index-height) + 8px); }
+
+/* 索引只在章节内吸顶。根元素已预留主导航高度，章节只需让出索引高度。 */
+.journal-index {
+    position: sticky;
+    top: var(--bar);
+    z-index: 12;
+    display: grid;
+    grid-template-columns: 1fr repeat(4, minmax(0, 1fr));
+    align-items: center;
+    height: var(--index-height);
+    padding-inline: var(--gx);
+    background: var(--paper);
+    border-block: 1px solid var(--line);
+}
+.journal-index a { display: flex; align-items: center; justify-content: center; gap: 14px; height: 100%; font-size: 14px; color: var(--body); position: relative; }
+.journal-index a::after { content: ''; position: absolute; bottom: -1px; width: 100%; height: 2px; background: currentColor; transform: scaleX(0); }
+.journal-index a:is([aria-current],:hover,:focus-visible) { color: var(--rust-ink); }
+.journal-index a:is([aria-current],:hover,:focus-visible)::after { transform: scaleX(1); }
+.journal-index a:focus-visible { outline-offset: -4px; }
+.journal-index i, .journal-heading i { color: var(--rust-ink); font: italic 16px Georgia, serif; }
+.journal-heading i { margin-left: 10px; }
+.journal .fa-chapter { padding: clamp(56px, 6vw, 118px) var(--gx); scroll-margin-top: var(--index-height); overflow: visible; }
+.journal .fa-chapter:nth-of-type(odd) { background: var(--wall); }
+.journal .fa-chapter:nth-of-type(even) { background: var(--paper); }
+.journal .fa-chapter__inner, .journal-facts, .journal-traits { max-width: var(--measure); margin-inline: auto; }
+.journal .fa-chapter__inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(36px, 6vw, 100px); align-items: center; }
+.journal .fa-chapter:nth-of-type(even) .fa-chapter__inner { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+.journal .fa-chapter:nth-of-type(even) :is(.journal-pair,.cr-figure) { order: -1; }
+.journal-heading h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; }
+.journal-heading small { font: 400 16px/1.6 var(--f-body); color: var(--body); }
+.journal-caption { font: 12px/1.6 var(--f-din); letter-spacing: .105em; margin-top: 12px; color: var(--mute); }
+.journal-quote { font: 500 clamp(21px, 1.75vw, 30px)/1.55 var(--f-song); margin-top: clamp(24px, 3vw, 48px); text-wrap: pretty; }
+.journal-note { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
+.journal-note h3, .journal dt { font-size: 14px; font-weight: 500; color: var(--rust-ink); }
+.journal-note p, .journal dd { font-size: 14px; line-height: 1.85; color: var(--body); margin-top: 8px; }
+.journal-availability { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 20px; color: var(--mute); font-size: 13px; margin-top: 14px; }
+.journal-availability a { color: var(--ink); }
+
+/* 布样成对阅读，第二张保留局部纹理；成衣工序采用原片的竖向构图。 */
+.journal-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.journal-pair figure:first-child { grid-column: 1 / -1; }
+.journal-pair figure:nth-child(2) .fa-material__frame { aspect-ratio: 4 / 3; }
+.journal-shades { grid-area: 2 / 1; align-self: center; padding-right: 12%; }
+.journal-shades div { display: flex; height: clamp(32px, 4vw, 60px); margin: 14px 0 8px; }
+.journal-shades i { flex: 1; background: var(--shade); }
+.journal-shades i:first-child { background: var(--light); }
+.journal-shades i:nth-child(2) { background: color-mix(in srgb, var(--light) 66%, var(--shade)); }
+.journal-shades i:nth-child(3) { background: color-mix(in srgb, var(--light) 33%, var(--shade)); }
+.journal-shades small { font-size: 12px; line-height: 1.6; color: var(--mute); }
+.journal #ch1 { --light: #f0eadf; --shade: #d5bca1; }
+.journal #ch2 { --light: #d9d3c7; --shade: #635047; }
+.journal #ch3 { --light: #eae5dc; --shade: #a39985; }
+.journal #ch4 { --light: #dbcfb9; --shade: #65634d; }
+.journal .fa-material__frame::after { content: none; }
+.journal .fa-material__frame img { transform: none; }
+.journal .fa-chapter:nth-of-type(n+3) .cr-figure .fa-material__frame { aspect-ratio: 4 / 5; max-height: 78svh; }
+.journal .fa-chapter:nth-of-type(n+3) .cr-figure img { object-position: 50% 25%; }
+.journal figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 10px; font-size: 12px; line-height: 1.65; color: var(--mute); }
+.journal figcaption small { font: 12px var(--f-din); letter-spacing: .08em; }
+.journal .eyebrow, .journal .card :is(.tag,.sub em,.card-index) { font-size: 12px; }
+.journal .journal-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 4vw; padding: 28px 0; margin-top: clamp(30px, 4vw, 64px); border-top: 1px solid var(--line2); }
+.journal-traits { border-block: 1px solid var(--line); }
+.journal-traits summary { display: flex; align-items: center; gap: 8px 22px; cursor: pointer; padding: 18px 0; font-size: 15px; }
+.journal-traits summary::-webkit-details-marker { display: none; }
+.journal-traits summary::after { content: '+'; margin-left: auto; font: 23px/1 var(--f-din); }
+.journal-traits[open] summary::after { content: '−'; }
+.journal-traits summary:hover { color: var(--rust-ink); }
+.journal-traits small { font-size: 12px; color: var(--mute); }
+.journal-traits dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 4vw; padding-block: 4px 28px; }
+.journal-traits dl div { display: grid; grid-template-columns: 7em 1fr; align-items: baseline; font-size: 14px; }
+.journal-traits dd { margin: 0; }
+.journal-edit, .journal-next { padding: var(--space) var(--gx); }
+.journal-edit-head { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: baseline; justify-content: space-between; }
+.journal-edit .g4 { margin-top: 36px; }
+.journal-edit-note { margin-top: 26px; font-size: 14px; line-height: 1.75; color: var(--mute); }
+.journal-next { background: var(--ink); color: var(--paper); text-align: center; }
+.journal-next .eyebrow { color: #dec5ad; }
+.journal-next h2 + p { max-width: 38em; margin: 20px auto 26px; line-height: 1.9; font-size: 15px; text-wrap: pretty; }
+.journal-next a:is(:hover,:focus-visible) { color: #dec5ad; outline-color: currentColor; }
+
+/* 工序沿一道连续的缝线排列；图版在右，验收记录随正文滚动。 */
+.journal .stitch-step:nth-of-type(n) { position: relative; padding-left: calc(var(--gx) + 36px); background: var(--wall); border-bottom: 0; }
+.stitch-step::before, .stitch-step::after { content: ''; position: absolute; left: max(var(--gx), calc((100% - var(--measure)) / 2 - 54px)); }
+.stitch-step::before { inset-block: 0; width: 1px; background: repeating-linear-gradient(to bottom, var(--line2) 0 8px, transparent 8px 13px); }
+.stitch-step::after { width: 10px; height: 10px; margin-left: -5px; top: calc(clamp(56px, 6vw, 118px) + 5px); background: var(--wall); border-radius: 50%; border: 1px solid var(--rust-ink); box-shadow: 0 0 0 6px var(--wall); }
+.stitch-step.is-current::after { background: var(--rust-ink); }
+.journal .stitch-step:nth-of-type(n) .fa-chapter__inner { align-items: start; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+.journal .stitch-step:nth-of-type(n) .cr-figure { order: initial; position: sticky; top: calc(var(--bar) + var(--index-height) + 24px); }
+.journal .stitch-step .journal-heading h2 span { font-size: 1.5em; }
+.journal .stitch-step .journal-facts { border-block: 1px solid var(--line); }
+.journal .stitch-step + .stitch-step { padding-top: 28px; }
+.journal .stitch-step + .stitch-step::after { top: 33px; }
+
+@media (prefers-reduced-motion: no-preference) {
+    html:has(.journal-index) { scroll-behavior: smooth; }
+    .stitch-step::after { transition: background .24s; }
+    .journal-index a::after { transition: transform .32s var(--ease); }
+    .journal figure:hover img { transform: scale(1.035); }
+    .journal-turn::after { transition: transform .25s var(--ease); }
+    .journal-turn:hover::after { transform: translateY(4px); }
+}
+@media (max-width: 1040px) {
+    .journal-index { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .journal-index > span { display: none; }
+    .journal-index a { gap: 8px; }
+    .journal .fa-chapter__inner { align-items: start; }
+    .journal-pair { grid-template-columns: minmax(0, 1fr); }
+    .journal-shades { grid-area: auto; padding: 0; }
+    .journal-traits dl { grid-template-columns: 1fr; }
+}
+@media (max-width: 800px) {
+    .journal { --index-height: 64px; }
+    .journal .journal-cover, .journal .fa-chapter:nth-of-type(n) .fa-chapter__inner { grid-template-columns: minmax(0, 1fr); }
+    .journal[data-view="crafts"] .journal-cover-image, .journal .fa-chapter:nth-of-type(even) :is(.journal-pair,.cr-figure) { order: initial; }
+    .journal-cover-image { min-height: min(80vw, 54svh); }
+    .journal-intro { padding-block: 32px; }
+    .journal-intro h1 { margin-top: 14px; }
+    .journal-subtitle, .journal-lead, .journal-turn { margin-top: 12px; }
+    .journal-index { padding-inline: 6px; }
+    .journal-index a { flex-direction: column; text-align: center; gap: 3px; font-size: 13px; line-height: 1.2; }
+    .journal-index i { font-size: 13px; }
+    .journal .fa-chapter { padding-block: 42px; }
+    .journal .stitch-step:nth-of-type(n) { padding-left: calc(var(--gx) + 20px); }
+    .stitch-step:first-of-type::after { top: 47px; }
+    .journal .stitch-step:nth-of-type(n) .cr-figure { position: static; }
+    .journal-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .journal-pair figure:first-child { grid-column: auto; }
+    .journal-shades { grid-column: 1 / -1; margin-top: 12px; }
+    .journal-pair .fa-material__frame { aspect-ratio: 4 / 3; }
+    .journal figcaption { flex-direction: column; gap: 4px; }
+    .journal .journal-facts { grid-template-columns: 1fr; gap: 18px; }
+    .journal .journal-facts > div { display: grid; grid-template-columns: 25% 1fr; align-items: baseline; gap: 12px; }
+    .journal-facts dd { margin: 0; }
+    .journal-traits summary { display: grid; grid-template-columns: 1fr auto; }
+    .journal-traits summary::after { grid-row: 1 / 3; grid-column: 2; }
+    .journal-edit .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 12px; }
+}
+@media (max-width: 440px) {
+    .lang-en .journal-index a { font-size: 12px; }
+    .journal-traits dl div { grid-template-columns: 1fr; gap: 4px; }
+    .journal-edit h2, .journal-next h2 { font-size: 27px; }
+}

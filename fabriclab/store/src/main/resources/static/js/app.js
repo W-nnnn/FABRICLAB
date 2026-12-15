@@ -75,7 +75,7 @@
     if (!href || href.charAt(0) === '#') return;
     if (a.target === '_blank' || a.hasAttribute('download')) return;
     if (!sameOrigin(a.href)) return;
-    if (a.href === location.href || a.href === location.href + '#') return;
+    if (a.href === location.href || a.href === location.href + '#' || (a.hash && a.pathname === location.pathname && a.search === location.search)) return;
     if (reduce || document.startViewTransition) return; /* 原生跨文档转场与手动退出不叠加 */
     e.preventDefault();
     var target = a.href;
@@ -86,7 +86,7 @@
   document.addEventListener('submit', function (e) {
     var f = e.target;
     if (!f || !f.tagName || f.tagName !== 'FORM') return;
-    if (f.hasAttribute('data-pjax')) return; /* 局部刷新表单由账户中心处理 */
+    if (f.hasAttribute('data-pjax') || f.method.toLowerCase() !== 'get' || e.submitter?.hasAttribute('formaction')) return; /* 局部刷新表单由账户中心处理 */
     if (e.defaultPrevented) return; /* 已有脚本阻止（校验失败），不接管 */
     if (reduce || !page || document.startViewTransition) return;
     var action = f.getAttribute('action') || location.href;
@@ -648,45 +648,4 @@
   window.addEventListener('popstate', function () {
     if (samePath(location.href)) load(location.href, 'none', true);
   });
-})();
-
-/* ============================================================ 面料档案章节侧轨 */
-(function () {
-  'use strict';
-  var rail = document.querySelector('.fa-rail');
-  if (!rail) return;
-  var stops = Array.prototype.slice.call(rail.querySelectorAll('.fa-rail__stop'));
-  var chapters = stops.map(function (s) { return document.querySelector(s.getAttribute('href')); })
-                      .filter(Boolean);
-  if (!chapters.length) return;
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* 点击平滑跳章：目标停在双层吸顶头部之下 */
-  stops.forEach(function (s) {
-    s.addEventListener('click', function (e) {
-      var t = document.querySelector(s.getAttribute('href'));
-      if (!t) return;
-      e.preventDefault();
-      var hdr = document.querySelector('.hdw');
-      var off = hdr ? hdr.getBoundingClientRect().height : 0;
-      window.scrollTo({ top: t.getBoundingClientRect().top + window.pageYOffset - off - 16,
-                        behavior: reduce ? 'auto' : 'smooth' });
-    });
-  });
-
-  /* 滚动点亮：视口 35% 高度线压过哪一章的顶端，就点亮哪一刻度 */
-  function paint() {
-    var line = window.innerHeight * 0.35, cur = 0;
-    chapters.forEach(function (c, i) {
-      if (c.getBoundingClientRect().top <= line) cur = i;
-    });
-    stops.forEach(function (s, i) { s.classList.toggle('on', i === cur); });
-  }
-  var ticking = false;
-  window.addEventListener('scroll', function () {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(function () { paint(); ticking = false; });
-  }, { passive: true });
-  paint();
 })();

@@ -1,0 +1,225 @@
+/* 结算、支付和订单共用的交易单据 */
+.ledger {
+    --ledger-rule: 1px solid var(--line);
+    margin: 0 auto;
+    max-width: 1460px;
+    padding: clamp(24px, 3vw, 48px) var(--gx) clamp(60px, 8vw, 120px);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.65;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+.ledger .flash { margin: 16px 0; }
+.ledger-head, .ledger-summary, .ledger-cost, .ledger-method {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+.ledger-head {
+    align-items: end;
+    flex-wrap: wrap;
+    margin: clamp(28px, 4vw, 60px) 0 32px;
+    border-bottom: var(--ledger-rule);
+    padding-bottom: 28px;
+    gap: 24px;
+}
+.ledger h1 {
+    margin: 10px 0 0;
+    font: 400 clamp(32px, 3.5vw, 54px)/1.2 var(--f-song);
+    letter-spacing: .02em;
+}
+.ledger h2 {
+    color: var(--ink);
+    margin: 0;
+    font: 500 15px/1.5 var(--f-body);
+    letter-spacing: .05em;
+}
+.ledger small, .ledger-ref, .ledger-note {
+    color: var(--mute);
+    font-size: 12px;
+    line-height: 1.8;
+}
+.ledger small { display: block; margin-top: 4px; }
+.ledger-ref { text-align: end; }
+.ledger-ref .din { color: var(--ink); font-size: 14px; letter-spacing: .06em; }
+.ledger-note { margin: 18px 0 0; }
+.ledger-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 37%);
+    gap: clamp(36px, 7vw, 120px);
+    align-items: start;
+}
+.ledger-body > section + section {
+    margin-top: 32px;
+    padding-top: 28px;
+    border-top: var(--ledger-rule);
+}
+.ledger-body h2 { margin-bottom: 20px; }
+.ledger-method { align-items: center; }
+.ledger-method > :last-child { text-align: end; }
+.ledger #receiver {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 26px;
+}
+.ledger .field { margin: 0; min-width: 0; }
+.ledger .field:last-child { grid-column: 1 / -1; }
+.ledger .field .lb { display: block; margin: 0; font-size: 13px; }
+.ledger .field input {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 0;
+    color: var(--ink);
+    background: transparent;
+    border: none;
+    border-bottom: var(--ledger-rule);
+    border-radius: 0;
+    font-size: 16px;
+}
+.ledger .field input:focus { border-color: var(--ink); }
+.ledger .field.error input { border-color: var(--rust-ink); }
+.ledger :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* 明细与结算金额 */
+.ledger-slip {
+    padding: clamp(22px, 2.5vw, 40px);
+    background: var(--wall);
+    border-top: 2px solid var(--ink);
+}
+.ledger-summary {
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    list-style: none;
+}
+.ledger-summary::-webkit-details-marker { display: none; }
+.ledger-summary > :first-child { margin-right: auto; font-size: 15px; font-weight: 500; }
+.ledger-summary::after {
+    content: '';
+    width: 9px;
+    height: 9px;
+    flex: none;
+    margin-right: 3px;
+    border-right: 1px solid var(--rust-ink);
+    border-bottom: 1px solid var(--rust-ink);
+    transform: rotate(45deg);
+}
+.ledger-lines[open] .ledger-summary::after { transform: rotate(225deg); }
+.ledger-lines { border-bottom: var(--ledger-rule); margin-bottom: 20px; }
+@media (min-width:901px) and (min-height:760px) {
+    .page[data-view=checkout] .ledger-slip { position: sticky; top: calc(var(--bar) + 16px); }
+    .ledger-lines[open] { max-height: min(32svh, 480px); overflow-y: auto; scrollbar-width: thin; }
+    .ledger-lines summary { position: sticky; top: 0; background: var(--wall); }
+}
+.ledger-line {
+    display: grid;
+    grid-template-columns: 86px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 18px;
+    padding: 16px 0;
+}
+.ledger-line + .ledger-line { border-top: var(--ledger-rule); }
+.ledger-line img { display: block; width: 100%; aspect-ratio: 3/4; object-fit: cover; }
+.ledger-line > .din { text-align: end; }
+.ledger-lines .ledger-line { grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; font-size: 13px; }
+.ledger-cost + .ledger-cost { margin-top: 10px; }
+.ledger-cost.ledger-total { margin-top: 20px; padding-top: 16px; border-top: var(--ledger-rule); }
+.ledger-total .din { font-size: clamp(23px, 2vw, 32px); line-height: 1.25; text-align: end; }
+.ledger-actions { display: grid; gap: 12px; margin-top: 26px; }
+.ledger-actions .btn { width: 100%; min-height: 48px; height: auto; white-space: normal; padding: 14px; }
+.ledger-actions .ledger-note { margin: 0; }
+.ledger-proof { margin-top: 22px; padding-top: 18px; border-top: var(--ledger-rule); }
+
+/* 支付确认 */
+.ledger-payment { max-width: 1420px; }
+.ledger-payment .ledger-layout { align-items:stretch; gap:0; background:var(--paper); }
+.ledger-payment .ledger-bill { background:linear-gradient(90deg,#1b110cab,#24170d6b),url('../images/look/selvedge.webp') center 46%/cover; color:var(--paper); padding:clamp(26px,4vw,72px); display:flex; flex-direction:column; justify-content:space-between; --ledger-rule:1px solid #fff6; }
+.ledger-payment .ledger-bill h2, .ledger-payment .ledger-bill small { color:var(--paper); font-size:14px; }
+.ledger-payment .ledger-bill .ledger-method { flex-wrap:wrap; }
+.ledger-payment .ledger-bill .ledger-method > div { min-width:0; }
+.ledger-payment .ledger-bill .ledger-balance { margin-block:32px; }
+.ledger-payment .ledger-balance .din { font:400 clamp(38px,4.5vw,82px)/1.25 Georgia,serif; }
+.ledger-payment .ledger-slip { display:flex; flex-direction:column; justify-content:center; background:var(--paper); border-top:none; border-left:1px dashed var(--line2); }
+.ledger-payment .ledger-slip .ledger-note { font-size:14px; }
+.ledger-payment .ledger-slip h2 { font:500 22px/1.5 var(--f-song); }
+.ledger-payment .ledger-imprint { display:flex; align-items:center; justify-content:space-between; margin-top:24px; }
+.ledger-payment .ledger-imprint img { width:28px; height:auto; }
+.ledger-payment .ledger-imprint figcaption { font:500 14px/1.5 var(--f-song); }
+@media(max-width:900px){ .ledger-payment .ledger-slip { border-left:0; border-top:1px dashed var(--line2); } }
+@media(max-width:520px){ .ledger-payment .ledger-bill .ledger-balance { margin-block:18px; padding-block:22px; } }
+.ledger-bill { padding: 10px 0 22px; border-bottom: var(--ledger-rule); }
+.ledger-balance { margin: 22px 0; padding: 32px 0; border-block: var(--ledger-rule); }
+.ledger-balance .din { margin-top: 10px; font-size: clamp(38px, 5vw, 76px); line-height: 1.2; letter-spacing: -.035em; }
+
+.ledger-imprint, .ledger-services {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: 24px;
+    margin: clamp(40px, 5vw, 76px) 0 0;
+    border-top: var(--ledger-rule);
+    padding-top: 24px;
+}
+.ledger-imprint { align-items: center; }
+.ledger-imprint img { display: block; width: 100%; height: 128px; object-fit: cover; }
+.ledger-imprint figcaption { grid-column: span 2; font: 400 16px/2 var(--f-song); }
+.ledger-services h2 { margin-bottom: 10px; }
+.ledger-services p { margin: 0; font-size: 13px; line-height: 1.8; color: var(--mute); }
+
+/* 订单进度 */
+.ledger-trail {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.ledger-trail li { position: relative; padding: 24px 12px 0 0; }
+.ledger-trail li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: 5px;
+    left: 0;
+    width: 100%;
+    border-top: var(--ledger-rule);
+}
+.ledger-trail li::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 11px;
+    height: 11px;
+    box-sizing: border-box;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    background: currentColor;
+}
+.ledger-trail .waiting { color: var(--mute); }
+.ledger-trail .waiting::after { background: var(--paper); }
+.ledger-trail .cancelled { color: var(--rust-ink); }
+.ledger-delivery { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 24px; font-size: 13px; }
+.ledger-delivery h2 { margin-bottom: 10px; }
+
+@media (max-width: 900px) {
+    .ledger-layout { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+    .ledger-head { align-items: start; flex-direction: column; }
+    .ledger-ref { text-align: start; }
+}
+@media (max-width: 560px) {
+    .ledger-head { gap: 18px; padding-bottom: 20px; margin-bottom: 24px; }
+    .ledger #receiver, .ledger-delivery, .ledger-services, .ledger-imprint { grid-template-columns: minmax(0, 1fr); }
+    .ledger-imprint figcaption { grid-column: auto; font-size: 14px; }
+    .ledger-line, .ledger-lines .ledger-line { grid-template-columns: 60px minmax(0, 1fr); gap: 4px 14px; }
+    .ledger-line img { grid-row: span 2; }
+    .ledger-line > .din { grid-column: 2; text-align: start; }
+    .ledger-trail { grid-auto-flow: row; }
+    .ledger-trail li { padding: 0 0 18px 24px; }
+    .ledger-trail li:last-child { padding-bottom: 0; }
+    .ledger-trail li:not(:last-child)::before { top: 6px; left: 5px; width: 0; height: 100%; border-top: 0; border-left: var(--ledger-rule); }
+    .ledger-trail li::after { top: 6px; }
+}

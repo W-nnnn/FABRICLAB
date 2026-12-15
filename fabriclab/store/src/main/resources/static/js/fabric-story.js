@@ -1,84 +1,53 @@
-/* FABRICLAB 面料档案 / 工艺说明：滚动入场、章节索引联动、阅读进度、编号视差。
-   脚本失效或系统开启「减少动态效果」时，页面内容全部保持可读。 */
-(function () {
+/* 章节采用原生锚点，保留键盘焦点、地址栏和前进后退。 */
+(() => {
   'use strict';
-  if (window.__flFabric) return;
-  window.__flFabric = 1;
+  const index = document.querySelector('.journal-index');
+  if (!index) return;
+  const links = [...index.querySelectorAll('.fa-index__item')];
+  const chapters = links.map(link => document.getElementById(link.hash.slice(1)));
+  const progress = document.querySelector('.fa-progress');
+  const root = document.documentElement;
 
-  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  var hero = document.querySelector('.fa-hero');
-  if (!hero) return;
-
-  var reveals = Array.prototype.slice.call(document.querySelectorAll('.fa-reveal'));
-  var chapters = Array.prototype.slice.call(document.querySelectorAll('.fa-chapter'));
-  var items = Array.prototype.slice.call(document.querySelectorAll('.fa-index__item, .fa-rail__stop'));
-  var progress = document.querySelector('.fa-progress i');
-
-  /* 脚本确认可用后才把待入场元素隐藏；任何异常路径下内容都是默认可见的 */
-  if (!reduce) document.documentElement.classList.add('fa-anim');
-
-  if (!reduce && 'IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        en.target.classList.add('in');
-        io.unobserve(en.target);
-      });
-    }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
-    reveals.forEach(function (el) { io.observe(el); });
-  } else {
-    reveals.forEach(function (el) { el.classList.add('in'); });
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('in');
+        observer.unobserve(entry.target);
+      }
+    });
+    document.querySelectorAll('.fa-reveal').forEach(el => observer.observe(el));
+    root.classList.add('fa-anim');
   }
 
-  /* 索引点击：原生锚点会瞬间跳，改为平滑滚动；CSS 的 scroll-margin-top 避开双层吸顶头部 */
-  items.forEach(function (a) {
-    a.addEventListener('click', function (e) {
-      var id = a.getAttribute('href');
-      var target = null;
-      try { target = id ? document.querySelector(id) : null; } catch (err) { target = null; }
-      if (!target) return;
-      e.preventDefault();
-      target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-      try { history.replaceState(null, '', id); } catch (err) { /* 无权限时只滚动即可 */ }
-    });
-  });
-
-  var ticking = false;
+  let current = -1;
+  let scheduled = false;
   function update() {
-    ticking = false;
-    var doc = document.documentElement;
-    var max = doc.scrollHeight - window.innerHeight;
-    var y = window.scrollY || window.pageYOffset || 0;
-    if (progress) {
-      progress.style.width = (max > 0 ? Math.max(0, Math.min(100, y / max * 100)) : 0).toFixed(2) + '%';
-    }
-
-    /* 当前章节：取最后一个已越过视口 200px 线的章节，避免下一章刚露头就抢高亮 */
-    var best = 0;
-    chapters.forEach(function (c, i) {
-      if (c.getBoundingClientRect().top <= 200) best = i;
+    scheduled = false;
+    const edge = index.getBoundingClientRect().bottom + 2;
+    let active = 0;
+    chapters.forEach((chapter, i) => {
+      if (chapter.getBoundingClientRect().top <= edge) active = i;
     });
-    items.forEach(function (a, i) { a.classList.toggle('on', i === best); });
-
-    if (!reduce) {
-      var mid = window.innerHeight / 2;
-      chapters.forEach(function (c) {
-        var ghost = c.querySelector('.fa-chapter__ghost');
-        if (!ghost) return;
-        var r = c.getBoundingClientRect();
-        var delta = -(r.top + r.height / 2 - mid) * 0.045;
-        ghost.style.setProperty('--par', Math.max(-60, Math.min(60, delta)).toFixed(1) + 'px');
+    if (active !== current) {
+      current = active;
+      links.forEach((link, i) => {
+        if (i === current) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+        chapters[i].classList.toggle('is-current', i === current);
       });
     }
+    const range = root.scrollHeight - innerHeight;
+    progress.value = range > 0 ? Math.min(1, Math.max(0, scrollY / range)) : 0;
   }
-  function onScroll() {
-    if (ticking) return;
-    ticking = true;
-    window.requestAnimationFrame(update);
+  function requestUpdate() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(update);
   }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
-  window.addEventListener('load', update);
+  addEventListener('scroll', requestUpdate, {passive: true});
+  addEventListener('resize', requestUpdate);
+  addEventListener('load', requestUpdate);
+  document.querySelectorAll('.journal-traits').forEach(el => el.addEventListener('toggle', requestUpdate));
   update();
-
 })();

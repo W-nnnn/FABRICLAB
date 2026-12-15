@@ -5,90 +5,66 @@
     <link rel="icon" type="image/png" th:href="@{/images/mark.png}"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="|#{nav.brand} · #{pay.title}|">FABRICLAB · 支付</title>
-    <link rel="stylesheet" th:href="@{/css/store.css?v=20261215c}"/>
+    <link rel="stylesheet" th:href="@{/css/store.css?v=20261216a}"/>
+    <link rel="stylesheet" th:href="@{/css/ledger.css?v=20261216a}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
 <div class="page" data-view="payment">
-
-    <p class="flash warn" style="margin:20px var(--gx) 0" th:if="${orderError != null}" th:text="${tr.t(orderError)}">提示</p>
-    <p class="flash" style="margin:20px var(--gx) 0" th:if="${orderFlash != null}" th:text="${tr.t(orderFlash)}">提示</p>
-
-    <div class="account-layout">
-        <div class="account-portrait payment-photo">
-            <a style="position:absolute;left:44px;top:40px;display:flex;align-items:center;gap:10px"
-               th:href="@{/main}">
-                <img th:src="@{/images/mark.png}" alt="" style="height:24px"/>
-                <b class="din" style="font-size:13px;letter-spacing:.22em;font-weight:700">FABRICLAB</b>
-            </a>
-            <div style="position:absolute;left:44px;bottom:44px;right:44px;font-size:11.5px;line-height:2;
-                        letter-spacing:.05em;color:var(--paper)"
-                 th:utext="#{pay.quote}">一件衣服的生命，从一块未染的布开始。<br>—— FW26 第七辑手记</div>
-        </div>
-
-        <!-- 右：支付 -->
-        <div class="payment-copy">
+    <th:block th:replace="~{fragments :: header(null)}"></th:block>
+    <main id="main" tabindex="-1" class="ledger ledger-payment">
+        <a class="tlink" data-nav="back" th:href="@{/orders/{id}(id=${view.order.id})}"
+           th:text="#{pay.back}">返回订单详情</a>
+        <div class="ledger-head">
+            <div>
+                <div class="eyebrow" th:text="#{pay.eyebrow}">支付</div>
+                <h1 th:text="#{pay.heading}">确认支付</h1>
+            </div>
             <th:block th:replace="~{fragments :: steps(3)}"></th:block>
-            <div style="display:flex;align-items:baseline">
-                <span class="eyebrow" th:text="#{pay.eyebrow}">支付</span>
-                <span class="tiny" style="margin-left:auto;letter-spacing:.2em" th:text="#{pay.secure}">
-                    安全连接 · 演示站点
-                </span>
-            </div>
-
-            <h1 class="h2" style="margin-top:26px;font-size:36px" th:text="#{pay.heading}">确认支付</h1>
-
-            <div class="din" style="margin-top:20px;font-size:11px;letter-spacing:.16em;color:var(--mute)">
-                <span th:text="#{pay.order}">ORDER</span>
-                <span th:text="${view.order.orderNo}">FL20260101000000000001</span>
-            </div>
-            <div style="margin-top:10px;font-size:11.5px;letter-spacing:.03em;color:var(--faint)"
-                 th:text="${tr.t(view.status.label())}">待支付</div>
-
-            <div style="margin-top:34px;padding-top:28px;border-top:1px solid var(--line)">
-                <div class="tiny" style="letter-spacing:.22em" th:text="#{pay.amount}">应付金额</div>
-                <div class="din statement-total"
-                     th:text="|¥ ${#numbers.formatDecimal(view.order.totalAmount, 1, 2)}|">¥ 0.00</div>
-            </div>
-
-            <div style="margin-top:34px">
-                <div class="tiny" style="letter-spacing:.22em;margin-bottom:12px" th:text="#{pay.method}">支付方式</div>
-                <div style="display:flex;align-items:center;padding:16px 0;border-top:1px solid var(--line);
-                            border-bottom:1px solid var(--line)">
-                    <span style="width:14px;height:14px;border-radius:50%;border:1px solid var(--ink);
-                                 background:var(--ink)"></span>
-                    <span style="margin-left:14px;font-size:12.5px;letter-spacing:.03em"
-                          th:text="#{pay.wechat}">微信支付</span>
-                    <span class="din" style="margin-left:10px;font-size:12px;letter-spacing:.18em;
-                                             color:var(--rust-ink)" th:text="#{pay.sandbox}">演示</span>
+        </div>
+        <p class="flash warn" role="alert" th:if="${orderError != null}" th:text="${tr.t(orderError)}">提示</p>
+        <p class="flash" role="status" th:if="${orderFlash != null}" th:text="${tr.t(orderFlash)}">提示</p>
+        <div class="ledger-layout">
+            <section class="ledger-bill">
+                <div class="ledger-method">
+                    <div>
+                        <h2 th:text="#{pay.order}">ORDER</h2>
+                        <small th:text="${view.order.orderNo}">FL20260101000000000001</small>
+                    </div>
+                    <span th:text="${tr.t(view.status.label())}">待支付</span>
                 </div>
-            </div>
-
-            <div style="margin-top:auto;padding-top:40px">
-                <form th:action="@{/orders/{id}/payment(id=${view.order.id})}" method="post">
-                    <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
-                    <button type="submit" class="btn wide"
-                            th:text="|#{pay.success} · ¥ ${#numbers.formatDecimal(view.order.totalAmount, 1, 2)}|">
-                        确认支付</button>
-                </form>
-                <form th:action="@{/orders/{id}/payment/fail(id=${view.order.id})}" method="post"
-                      style="margin-top:10px">
-                    <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
-                    <button type="submit" class="btn ghost wide" th:text="#{pay.fail}">支付未完成</button>
-                </form>
-
-                <div class="tiny" style="margin-top:20px;line-height:2.1;letter-spacing:.04em"
-                     th:utext="#{pay.notes}">
+                <div class="ledger-balance">
+                    <h2 th:text="#{pay.amount}">应付金额</h2>
+                    <div class="din" th:text="|¥ ${#numbers.formatDecimal(view.order.totalAmount, 1, 2)}|">¥ 0.00</div>
+                </div>
+                <div class="ledger-method">
+                    <h2 th:text="#{pay.method}">支付方式</h2>
+                    <span><span th:text="#{pay.wechat}">微信支付</span> · <span th:text="#{pay.sandbox}">演示</span></span>
+                </div>
+            </section>
+            <aside class="ledger-slip">
+                <h2 th:text="#{pay.secure}">安全连接 · 演示站点</h2>
+                <p class="ledger-note" th:utext="#{pay.notes}">
                     · 本站为品牌演示站点，支付不产生真实扣款<br>
                     · 金额只取订单总额，页面不提交任何金额字段
+                </p>
+                <div class="ledger-actions">
+                    <form th:action="@{/orders/{id}/payment(id=${view.order.id})}" method="post">
+                        <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
+                        <button type="submit" class="btn wide"
+                                th:text="|#{pay.success} · ¥ ${#numbers.formatDecimal(view.order.totalAmount, 1, 2)}|">确认支付</button>
+                    </form>
+                    <form th:action="@{/orders/{id}/payment/fail(id=${view.order.id})}" method="post">
+                        <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
+                        <button type="submit" class="btn ghost wide" th:text="#{pay.fail}">支付未完成</button>
+                    </form>
                 </div>
-                <div style="margin-top:22px">
-                    <a class="tlink mute" data-nav="back" th:href="@{/orders/{id}(id=${view.order.id})}"
-                       th:text="#{pay.back}">返回订单详情</a>
-                </div>
-            </div>
+            </aside>
         </div>
-    </div>
-
+        <figure class="ledger-imprint">
+            <img th:src="@{/images/mark.png}" alt="" loading="lazy"/>
+            <figcaption th:utext="#{pay.quote}">一件衣服的生命，从一块未染的布开始。<br>—— FW26 第七辑手记</figcaption>
+        </figure>
+    </main>
     <th:block th:replace="~{fragments :: footer}"></th:block>
 </div>
 </body>
