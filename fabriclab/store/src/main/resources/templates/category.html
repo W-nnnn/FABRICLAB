@@ -7,6 +7,7 @@
     <title th:text="|#{nav.brand} · #{shop.title}|">FABRICLAB · 成衣与配饰</title>
     <link rel="stylesheet" th:href="@{/css/store.css?v=20261216a}"/>
     <link rel="stylesheet" th:href="@{/css/selection.css?v=20261216a}"/>
+    <link rel="stylesheet" th:href="@{/css/catalogue.css?v=20261216c}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
 <div class="page" data-view="category">
@@ -16,17 +17,41 @@
          th:with="scope=${result.scope()}, line=${scope.selectedLine()}, entry=${scope.entry()},
                   lineId=${line != null ? line.id : null}, type=${scope.selectedType().name()},
                   sort=${query.sort().name()}, orderBy=${sort == 'DEFAULT' ? null : sort},
-                  keyword=${query.keyword()}, pageSize=${query.size()}, page=${result.page}">
-        <header class="directory" id="ch-top">
-            <div class="directory-heading">
-                <div class="crumb">
-                    <a th:href="@{/main}" th:text="#{nav.home}">首页</a> /
-                    <a th:href="@{/category}" th:text="#{nav.shop}">选购</a>
-                    <th:block th:if="${scope.entryIsSecondLevel()}"> /
-                        <a th:href="@{/category(category=${lineId})}" th:text="${tr.t(line.name)}"></a>
-                    </th:block>
-                </div>
-                <h1 class="chero__title" th:text="${entry != null} ? ${tr.t(entry.name)} : #{shop.title}">成衣与配饰</h1>
+                  keyword=${query.keyword()}, pageSize=${query.size()}, page=${result.page},
+                  covers=${ {'lb-04.jpg','lb-02.jpg','lb-10.jpg','lb-07.jpg','lb-03.jpg'} },
+                  captions=${ {'commute','leisure','outdoor','occasion','home'} },
+                  known=${lineId != null and lineId >= 1 and lineId <= 5}">
+        <header class="catalogue-cover" id="ch-top" th:attr="data-line=${lineId}">
+            <div class="catalogue-cover__copy">
+                <div class="catalogue-cover__eyebrow"><span th:text="#{home.eyebrow}">二〇二六秋冬</span><span>FABRICLAB / VII</span></div>
+                <h1 th:text="${entry != null} ? ${tr.t(entry.name)} : #{shop.title}">成衣与配饰</h1>
+                <p th:text="${known} ? ${#messages.msg('line.' + captions[lineId - 1] + '.d')} : #{shop.edition.lead}"></p>
+                <a class="catalogue-cover__link" th:if="${line != null}" th:href="@{/series/{id}(id=${lineId})}" th:text="#{shop.series.story}"></a>
+                <a class="catalogue-cover__link" th:unless="${line != null}" th:href="@{/main#lookbook}" th:text="#{home.lookbook}"></a>
+            </div>
+            <figure class="catalogue-cover__picture">
+                <img th:src="@{|/images/look/${known ? covers[lineId - 1] : 'shore.webp'}|}" alt="" fetchpriority="high"/>
+                <figcaption><span>FW 26</span><span th:text="${line != null} ? ${tr.t(line.name)} : #{home.slogan}"></span></figcaption>
+            </figure>
+        </header>
+        <nav class="catalogue-index" th:aria-label="#{shop.f.category}">
+            <a class="ls catalogue-index__all" th:href="@{/category(keyword=${keyword},sort=${orderBy},size=${pageSize})}"
+               th:classappend="${line == null} ? 'on'" th:attr="aria-current=${line == null ? 'page' : null}">
+                <span class="catalogue-index__number">00</span><span th:text="#{shop.all}">全部单品</span>
+                <span aria-hidden="true">↗</span>
+            </a>
+            <a class="ls" th:each="branch,s : ${lines}" th:with="item=${branch.line()}, idx=${item.id - 1}"
+               th:href="@{/category(category=${item.id},keyword=${keyword},sort=${orderBy},size=${pageSize})}"
+               th:classappend="${lineId == item.id} ? 'on'" th:attr="aria-current=${lineId == item.id ? 'page' : null}">
+                <img th:if="${idx >= 0 and idx < 5}" th:src="@{|/images/look/${covers[idx]}|}" alt="" width="66" height="83"/>
+                <span class="catalogue-index__name"><span class="catalogue-index__number" th:text="${#numbers.formatInteger(s.count,2)}"></span>
+                    <span th:text="${tr.t(item.name)}"></span></span>
+            </a>
+        </nav>
+        <section class="catalogue-browse" id="catalogue-results" aria-labelledby="catalogue-title">
+        <div class="catalogue-tools-head">
+            <div class="catalogue-tools-label">
+                <h2 id="catalogue-title" th:text="#{shop.selection.heading}"></h2>
                 <span class="directory-total din" role="status" th:text="${keyword != null} ? #{shop.search.result(${page.total})} : #{shop.lead(${page.total})}"></span>
             </div>
             <form class="csearch" th:action="@{/category}" method="get" role="search" data-search>
@@ -44,18 +69,11 @@
                 <span class="csearch__state" th:text="#{shop.search.busy}">查找中</span>
                 <button type="submit" class="csearch__go" th:aria-label="#{nav.search}" th:title="#{nav.search}">→</button>
             </form>
-            <nav class="lstrip" th:aria-label="#{shop.f.category}">
-                <a class="ls" th:href="@{/category}" th:classappend="${line == null} ? 'on'"
-                   th:attr="aria-current=${line == null ? 'page' : null}" th:text="#{shop.all}">全部单品</a>
-                <a class="ls" th:each="branch : ${lines}" th:with="item=${branch.line()}"
-                   th:href="@{/category(category=${item.id})}" th:classappend="${lineId == item.id} ? 'on'"
-                   th:attr="aria-current=${lineId == item.id ? 'page' : null}" th:text="${tr.t(item.name)}"></a>
-            </nav>
             <div class="density" role="group" th:aria-label="#{studio.grid}" hidden>
                 <button type="button" data-grid="large" th:title="#{studio.large}" th:aria-label="#{studio.large}" aria-pressed="false"><svg width="18" height="16" viewBox="0 0 18 16" fill="currentColor" aria-hidden="true"><path d="M0 0h8v16H0zM10 0h8v16h-8z"/></svg></button>
                 <button type="button" data-grid="compact" th:title="#{studio.compact}" th:aria-label="#{studio.compact}" aria-pressed="true"><svg width="18" height="16" viewBox="0 0 18 16" fill="currentColor" aria-hidden="true"><path d="M0 0h5v7H0zM6.5 0h5v7h-5zM13 0h5v7h-5zM0 9h5v7H0zM6.5 9h5v7h-5zM13 9h5v7h-5z"/></svg></button>
             </div>
-        </header>
+        </div>
 
         <div class="cattools">
             <nav class="seg" th:aria-label="#{shop.f.type}">
@@ -137,6 +155,7 @@
                    th:href="@{/category(category=${query.categoryId()},productType=${query.productTypeParam()},keyword=${keyword},sort=${orderBy},size=${pageSize},page=${query.page() + 1})}" th:text="#{shop.next}">下一页</a>
             </nav>
         </div>
+        </section>
         <section class="catsvc">
             <div class="catsvc__c" th:each="service : ${ {'ship','return','repair','fit'} }">
                 <div class="t" th:text="${#messages.msg('svc.' + service + '.t')}"></div>
@@ -147,5 +166,6 @@
     </main>
     <th:block th:replace="~{fragments :: footer}"></th:block>
 </div>
+<script defer th:src="@{/js/catalogue.js?v=20261216c}"></script>
 </body>
 </html>

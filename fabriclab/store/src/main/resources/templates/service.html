@@ -5,8 +5,8 @@
     <link rel="icon" type="image/png" th:href="@{/images/mark.png}"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="|#{nav.brand} · #{svc.title}|">FABRICLAB · 客服中心</title>
-    <link rel="stylesheet" th:href="@{/css/store.css?v=20261216b}"/>
-    <link rel="stylesheet" th:href="@{/css/service-desk.css?v=20261216b}"/>
+    <link rel="stylesheet" th:href="@{/css/store.css?v=20261216c}"/>
+    <link rel="stylesheet" th:href="@{/css/service-desk.css?v=20261216c}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
 <div class="page" data-view="service">
@@ -127,7 +127,7 @@
                 </div>
             </aside>
 
-            <section class="svc-main" id="conversation">
+            <section class="svc-main" id="conversation" tabindex="-1">
                 <!-- 发起咨询：只在 ?ask=1 时出现 -->
                 <div class="compose" th:if="${asking}">
                     <div class="svc-main__head">
@@ -182,15 +182,21 @@
                 <!-- 对话：默认展示最近一条，或用 ?thread=id 指定 -->
                 <div th:unless="${asking}">
                     <div class="svc-conv" th:if="${view != null}">
-                        <div class="svc-main__head">
+                        <header class="svc-main__head care-thread-head">
                             <div class="care-thread-title">
                                 <p class="care-kicker" th:text="#{svc.detailEyebrow}"></p>
                                 <h2 id="care-thread-title" th:text="${view.thread.subject}">咨询主题</h2>
-                                <p class="svc-meta"><span th:text="#{__${view.categoryKey}__}">尺码版型</span><span th:text="${view.thread.threadNo}">FL-S202611150001</span></p>
+                                <p class="svc-meta" th:text="#{__${view.categoryKey}__}">尺码版型</p>
                             </div>
-                            <span class="svc-st" th:classappend="|svc-st--${#strings.toLowerCase(view.thread.status)}|"
-                                  th:text="#{__${view.statusKey}__}">待回复</span>
-                        </div>
+                            <div class="care-thread-state">
+                                <span class="svc-st" th:classappend="|svc-st--${#strings.toLowerCase(view.thread.status)}|"
+                                      th:text="#{__${view.statusKey}__}">待回复</span>
+                                <dl class="care-thread-time">
+                                    <dt th:text="#{svc.meta.created}">发起时间</dt>
+                                    <dd th:text="${view.createdText}">2026.11.15 20:10</dd>
+                                </dl>
+                            </div>
+                        </header>
 
                         <div class="svc-thread" tabindex="0" role="region" aria-labelledby="care-thread-title">
                             <article class="care-message" th:each="m : ${view.messages}"
@@ -212,6 +218,7 @@
                             <form id="care-reply-form" th:action="@{/service/threads/{id}/reply(id=${view.thread.id})}" method="post">
                                 <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
                                 <label class="svc-f__lb" for="reply" th:text="#{svc.replyPh}"></label>
+                                <p class="reply-hint" id="care-reply-note" th:text="#{svc.replyNote}"></p>
                                 <textarea id="reply" name="body" rows="3" maxlength="1000" required aria-describedby="care-reply-note"
                                           th:placeholder="#{svc.f.bodyPh}"></textarea>
                             </form>
@@ -220,10 +227,9 @@
                                     <span th:text="#{svc.replySend}">发送消息</span>
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-7-7 17-3-7zM11 14l5-5"/></svg>
                                 </button>
-                                <span class="reply-hint" id="care-reply-note" th:text="#{svc.replyNote}"></span>
                                 <form class="care-close" method="post" th:action="@{/service/threads/{id}/close(id=${view.thread.id})}">
                                     <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
-                                    <button type="submit" class="btn ghost sm" th:text="#{svc.close}"></button>
+                                    <button type="submit" class="tlink mute plain" th:text="#{svc.close}"></button>
                                 </form>
                             </div>
                         </div>
@@ -249,7 +255,6 @@
                     <h2 th:text="#{svc.desk.enquiryInfo}"></h2>
                     <dl>
                         <div><dt th:text="#{svc.meta.no}"></dt><dd th:text="${view.thread.threadNo}"></dd></div>
-                        <div><dt th:text="#{svc.meta.created}"></dt><dd th:text="${view.createdText}"></dd></div>
                     </dl>
                     <p class="care-reference__related" th:if="${view.thread.relatedSku != null}" th:text="#{svc.relSku(${view.thread.relatedSku})}"></p>
                     <p class="care-reference__related" th:if="${view.thread.relatedOrderNo != null}"><a th:href="@{/orders(orderNo=${view.thread.relatedOrderNo})}" th:text="#{svc.relOrder(${view.thread.relatedOrderNo})}"></a></p>
