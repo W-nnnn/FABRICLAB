@@ -41,6 +41,14 @@ class StorefrontJourneyIntegrationTest {
         assertTrue(body.contains("lang=\"" + lang), name);
         assertEquals(1, body.split("/js/atelier\\.js", -1).length - 1, name);
         assertFalse(body.contains(" style=\""), name + " should use its own stylesheet");
+        if (Boolean.getBoolean("fl.proof")) {
+            var output = java.nio.file.Path.of("target", "proof", lang);
+            java.nio.file.Files.createDirectories(output);
+            var snapshot = body.replaceAll("(?is)<input[^>]*name=\"_csrf\"[^>]*>", "")
+                    .replaceAll("edition_[a-z0-9-]{12}", lang.equals("en") ? "Lin" : "林晓")
+                    .replace("13800000000", "138****0000");
+            java.nio.file.Files.writeString(output.resolve(name + ".html"), snapshot);
+        }
         return body;
     }
 
@@ -63,6 +71,17 @@ class StorefrontJourneyIntegrationTest {
         assertTrue(member.contains("pane-profile") && member.contains("pane-settings"));
         assertTrue(render("/cart", "cart", lang, session).contains("class=\"empty\""));
         render("/service?ask=1", "service", lang, session);
+        String enquiry = web.perform(post("/service/threads").session(session).param("_csrf", csrf.token(session))
+                        .param("category", "FABRIC").param("sku", "FL-LS-01")
+                        .param("subject", lang.equals("en") ? "Washed linen care" : "水洗亚麻怎么护理？")
+                        .param("body", lang.equals("en") ? "Can I wash it by hand?" : "这件衬衫可以手洗吗？"))
+                .andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
+        assertNotNull(enquiry);
+        assertTrue(enquiry.matches("/service\\?thread=[0-9]+"));
+        String thread = enquiry.substring(enquiry.indexOf('=') + 1);
+        String dialogue = render(enquiry, "service", lang, session);
+        assertTrue(dialogue.contains("/service/threads/" + thread + "/reply"));
+        assertTrue(dialogue.contains("/service/threads/" + thread + "/close"));
         Long id = db.queryForObject("SELECT MIN(id) FROM product WHERE status='ON_SALE' AND stock > 1", Long.class);
         assertNotNull(id);
         web.perform(post("/cart/add").session(session).param("_csrf", csrf.token(session))

@@ -7,6 +7,7 @@
     <title th:text="|#{nav.brand} · ${tr.t(view.product().name)}|">FABRICLAB · 商品详情</title>
     <link rel="stylesheet" th:href="@{/css/store.css?v=20261216a}"/>
     <link rel="stylesheet" th:href="@{/css/selection.css?v=20261216a}"/>
+    <link rel="stylesheet" th:href="@{/css/piece.css?v=20261216b}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
 <div class="page" data-view="product">
@@ -14,12 +15,18 @@
     <main id="main" class="dossier" tabindex="-1"
           th:with="piece=${view.product()}, gallery=${view.gallery()}, sold=${view.soldOut()},
                    pieceName=${tr.t(piece.name)}, lineName=${tr.t(view.line().name)}, categoryName=${tr.t(view.second().name)}">
-        <nav class="crumb">
-            <a th:href="@{/main}" th:text="#{nav.home}">首页</a> /
-            <a th:href="@{/category(category=${view.line().id})}" th:text="${lineName}"></a> /
-            <a th:href="@{/category(category=${view.second().id})}" th:text="${categoryName}"></a> /
-            <span th:text="${pieceName}"></span>
-        </nav>
+        <div class="piece-top">
+            <nav class="crumb">
+                <a th:href="@{/main}" th:text="#{nav.home}">首页</a> <span aria-hidden="true">/</span>
+                <a th:href="@{/category(category=${view.line().id})}" th:text="${lineName}"></a> <span aria-hidden="true">/</span>
+                <a th:href="@{/category(category=${view.second().id})}" th:text="${categoryName}"></a> <span aria-hidden="true">/</span>
+                <span aria-current="page" th:text="${pieceName}"></span>
+            </nav>
+            <a class="piece-jump" href="#piece-purchase" th:unless="${sold}">
+                <span th:text="#{product.purchase.jump}">前往选购</span>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M8 2v11M3.5 8.5 8 13l4.5-4.5"/></svg>
+            </a>
+        </div>
         <p class="flash warn" role="alert" th:if="${cartError != null}" th:text="${cartError}"></p>
         <p class="flash" role="status" th:if="${cartError == null and cartAdded != null}">
             <span th:text="|#{product.added} ${cartAdded}|"></span>
@@ -28,137 +35,171 @@
 
         <article class="piece-layout">
             <figure class="piece-plate" data-gallery>
-                <div class="gstage">
-                    <img th:each="image, i : ${gallery}" th:classappend="${i.first} ? 'on'"
-                         th:src="@{|/${image.path()}|}" th:alt="${#strings.isEmpty(image.alt()) ? pieceName : tr.t(image.alt())}"
-                         th:loading="${i.first} ? 'eager' : 'lazy'" th:attr="fetchpriority=${i.first} ? 'high' : 'low'"/>
-                    <span class="tag sold" th:if="${sold}" th:text="#{product.soldout}">售罄</span>
-                    <button type="button" class="inspect-trigger" th:aria-label="#{product.enlarge}" th:title="#{product.enlarge}" hidden>
-                        <svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" fill="none" aria-hidden="true"><path d="M1 10h18M10 1v18"/></svg>
-                        <span th:text="#{studio.zoom}">查看原图</span>
-                    </button>
-                    <button type="button" class="garrow prev" th:if="${gallery.size() > 1}" th:aria-label="#{product.prev.img}">
-                        <svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M7 1L1.5 6.5 7 12"/></svg>
-                    </button>
-                    <button type="button" class="garrow next" th:if="${gallery.size() > 1}" th:aria-label="#{product.next.img}">
-                        <svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 1l5.5 5.5L1 12"/></svg>
-                    </button>
+                <figcaption>
+                    <div class="piece-plate-mark">
+                        <span class="din" th:text="${piece.sku}">FL-CM-01</span>
+                        <span class="piece-plate-note" th:if="${gallery.size() == 1}" th:text="#{product.album.fallback}"></span>
+                    </div>
+                    <span class="din gcount" aria-live="polite" th:text="|01 / ${#numbers.formatInteger(gallery.size(), 2)}|">01 / 04</span>
+                </figcaption>
+                <div class="piece-mat">
+                    <div class="gstage">
+                        <img th:each="image, i : ${gallery}" th:classappend="${i.first} ? 'on'"
+                             th:src="@{|/${image.path()}|}" th:alt="${#strings.isEmpty(image.alt()) ? pieceName : tr.t(image.alt())}"
+                             th:loading="${i.first} ? 'eager' : 'lazy'" th:attr="fetchpriority=${i.first} ? 'high' : 'low', aria-hidden=${!i.first}"/>
+                        <span class="tag sold" th:if="${sold}" th:text="#{product.soldout}">售罄</span>
+                        <button type="button" class="garrow prev" th:if="${gallery.size() > 1}" th:aria-label="#{product.prev.img}">
+                            <svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M7 1L1.5 6.5 7 12"/></svg>
+                        </button>
+                        <button type="button" class="garrow next" th:if="${gallery.size() > 1}" th:aria-label="#{product.next.img}">
+                            <svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 1l5.5 5.5L1 12"/></svg>
+                        </button>
+                        <button type="button" class="inspect-trigger" th:aria-label="#{studio.zoom}" th:title="#{product.enlarge}" hidden>
+                            <svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.3" fill="none" aria-hidden="true"><path d="M7 2H2v5m11-5h5v5M2 13v5h5m11-5v5h-5M7 10h6m-3-3v6"/></svg>
+                            <span th:text="#{studio.zoom}">查看原图</span>
+                        </button>
+                    </div>
                 </div>
                 <div class="piece-frames" th:if="${gallery.size() > 1}">
                     <button type="button" class="gthumb" th:each="image, i : ${gallery}"
-                            th:classappend="${i.first} ? 'on'" th:aria-label="|#{product.view.aria} ${i.count}|">
+                            th:classappend="${i.first} ? 'on'" th:aria-label="|#{product.view.aria} ${i.count}|" th:attr="aria-pressed=${i.first}">
                         <img th:src="@{|/${image.path()}|}" alt="" loading="lazy"/>
+                        <span class="din" aria-hidden="true" th:text="${#numbers.formatInteger(i.count, 2)}"></span>
                     </button>
                 </div>
-                <figcaption>
-                    <span class="din gcount" aria-live="polite" th:text="|01 / ${#numbers.formatInteger(gallery.size(), 2)}|">01 / 04</span>
-                    <span th:if="${gallery.size() == 1}" th:text="#{product.album.fallback}"></span>
-                    <span class="din" th:text="${piece.sku}"></span>
-                </figcaption>
             </figure>
             <dialog class="loupe" th:aria-label="#{studio.zoom}">
                 <div class="loupe__surface"><img alt=""/></div>
                 <button type="button" class="loupe__close" th:aria-label="#{studio.close}">×</button>
                 <div class="loupe__tools">
                     <button type="button" data-move="-1" th:aria-label="#{product.prev.img}">←</button>
-                    <button type="button" data-zoom th:text="#{studio.zoom}"></button>
+                    <button type="button" data-zoom th:aria-label="#{product.enlarge}" th:text="#{studio.zoom}"></button>
                     <button type="button" data-move="1" th:aria-label="#{product.next.img}">→</button>
                 </div>
             </dialog>
-            <section class="piece-info">
+            <section class="piece-info" aria-labelledby="piece-title">
                 <header class="piece-heading">
-                    <a class="tiny" th:href="@{/series/{id}(id=${view.line().id})}" th:text="${lineName}"></a>
-                    <span class="tiny din" th:text="${piece.sku}"></span>
+                    <a class="eyebrow" th:href="@{/series/{id}(id=${view.line().id})}" th:text="${lineName}"></a>
+                    <span class="piece-sku"><span th:text="#{product.spec.sku}">款号</span><span class="din" th:text="${piece.sku}"></span></span>
                 </header>
-                <h1 class="h2" th:text="${pieceName}">商品名称</h1>
-                <div class="piece-price">
-                    <span class="din" th:text="|¥ ${#numbers.formatDecimal(piece.price, 1, 2)}|">¥ 0.00</span>
-                    <span class="tiny" th:text="#{product.tax}">含税</span>
-                    <span class="piece-stock" th:unless="${sold}" th:text="|#{product.in.stock} · ${piece.stock} #{product.stock.unit}|">现货</span>
-                    <span class="piece-stock is-sold" th:if="${sold}" th:text="#{product.soldout}">售罄</span>
-                </div>
+                <h1 class="h2" id="piece-title" th:text="${pieceName}">商品名称</h1>
                 <p class="lead piece-summary" th:if="${!#strings.isEmpty(piece.summary)}" th:text="${tr.copy(piece.summary)}"></p>
-                <div class="piece-sizing">
-                    <dl>
-                        <dt th:text="#{fit.size}">尺码</dt><dd th:text="#{fit.size.v}">均码</dd>
-                        <dt th:text="#{fit.fit}">版型</dt><dd th:text="${tr.copy(fitShape)}"></dd>
-                    </dl>
-                    <a class="tlink mute" href="#measurements" th:text="#{fit.title}">版型与尺寸</a>
-                </div>
-                <p class="tiny piece-spec" th:text="#{product.single.spec}"></p>
-                <p class="piece-unavailable" role="status" th:if="${sold}" th:text="#{product.soldout.note}">该商品暂时无法购买</p>
-                <form class="piece-purchase" th:action="@{/cart/add}" method="post">
-                    <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
-                    <input type="hidden" name="productId" th:value="${piece.id}"/>
-                    <span class="qbox lg" data-qty>
-                        <button type="button" data-minus th:aria-label="#{cart.qty.minus}" th:disabled="${sold}">−</button>
-                        <input type="number" name="quantity" value="1" min="1" max="99" step="1" required
-                               th:disabled="${sold}" th:aria-label="#{cart.qty.aria}"/>
-                        <button type="button" data-plus th:aria-label="#{cart.qty.plus}" th:disabled="${sold}">+</button>
-                    </span>
-                    <button type="submit" class="btn" th:disabled="${sold}" th:text="${sold} ? #{product.soldout} : #{product.add.bag}">加入购物袋</button>
-                </form>
-                <div class="piece-links">
-                    <a class="tlink rust" th:href="@{/service(ask=1,sku=${piece.sku},category='SIZING')}" th:text="#{svc.askAboutStyle}"></a>
-                    <a class="tlink" th:href="@{/cart}" th:text="#{product.view.bag}">查看购物袋</a>
-                </div>
-                <details class="fit-sheet" open>
-                    <summary th:text="#{fit.title}">版型与尺寸</summary>
-                    <dl id="measurements" class="piece-dimensions">
-                        <div th:each="row : ${fit}">
-                            <dt th:text="${#messages.msg(row.labelKey())}"></dt><dd th:text="${row.value()}"></dd>
+                <div class="piece-order" id="piece-purchase" tabindex="-1">
+                    <div class="piece-price">
+                        <div class="piece-amount">
+                            <span class="din" th:text="|¥ ${#numbers.formatDecimal(piece.price, 1, 2)}|">¥ 0.00</span>
+                            <span class="tiny" th:text="#{product.tax}">含税</span>
                         </div>
-                        <div th:if="${#lists.isEmpty(fit)}">
-                            <dt th:text="#{fit.size}">尺码</dt><dd th:text="#{fit.size.v}">均码</dd>
-                        </div>
-                    </dl>
-                    <p class="tiny" th:if="${!#lists.isEmpty(fit)}" th:text="#{fit.note}"></p>
-                </details>
-                <details class="fit-sheet">
-                    <summary th:text="#{studio.details}">查看详情</summary>
-                    <dl>
-                        <dt th:text="#{product.spec.sku}">款号</dt><dd th:text="${piece.sku}"></dd>
-                        <dt th:text="#{product.spec.line}">系列</dt><dd th:text="|${lineName} / ${categoryName}|"></dd>
-                        <dt th:text="#{product.spec.stock}">库存</dt><dd th:text="|${piece.stock} #{product.stock.unit}|"></dd>
-                        <dt th:text="#{product.spec.price}">价格</dt><dd th:text="|¥ ${#numbers.formatDecimal(piece.price, 1, 2)} #{product.tax}|"></dd>
-                    </dl>
-                </details>
-                <div class="piece-services">
-                    <span th:text="#{product.svc.ship}"></span><span th:text="#{product.svc.return}"></span>
-                    <span th:text="#{product.svc.repair}"></span><span th:text="#{product.svc.fit}"></span>
-                </div>
-            </section>
-        </article>
-        <section class="piece-story">
-            <div class="piece-notes">
-                <div class="eyebrow" th:text="#{product.tab.story}">单品细节</div>
-                <h2 class="h2" th:text="#{product.story.title}">面料与工艺</h2>
-                <div class="lead fabric-info" th:if="${!view.descriptionLines().isEmpty()}">
-                    <p th:each="paragraph : ${view.descriptionLines()}" th:text="${tr.copy(paragraph)}"></p>
-                </div>
-                <a class="tlink mute" th:href="@{/crafts}" th:text="#{crafts.more}"></a>
-                <div class="craft">
-                    <div class="c" th:each="n : ${#numbers.sequence(1,4)}">
-                        <span class="zi" th:text="${#messages.msg('home.craft' + n + '.t')}"></span>
-                        <span class="d" th:text="${#messages.msg('home.craft' + n + '.d')}"></span>
+                        <span class="piece-stock" th:unless="${sold}" th:text="|#{product.in.stock} · ${piece.stock} #{product.stock.unit}|">现货</span>
+                        <span class="piece-stock is-sold" th:if="${sold}" th:text="#{product.soldout}">售罄</span>
+                    </div>
+                    <div class="piece-sizing">
+                        <dl>
+                            <div><dt th:text="#{fit.size}">尺码</dt><dd th:text="#{fit.size.v}">均码</dd></div>
+                            <div><dt th:text="#{fit.fit}">版型</dt><dd th:text="${tr.copy(fitShape)}"></dd></div>
+                        </dl>
+                        <a class="tlink mute" href="#measurements">
+                            <span th:text="#{fit.title}">版型与尺寸</span>
+                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M8 2v11M3.5 8.5 8 13l4.5-4.5"/></svg>
+                        </a>
+                    </div>
+                    <p class="tiny piece-spec" th:text="#{product.single.spec}"></p>
+                    <p class="piece-unavailable" role="status" th:if="${sold}" th:text="#{product.soldout.note}">该商品暂时无法购买</p>
+                    <form class="piece-purchase" th:action="@{/cart/add}" method="post">
+                        <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
+                        <input type="hidden" name="productId" th:value="${piece.id}"/>
+                        <span class="qbox lg" data-qty>
+                            <button type="button" data-minus th:aria-label="#{cart.qty.minus}" th:disabled="${sold}">−</button>
+                            <input type="number" name="quantity" value="1" min="1" max="99" step="1" required
+                                   th:disabled="${sold}" th:aria-label="#{cart.qty.aria}"/>
+                            <button type="button" data-plus th:aria-label="#{cart.qty.plus}" th:disabled="${sold}">+</button>
+                        </span>
+                        <button type="submit" class="btn" th:disabled="${sold}">
+                            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M3.5 6.5h13l1 11h-15l1-11ZM7 8V5a3 3 0 0 1 6 0v3"/></svg>
+                            <span th:text="${sold} ? #{product.soldout} : #{product.add.bag}">加入购物袋</span>
+                        </button>
+                    </form>
+                    <div class="piece-links">
+                        <a class="tlink rust" th:href="@{/service(ask=1,sku=${piece.sku},category='SIZING')}" th:text="#{svc.askAboutStyle}"></a>
+                        <a class="tlink" th:href="@{/cart}" th:text="#{product.view.bag}">查看购物袋</a>
                     </div>
                 </div>
-                <h3 class="h3" th:text="#{care.title}">洗护建议</h3>
-                <p class="lead" th:text="${#messages.msg(careKey)}"></p>
-                <a class="tlink mute" th:href="@{/fabrics}" th:text="#{fabrics.more}"></a>
-            </div>
-            <div class="sgrid" th:if="${gallery.size() > 1}">
-                <button type="button" th:each="image, i : ${gallery}" th:attr="data-jump=${i.index}" th:aria-label="|#{product.view.aria} ${i.count}|">
-                    <img th:src="@{|/${image.path()}|}" th:alt="${#strings.isEmpty(image.alt()) ? pieceName : tr.t(image.alt())}" loading="lazy"/>
-                    <span class="ix" th:text="${#numbers.formatInteger(i.count, 2)}"></span>
-                </button>
+                <div class="piece-records">
+                    <details class="fit-sheet" open>
+                        <summary th:text="#{fit.title}">版型与尺寸</summary>
+                        <dl id="measurements" class="piece-dimensions">
+                            <div th:each="row : ${fit}">
+                                <dt th:text="${#messages.msg(row.labelKey())}"></dt><dd th:text="${row.value()}"></dd>
+                            </div>
+                            <div th:if="${#lists.isEmpty(fit)}">
+                                <dt th:text="#{fit.size}">尺码</dt><dd th:text="#{fit.size.v}">均码</dd>
+                            </div>
+                        </dl>
+                        <p class="tiny" th:if="${!#lists.isEmpty(fit)}" th:text="#{fit.note}"></p>
+                    </details>
+                    <details class="fit-sheet">
+                        <summary th:text="#{studio.details}">查看款式档案</summary>
+                        <dl>
+                            <dt th:text="#{product.spec.sku}">款号</dt><dd th:text="${piece.sku}"></dd>
+                            <dt th:text="#{product.spec.line}">系列</dt><dd th:text="|${lineName} / ${categoryName}|"></dd>
+                            <dt th:text="#{product.spec.stock}">库存</dt><dd th:text="|${piece.stock} #{product.stock.unit}|"></dd>
+                            <dt th:text="#{product.spec.price}">价格</dt><dd th:text="|¥ ${#numbers.formatDecimal(piece.price, 1, 2)} #{product.tax}|"></dd>
+                        </dl>
+                    </details>
+                </div>
+                <ul class="piece-services">
+                    <li th:text="#{product.svc.ship}"></li><li th:text="#{product.svc.return}"></li>
+                    <li th:text="#{product.svc.repair}"></li><li th:text="#{product.svc.fit}"></li>
+                </ul>
+            </section>
+        </article>
+        <section class="piece-story" aria-labelledby="piece-story-title">
+            <header class="piece-chapter">
+                <div>
+                    <div class="eyebrow" th:text="#{product.tab.story}">单品细节</div>
+                    <h2 class="h2" id="piece-story-title" th:text="#{product.story.title}">面料与工艺</h2>
+                </div>
+                <span class="din" th:text="${piece.sku}"></span>
+            </header>
+            <div class="piece-story-body">
+                <div class="piece-notes">
+                    <div class="lead fabric-info" th:if="${!view.descriptionLines().isEmpty()}">
+                        <p th:each="paragraph : ${view.descriptionLines()}" th:text="${tr.copy(paragraph)}"></p>
+                    </div>
+                    <div class="craft">
+                        <div class="c" th:each="n : ${#numbers.sequence(1,4)}">
+                            <span class="zi" th:text="${#messages.msg('home.craft' + n + '.t')}"></span>
+                            <span class="d" th:text="${#messages.msg('home.craft' + n + '.d')}"></span>
+                        </div>
+                    </div>
+                    <a class="tlink mute" th:href="@{/crafts}" th:text="#{crafts.more}"></a>
+                    <div class="piece-care">
+                        <h3 class="h3">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="m2 5 2.2 11h11.6L18 5M2.7 8.6c1.5 0 1.5-1.2 3.1-1.2 1.5 0 1.5 1.2 3.1 1.2 1.5 0 1.5-1.2 3.1-1.2 1.5 0 1.5 1.2 3.1 1.2h2.2"/></svg>
+                            <span th:text="#{care.title}">洗护建议</span>
+                        </h3>
+                        <p class="lead" th:text="${#messages.msg(careKey)}"></p>
+                        <a class="tlink mute" th:href="@{/fabrics}" th:text="#{fabrics.more}"></a>
+                    </div>
+                </div>
+                <div class="sgrid" th:if="${gallery.size() > 1}">
+                    <button type="button" th:each="image, i : ${gallery}" th:unless="${i.first}"
+                            th:classappend="${i.index == 2} ? 'piece-detail-primary'"
+                            th:with="viewLabel=${#strings.isEmpty(image.alt()) ? '' : ' · ' + tr.t(image.alt())}"
+                            th:attr="data-jump=${i.index}"
+                            th:aria-label="|#{product.view.aria} ${i.count}${viewLabel}|">
+                        <img th:src="@{|/${image.path()}|}" alt="" loading="lazy"/>
+                        <span class="ix" aria-hidden="true" th:text="${#numbers.formatInteger(i.count, 2)}"></span>
+                        <svg class="piece-return" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M8 14V3M3.5 7.5 8 3l4.5 4.5"/></svg>
+                    </button>
+                </div>
             </div>
         </section>
-        <section class="piece-related" th:if="${!#lists.isEmpty(related)}">
-            <div class="ptitle">
+        <section class="piece-related" th:if="${!#lists.isEmpty(related)}" aria-labelledby="piece-related-title">
+            <div class="ptitle piece-chapter">
                 <div>
                     <div class="eyebrow" th:text="${categoryName}"></div>
-                    <h2 class="h2" th:text="#{related.title}">同系列搭配</h2>
+                    <h2 class="h2" id="piece-related-title" th:text="#{related.title}">同系列搭配</h2>
                 </div>
                 <a class="tlink mute" th:href="@{/category(category=${view.second().id})}" th:text="#{related.more}"></a>
             </div>
@@ -169,7 +210,8 @@
             </div>
         </section>
         <div class="svc">
-            <div class="c" th:each="service : ${ {'ship','return','repair','fit'} }">
+            <div class="c" th:each="service, i : ${ {'ship','return','repair','fit'} }">
+                <span class="no" aria-hidden="true" th:text="${#numbers.formatInteger(i.count, 2)}"></span>
                 <div class="t" th:text="${#messages.msg('svc.' + service + '.t')}"></div>
                 <div class="d" th:utext="${#messages.msg('svc.' + service + '.d')}"></div>
             </div>

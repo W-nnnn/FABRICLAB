@@ -6,16 +6,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="|#{nav.brand} · #{cart.title}|">FABRICLAB · 购物袋</title>
     <link rel="stylesheet" th:href="@{/css/store.css?v=20261216a}"/>
-    <link rel="stylesheet" th:href="@{/css/concierge.css?v=20261216a}"/>
+    <link rel="stylesheet" th:href="@{/css/bag.css?v=20261216b}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
 <div class="page" data-view="cart">
     <th:block th:replace="~{fragments :: header(null)}"></th:block>
     <main id="main" tabindex="-1" class="bag-book">
         <p class="flash warn" role="alert" th:if="${cartError != null}" th:text="${tr.t(cartError)}"></p>
+        <svg class="bag-symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+            <symbol id="bag-mark" viewBox="0 0 24 24"><path d="M4 7h16l1 14H3L4 7Z M8 10V6a4 4 0 0 1 8 0v4"/></symbol>
+            <symbol id="bag-arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+            <symbol id="bag-parcel" viewBox="0 0 24 24"><path d="m3 7 9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4m-9 4v10m-4-6-2-1"/></symbol>
+            <symbol id="bag-return" viewBox="0 0 24 24"><path d="M5 8h10a5 5 0 0 1 0 10H9M5 8l4-4M5 8l4 4"/></symbol>
+            <symbol id="bag-mend" viewBox="0 0 24 24"><path d="m4 20 12-12c3-3 6-2 3 1l-12 9-3 2zM4 20c-2-2 0-5 3-5m10-7 1-1"/></symbol>
+            <symbol id="bag-bin" viewBox="0 0 24 24"><path d="M5 7h14m-12 0 1 13h8l1-13m-7 0V4h4v3m-3 3v6m2-6v6"/></symbol>
+        </svg>
         <section class="empty" th:if="${view.empty}">
-            <figure><img th:src="@{/images/look/lb-11.jpg}" alt=""/></figure>
+            <figure><img th:src="@{/images/look/lb-11.jpg}" alt=""/><figcaption>FABRICLAB / COLLECTION VII</figcaption></figure>
             <div>
+                <svg class="bag-icon empty-icon" aria-hidden="true"><use href="#bag-mark"/></svg>
                 <p class="edition-label" th:text="#{cart.bag}"></p>
                 <h1 th:text="#{cart.empty.title}"></h1>
                 <p th:text="#{cart.empty.body}"></p>
@@ -25,9 +34,12 @@
         </section>
         <th:block th:unless="${view.empty}">
             <header class="bag-title">
-                <div><p class="edition-label" th:text="#{issue.bag(${view.lines.size()})}"></p>
-                    <h1 th:text="#{cart.bag}"></h1></div>
-                <th:block th:replace="~{fragments :: steps(1)}"></th:block>
+                <div class="bag-title-copy">
+                    <a class="bag-back" th:href="@{/category}" th:text="#{cart.continue}"></a>
+                    <h1 th:text="#{cart.bag}"></h1>
+                    <p th:text="#{issue.bag(${view.lines.size()})}"></p>
+                </div>
+                <div class="bag-title-stage"><span>01 / 03</span><th:block th:replace="~{fragments :: steps(1)}"></th:block></div>
             </header>
             <p class="flash warn" role="alert" th:if="${view.hasInvalid}" th:text="#{cart.invalid}"></p>
             <div class="cart-layout">
@@ -39,7 +51,7 @@
                                  th:alt="${tr.t(line.name)}" th:loading="${s.first ? 'eager' : 'lazy'}"/>
                         </a>
                         <div class="bag-info">
-                            <p class="bag-ref" th:text="${line.sku}"></p>
+                            <p class="bag-ref"><span th:text="${#numbers.formatInteger(s.count,2)}"></span><span th:text="${line.sku}"></span></p>
                             <h2><a th:href="@{/product(id=${line.productId})}" th:text="${tr.t(line.name)}"></a></h2>
                             <p class="bag-unit" th:text="|#{cart.unit}　¥ ${#numbers.formatDecimal(line.unitPrice, 1, 2)}|"></p>
                             <p class="bag-reason" th:if="${line.unavailable}" th:text="${tr.t(line.reason)}"></p>
@@ -47,7 +59,9 @@
                                 <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
                                 <input type="hidden" name="itemId" th:value="${line.itemId}"/>
                                 <input type="hidden" name="version" th:value="${line.version}"/>
-                                <button type="submit" th:text="#{cart.remove}" th:attr="aria-label=|#{cart.remove} ${label}|"></button>
+                                <button type="submit" th:attr="aria-label=|#{cart.remove} ${label}|">
+                                    <svg class="bag-icon" aria-hidden="true"><use href="#bag-bin"/></svg><span th:text="#{cart.remove}"></span>
+                                </button>
                             </form>
                         </div>
                         <form class="bag-update" th:action="@{/cart/update}" method="post" th:unless="${line.unavailable}">
@@ -63,13 +77,17 @@
                             <button class="bag-save" type="submit" th:text="#{cart.update}"></button>
                         </form>
                         <span class="bag-count" th:if="${line.unavailable}" th:text="|× ${line.quantity}|"></span>
-                        <p class="bag-price" th:text="|¥ ${#numbers.formatDecimal(line.subtotal(), 1, 2)}|"></p>
+                        <div class="bag-price"><span th:text="#{cart.total}"></span>
+                            <strong th:text="|¥ ${#numbers.formatDecimal(line.subtotal(), 1, 2)}|"></strong>
+                        </div>
                     </article>
                     <a class="tlink" data-nav="back" th:href="@{/category}" th:text="#{cart.continue}"></a>
                 </section>
                 <aside class="bag-aside">
                     <div class="bag-invoice">
-                        <h2 th:text="#{checkout.summary}"></h2>
+                        <header class="bag-invoice-title"><svg class="bag-icon" aria-hidden="true"><use href="#bag-mark"/></svg>
+                            <div><small>FABRICLAB</small><h2 th:text="#{checkout.summary}"></h2></div>
+                        </header>
                         <nav th:aria-label="#{issue.snapshot}" class="bag-contact" th:if="${view.lines.size() > 1}">
                             <a th:each="line : ${view.lines}" th:href="|#piece-${line.itemId}|" th:title="${tr.t(line.name)}">
                                 <img th:src="${#strings.isEmpty(line.coverImage) ? '/images/mark.png' : '/' + line.coverImage}" th:alt="${tr.t(line.name)}" loading="lazy"/>
@@ -84,13 +102,18 @@
                         <p class="tax" th:text="#{cart.tax}"></p>
                         <div class="cart-pending" role="status" hidden><p th:text="#{issue.unsaved}"></p>
                             <button type="button" class="tlink" data-reset-bag th:text="#{studio.reset}"></button></div>
-                        <a class="btn wide cart-checkout" th:unless="${view.hasInvalid}" th:href="@{/checkout}" th:text="#{cart.checkout}"></a>
+                        <a class="btn wide cart-checkout" th:unless="${view.hasInvalid}" th:href="@{/checkout}">
+                            <span th:text="#{bag.checkout}"></span><svg class="bag-icon" aria-hidden="true"><use href="#bag-arrow"/></svg>
+                        </a>
                         <button type="button" class="btn wide cart-checkout" th:if="${view.hasInvalid}" disabled th:text="#{cart.checkout}"></button>
                         <p class="bag-guidance" th:text="#{cart.note}"></p>
                     </div>
                     <dl class="bag-terms">
-                        <div th:each="k : ${ {'ship','return','repair'} }"><dt th:text="${#messages.msg('cart.k.' + k)}"></dt>
-                            <dd th:text="${#messages.msg('cart.v.' + k)}"></dd></div>
+                        <div th:each="k,i : ${ {'ship','return','repair'} }" th:with="glyph=${ {'bag-parcel','bag-return','bag-mend'} }">
+                            <svg class="bag-icon" aria-hidden="true"><use th:attr="href=|#${glyph[i.index]}|"/></svg>
+                            <dt th:text="${#messages.msg('cart.k.' + k)}"></dt>
+                            <dd th:text="${#messages.msg('cart.v.' + k)}"></dd>
+                        </div>
                     </dl>
                 </aside>
             </div>

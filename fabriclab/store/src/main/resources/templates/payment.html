@@ -5,65 +5,75 @@
     <link rel="icon" type="image/png" th:href="@{/images/mark.png}"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="|#{nav.brand} · #{pay.title}|">FABRICLAB · 支付</title>
-    <link rel="stylesheet" th:href="@{/css/store.css?v=20261216a}"/>
-    <link rel="stylesheet" th:href="@{/css/ledger.css?v=20261216a}"/>
+    <link rel="stylesheet" th:href="@{/css/store.css?v=20261216b}"/>
+    <link rel="stylesheet" th:href="@{/css/ledger.css?v=20261216b}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
 <div class="page" data-view="payment">
     <th:block th:replace="~{fragments :: header(null)}"></th:block>
     <main id="main" tabindex="-1" class="ledger ledger-payment">
-        <a class="tlink" data-nav="back" th:href="@{/orders/{id}(id=${view.order.id})}"
-           th:text="#{pay.back}">返回订单详情</a>
+        <a class="ledger-back" data-nav="back" th:href="@{/orders/{id}(id=${view.order.id})}">
+            <span aria-hidden="true">←</span> <span th:text="#{pay.back}">返回订单详情</span>
+        </a>
         <div class="ledger-head">
             <div>
-                <div class="eyebrow" th:text="#{pay.eyebrow}">支付</div>
+                <p class="ledger-kicker" th:text="#{pay.eyebrow}">支付</p>
                 <h1 th:text="#{pay.heading}">确认支付</h1>
             </div>
             <th:block th:replace="~{fragments :: steps(3)}"></th:block>
         </div>
         <p class="flash warn" role="alert" th:if="${orderError != null}" th:text="${tr.t(orderError)}">提示</p>
         <p class="flash" role="status" th:if="${orderFlash != null}" th:text="${tr.t(orderFlash)}">提示</p>
-        <div class="ledger-layout">
-            <section class="ledger-bill">
-                <div class="ledger-method">
-                    <div>
-                        <h2 th:text="#{pay.order}">ORDER</h2>
-                        <small th:text="${view.order.orderNo}">FL20260101000000000001</small>
+        <div class="payment-layout">
+            <section class="payment-receipt" aria-labelledby="payment-amount">
+                <figure class="payment-fabric">
+                    <img class="payment-fabric-image" th:src="@{/images/look/selvedge.webp}" alt=""/>
+                    <figcaption>
+                        <span class="payment-mark"><img th:src="@{/images/mark.png}" alt="" width="24" height="28"/></span>
+                        <span><strong th:text="#{nav.brand}">FABRICLAB</strong><small th:utext="#{pay.quote}">未染 · 上海</small></span>
+                    </figcaption>
+                </figure>
+                <div class="payment-receipt-body">
+                    <div class="payment-receipt-top">
+                        <h2 id="payment-amount" th:text="#{pay.amount}">应付金额</h2>
+                        <span class="ledger-pill payment-status" th:text="${tr.t(view.status.label())}">待支付</span>
                     </div>
-                    <span th:text="${tr.t(view.status.label())}">待支付</span>
-                </div>
-                <div class="ledger-balance">
-                    <h2 th:text="#{pay.amount}">应付金额</h2>
-                    <div class="din" th:text="|¥ ${#numbers.formatDecimal(view.order.totalAmount, 1, 2)}|">¥ 0.00</div>
-                </div>
-                <div class="ledger-method">
-                    <h2 th:text="#{pay.method}">支付方式</h2>
-                    <span><span th:text="#{pay.wechat}">微信支付</span> · <span th:text="#{pay.sandbox}">演示</span></span>
+                    <div class="payment-amount din" th:text="|¥ ${#numbers.formatDecimal(view.order.totalAmount, 1, 2)}|">¥ 0.00</div>
+                    <dl class="payment-reference">
+                        <div>
+                            <dt th:text="#{pay.order}">订单号</dt>
+                            <dd class="din" th:text="${view.order.orderNo}">FL20260101000000000001</dd>
+                        </div>
+                        <div>
+                            <dt th:text="#{pay.method}">支付方式</dt>
+                            <dd><span th:text="#{pay.wechat}">微信支付</span> · <span th:text="#{pay.sandbox}">演示</span></dd>
+                        </div>
+                    </dl>
                 </div>
             </section>
-            <aside class="ledger-slip">
-                <h2 th:text="#{pay.secure}">安全连接 · 演示站点</h2>
-                <p class="ledger-note" th:utext="#{pay.notes}">
-                    · 本站为品牌演示站点，支付不产生真实扣款<br>
-                    · 金额只取订单总额，页面不提交任何金额字段
-                </p>
+            <aside class="payment-controls" aria-labelledby="payment-demo-title">
+                <div class="ledger-title">
+                    <svg class="ledger-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c2 2 4 3 7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6c3 0 5-1 7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+                    <h2 id="payment-demo-title" th:text="#{pay.secure}">演示站点 · 不会扣款</h2>
+                </div>
                 <div class="ledger-actions">
                     <form th:action="@{/orders/{id}/payment(id=${view.order.id})}" method="post">
                         <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
-                        <button type="submit" class="btn wide"
-                                th:text="|#{pay.success} · ¥ ${#numbers.formatDecimal(view.order.totalAmount, 1, 2)}|">确认支付</button>
+                        <button type="submit" class="btn ledger-primary">
+                            <span th:text="|#{pay.success} · ¥ ${#numbers.formatDecimal(view.order.totalAmount, 1, 2)}|">确认模拟支付</span><span aria-hidden="true">→</span>
+                        </button>
                     </form>
                     <form th:action="@{/orders/{id}/payment/fail(id=${view.order.id})}" method="post">
                         <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
-                        <button type="submit" class="btn ghost wide" th:text="#{pay.fail}">支付未完成</button>
+                        <button type="submit" class="btn ghost ledger-secondary" th:text="#{pay.fail}">模拟支付未完成</button>
                     </form>
                 </div>
+                <p class="payment-disclosure" th:utext="#{pay.notes}">
+                    本站为品牌演示站点，支付不产生真实扣款。<br>
+                    模拟支付成功后，订单状态变为「待发货」；失败后仍为「待支付」。
+                </p>
             </aside>
         </div>
-        <figure class="ledger-imprint">
-            <img th:src="@{/images/mark.png}" alt="" loading="lazy"/>
-            <figcaption th:utext="#{pay.quote}">一件衣服的生命，从一块未染的布开始。<br>—— FW26 第七辑手记</figcaption>
-        </figure>
     </main>
     <th:block th:replace="~{fragments :: footer}"></th:block>
 </div>

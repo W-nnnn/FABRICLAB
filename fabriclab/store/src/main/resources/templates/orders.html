@@ -6,93 +6,165 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="|#{nav.brand} · #{account.center}|">FABRICLAB · 我的账户</title>
     <link rel="stylesheet" th:href="@{/css/store.css?v=20261216a}"/>
-    <link rel="stylesheet" th:href="@{/css/members.css?v=20261216a}"/>
+    <link rel="stylesheet" th:href="@{/css/members.css?v=20261216b}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
 <div class="page" data-view="orders">
     <th:block th:replace="~{fragments :: header('account')}"></th:block>
     <main id="main" class="member-book" tabindex="-1">
-        <aside class="member-index">
-            <div class="mband" th:if="${currentUser != null}">
-                <p th:text="#{account.eyebrow}">我的账户</p>
-                <h1 th:text="${currentUser.displayName()}"></h1>
+        <svg class="member-symbols" width="0" height="0" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+            <symbol id="member-i-order" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6m-6 4h6m-6 4h3"/></symbol>
+            <symbol id="member-i-bag" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4L5 8zm4 2V6a3 3 0 0 1 6 0v4"/></symbol>
+            <symbol id="member-i-hanger" viewBox="0 0 24 24"><path d="M10.5 6a1.8 1.8 0 1 1 3 1.3c-.8.7-1.5 1.2-1.5 2.7L3.7 15.4A1.4 1.4 0 0 0 4.5 18h15a1.4 1.4 0 0 0 .8-2.6L12 10"/></symbol>
+            <symbol id="member-i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-1a7.5 7.5 0 0 1 15 0v1"/></symbol>
+            <symbol id="member-i-settings" viewBox="0 0 24 24"><path d="M4 6h6m4 0h6M4 12h10m4 0h2M4 18h2m4 0h10"/><circle cx="12" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol>
+            <symbol id="member-i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M6 15a2.5 2.5 0 0 1 5 0m3-5h4m-4 4h4"/></symbol>
+            <symbol id="member-i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></symbol>
+            <symbol id="member-i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></symbol>
+            <symbol id="member-i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+            <symbol id="member-i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+            <symbol id="member-i-lang" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="3.5" ry="8"/><path d="M4 12h16"/></symbol>
+            <symbol id="member-i-care" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 1 8 8H5l1.5-3A8 8 0 0 1 4 12Z M8 11h8m-8 4h5"/></symbol>
+            <symbol id="member-i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+        </svg>
+
+        <section class="member-hero mband" aria-labelledby="member-title">
+            <div class="member-welcome">
+                <p class="member-kicker" th:text="#{account.eyebrow}">我的账户</p>
+                <h1 id="member-title" th:text="#{account.points}">会员中心</h1>
+                <p class="member-intro" th:text="${lang == 'en' ? 'Track your orders, view your profile and manage your account.' : '查看订单进度、个人资料与账户设置。'}">查看订单进度、个人资料与账户设置。</p>
                 <div class="member-totals">
-                    <div class="mstat"><span th:text="#{account.orders}">订单</span><b class="n" th:text="${result.total}">0</b></div>
+                    <div class="mstat">
+                        <svg class="member-icon" aria-hidden="true" focusable="false"><use href="#member-i-order"/></svg>
+                        <span th:text="#{account.orders}">订单</span><b class="n" th:text="${result.total}">0</b>
+                    </div>
                     <a class="mstat" th:href="@{/cart}">
+                        <svg class="member-icon" aria-hidden="true" focusable="false"><use href="#member-i-bag"/></svg>
                         <span th:text="#{account.a2}">购物袋</span><b class="n" th:text="${cartBadge == null ? 0 : cartBadge}">0</b>
                     </a>
                 </div>
             </div>
-            <nav class="anav" th:aria-label="#{account.center}">
-                <a class="an on" data-pane="orders" href="#orders" aria-controls="pane-orders">
-                    <span class="no" aria-hidden="true">01</span><span class="nm" th:text="#{orders.heading}">我的订单</span>
-                </a>
-                <a class="an" data-pane="profile" href="#profile" aria-controls="pane-profile" th:if="${profile != null}">
-                    <span class="no" aria-hidden="true">02</span><span class="nm" th:text="#{account.nav.profile}">个人资料</span>
-                </a>
-                <a class="an" data-pane="settings" href="#settings" aria-controls="pane-settings">
-                    <span class="no" aria-hidden="true">03</span><span class="nm" th:text="#{account.nav.settings}">账户设置</span>
-                </a>
-            </nav>
-        </aside>
+            <div class="member-credential" th:if="${currentUser != null}">
+                <div class="member-card-signature">
+                    <span th:text="#{nav.brand}">FABRICLAB</span>
+                    <svg class="member-icon" aria-hidden="true" focusable="false"><use href="#member-i-card"/></svg>
+                </div>
+                <div class="member-card-name">
+                    <span th:text="#{account.no}">会员</span>
+                    <strong th:text="${currentUser.displayName()}"></strong>
+                </div>
+                <dl class="member-card-record">
+                    <div>
+                        <dt th:text="#{profile.username}">用户名</dt><dd th:text="${currentUser.username()}"></dd>
+                    </div>
+                    <div th:if="${profile != null}">
+                        <dt th:text="#{profile.joined}">注册日期</dt>
+                        <dd><time th:attr="datetime=${#temporals.format(profile.createdAt, 'yyyy-MM-dd')}"
+                                  th:text="${#temporals.format(profile.createdAt, 'yyyy-MM-dd')}"></time></dd>
+                    </div>
+                </dl>
+            </div>
+        </section>
+
+        <nav class="anav member-index" th:aria-label="#{account.center}">
+            <a class="an on" data-pane="orders" href="#orders" aria-controls="pane-orders" aria-current="page">
+                <svg class="member-icon" aria-hidden="true" focusable="false"><use href="#member-i-order"/></svg>
+                <span class="nm" th:text="#{orders.heading}">我的订单</span>
+                <svg class="member-icon member-nav-arrow" aria-hidden="true" focusable="false"><use href="#member-i-arrow"/></svg>
+            </a>
+            <a class="an" data-pane="profile" href="#profile" aria-controls="pane-profile" th:if="${profile != null}">
+                <svg class="member-icon" aria-hidden="true" focusable="false"><use href="#member-i-person"/></svg>
+                <span class="nm" th:text="#{account.nav.profile}">个人资料</span>
+                <svg class="member-icon member-nav-arrow" aria-hidden="true" focusable="false"><use href="#member-i-arrow"/></svg>
+            </a>
+            <a class="an" data-pane="settings" href="#settings" aria-controls="pane-settings">
+                <svg class="member-icon" aria-hidden="true" focusable="false"><use href="#member-i-settings"/></svg>
+                <span class="nm" th:text="#{account.nav.settings}">账户设置</span>
+                <svg class="member-icon member-nav-arrow" aria-hidden="true" focusable="false"><use href="#member-i-arrow"/></svg>
+            </a>
+        </nav>
+
         <div class="member-content">
             <section id="pane-orders" class="apane" aria-labelledby="orders-heading">
                 <div class="member-heading">
                     <h2 id="orders-heading" th:text="#{orders.heading}">我的订单</h2>
-                    <span class="tiny" role="status" th:text="|#{orders.count} ${result.total}|"></span>
+                    <span class="tiny member-count" role="status" th:text="|#{orders.count} ${result.total}|"></span>
                 </div>
                 <div id="opanel">
-                    <nav class="member-filters" th:aria-label="#{orders.heading}">
-                        <a class="ptab" th:attr="aria-current=${query.status() == null ? 'true' : null}"
-                           th:href="@{/orders(orderNo=${query.orderNo()}, size=${query.size()})}" th:text="#{orders.all}">全部</a>
-                        <a class="ptab" th:each="status : ${statuses}" th:attr="aria-current=${query.status() == status ? 'true' : null}"
-                           th:href="@{/orders(status=${status.name()}, orderNo=${query.orderNo()}, size=${query.size()})}"
-                           th:text="${tr.t(status.label())}"></a>
-                    </nav>
-                    <form class="member-search" role="search" th:aria-label="#{orders.no}" th:action="@{/orders}" method="get" data-pjax>
-                        <input type="hidden" name="status" th:value="${query.statusParam()}"/>
-                        <input type="hidden" name="size" th:value="${query.size()}"/>
-                        <div>
-                            <input type="search" name="orderNo" maxlength="40" th:value="${query.orderNo()}"
-                                   th:placeholder="#{orders.search.ph}" th:aria-label="#{orders.no}" aria-describedby="order-hint"/>
-                            <button type="submit" th:text="#{orders.search}">查询</button>
-                        </div>
-                        <p id="order-hint" th:text="#{orders.search.note}">订单号须完全匹配</p>
-                        <a class="pglink" th:if="${query.orderNo() != null or query.status() != null}"
-                           th:href="@{/orders(size=${query.size()})}" th:text="#{shop.clear.all}">清空筛选</a>
-                    </form>
-                    <div class="member-empty" th:if="${result.total == 0}">
-                        <h3 th:if="${query.orderNo() != null}" th:text="#{orders.empty.search}">没有匹配该订单号的订单</h3>
-                        <h3 th:unless="${query.orderNo() != null}" th:text="#{orders.empty.title}">暂无订单</h3>
-                        <p th:if="${query.orderNo() == null and query.status() == null}" th:text="#{orders.empty.body}"></p>
-                        <a class="btn sm" th:href="@{/category}" th:text="#{orders.empty.cta}">去选购</a>
+                    <div class="member-tools">
+                        <nav class="member-filters" th:aria-label="#{orders.heading}">
+                            <a class="ptab" th:attr="aria-current=${query.status() == null ? 'true' : null}"
+                               th:href="@{/orders(orderNo=${query.orderNo()}, size=${query.size()})}" th:text="#{orders.all}">全部</a>
+                            <a class="ptab" th:each="status : ${statuses}" th:attr="aria-current=${query.status() == status ? 'true' : null}"
+                               th:href="@{/orders(status=${status.name()}, orderNo=${query.orderNo()}, size=${query.size()})}"
+                               th:text="${tr.t(status.label())}"></a>
+                        </nav>
+                        <form class="member-search" role="search" th:aria-label="#{orders.no}" th:action="@{/orders}" method="get" data-pjax>
+                            <input type="hidden" name="status" th:value="${query.statusParam()}"/>
+                            <input type="hidden" name="size" th:value="${query.size()}"/>
+                            <div class="member-search-field">
+                                <svg class="member-icon" aria-hidden="true" focusable="false"><use href="#member-i-search"/></svg>
+                                <input type="search" name="orderNo" maxlength="40" th:value="${query.orderNo()}"
+                                       th:placeholder="#{orders.search.ph}" th:aria-label="#{orders.no}" aria-describedby="order-hint"/>
+                                <button type="submit" th:text="#{orders.search}">查询</button>
+                            </div>
+                            <p id="order-hint" th:text="#{orders.search.note}">订单号须完全匹配</p>
+                            <a class="pglink" th:if="${query.orderNo() != null or query.status() != null}"
+                               th:href="@{/orders(size=${query.size()})}" th:text="#{shop.clear.all}">清空筛选</a>
+                        </form>
                     </div>
-                    <article class="member-order" th:each="row : ${rows}">
-                        <header>
-                            <a th:href="@{/orders/{id}(id=${row.order.id})}" th:text="|#{orders.no} ${row.order.orderNo}|"></a>
-                            <time th:attr="datetime=${#temporals.format(row.order.createdAt, 'yyyy-MM-dd HH:mm')}"
-                                  th:text="|#{orders.placed} ${#temporals.format(row.order.createdAt, 'yyyy-MM-dd HH:mm')}|"></time>
-                            <span class="member-state" th:attr="data-status=${row.order.status}" th:text="${tr.t(row.statusLabel)}"></span>
-                        </header>
-                        <div class="member-purchase">
-                            <div class="member-pieces" th:unless="${row.thumbs.isEmpty()}">
-                                <figure th:each="t : ${row.thumbs}">
-                                    <img th:src="${'/' + t.image}" alt="" loading="lazy" width="68" height="88"/>
-                                    <figcaption th:text="${tr.t(t.name)}"></figcaption>
-                                </figure>
-                            </div>
-                            <div class="member-amount">
-                                <span th:text="#{order.amount.total}">订单金额</span>
-                                <b th:text="|¥ ${#numbers.formatDecimal(row.order.totalAmount, 1, 2)}|"></b>
-                            </div>
-                            <div class="member-order-actions">
-                                <a class="btn sm" th:if="${row.order.status == 'PENDING_PAYMENT'}"
-                                   th:href="@{/orders/{id}/payment(id=${row.order.id})}" th:text="#{orders.pay}">查看并支付</a>
-                                <a th:href="@{/orders/{id}(id=${row.order.id})}" th:text="#{orders.view}">查看详情</a>
-                            </div>
+                    <div class="member-empty" th:if="${result.total == 0}">
+                        <div class="member-empty-copy">
+                            <span class="member-icon-box"><svg class="member-icon" aria-hidden="true" focusable="false"><use href="#member-i-order"/></svg></span>
+                            <h3 th:if="${query.orderNo() != null}" th:text="#{orders.empty.search}">没有匹配该订单号的订单</h3>
+                            <h3 th:unless="${query.orderNo() != null}" th:text="#{orders.empty.title}">暂无订单</h3>
+                            <p th:if="${query.orderNo() == null and query.status() == null}" th:text="#{orders.empty.body}"></p>
+                            <a class="btn sm" th:href="@{/category}"><span th:text="#{orders.empty.cta}">去选购</span><svg class="member-icon" aria-hidden="true" focusable="false"><use href="#member-i-arrow"/></svg></a>
                         </div>
-                    </article>
-                    <p class="entry-note" th:if="${result.total > 0 and query.page() > result.pages}" th:text="#{orders.over.page}"></p>
+                    </div>
+                    <div class="member-orders" th:unless="${rows.isEmpty()}">
+                        <article class="member-order" th:each="row : ${rows}">
+                            <header class="member-order-header">
+                                <div class="member-order-ref">
+                                    <span th:text="#{orders.no}">订单号</span>
+                                    <h3><a th:href="@{/orders/{id}(id=${row.order.id})}" th:text="${row.order.orderNo}"></a></h3>
+                                </div>
+                                <div class="member-order-time">
+                                    <svg class="member-icon" aria-hidden="true" focusable="false"><use href="#member-i-clock"/></svg>
+                                    <div><span th:text="#{orders.placed}">下单时间</span>
+                                        <time th:attr="datetime=${row.order.createdAt}" th:text="${#temporals.format(row.order.createdAt, 'yyyy-MM-dd HH:mm')}"></time>
+                                    </div>
+                                </div>
+                                <span class="member-state" th:attr="data-status=${row.order.status}" th:text="${tr.t(row.statusLabel)}"></span>
+                            </header>
+                            <div class="member-purchase">
+                                <div class="member-pieces" th:unless="${row.thumbs.isEmpty()}">
+                                    <figure th:each="t : ${row.thumbs}">
+                                        <img th:src="${'/' + t.image}" alt="" loading="lazy" width="88" height="112"/>
+                                        <figcaption th:text="${tr.t(t.name)}"></figcaption>
+                                    </figure>
+                                </div>
+                                <div class="member-items-link" th:if="${row.thumbs.isEmpty()}">
+                                    <svg class="member-icon" aria-hidden="true" focusable="false"><use href="#member-i-bag"/></svg>
+                                    <a th:href="@{/orders/{id}(id=${row.order.id})}" th:text="#{order.items}">商品明细</a>
+                                </div>
+                                <div class="member-order-summary">
+                                    <div class="member-amount">
+                                        <span th:text="#{order.amount.total}">订单金额</span>
+                                        <b th:text="|¥ ${#numbers.formatDecimal(row.order.totalAmount, 1, 2)}|"></b>
+                                    </div>
+                                    <div class="member-order-actions">
+                                        <a class="btn sm" th:if="${row.order.status == 'PENDING_PAYMENT'}"
+                                           th:href="@{/orders/{id}/payment(id=${row.order.id})}" th:text="#{orders.pay}">查看并支付</a>
+                                        <a class="member-text-link" th:href="@{/orders/{id}(id=${row.order.id})}">
+                                            <span th:text="#{orders.view}">查看详情</span><svg class="member-icon" aria-hidden="true" focusable="false"><use href="#member-i-arrow"/></svg>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                    <p class="member-page-note" th:if="${result.total > 0 and query.page() > result.pages}" th:text="#{orders.over.page}"></p>
                     <div class="member-pager" th:if="${result.total > 0 and (result.pages > 1 or query.page() > 1)}">
                         <a class="pglink" th:if="${query.page() > 1}"
                            th:href="@{/orders(status=${query.statusParam()}, orderNo=${query.orderNo()}, size=${query.size()}, page=${query.page() - 1})}"
@@ -103,47 +175,75 @@
                            th:text="#{shop.next}">下一页</a>
                     </div>
                 </div>
-                <nav class="member-quick" th:aria-label="#{account.shortcut.title}">
-                    <a th:href="@{/category}" th:text="#{account.a1}">继续选购</a>
-                    <a th:href="@{/cart}" th:text="#{account.a2}">购物袋</a>
-                    <a th:href="@{/service}" th:text="#{svc.title}">客服中心</a>
-                    <a href="#settings" data-pane-link="settings" th:text="#{account.nav.settings}">账户设置</a>
-                </nav>
             </section>
+
             <section id="pane-profile" class="apane" hidden th:if="${profile != null}" aria-labelledby="profile-heading">
                 <div class="member-heading">
                     <h2 id="profile-heading" th:text="#{account.nav.profile}">个人资料</h2>
-                    <span class="tiny" th:text="#{profile.note}">这些资料仅你可见</span>
+                    <span class="member-private"><svg class="member-icon" aria-hidden="true" focusable="false"><use href="#member-i-lock"/></svg><span th:text="#{profile.note}">这些资料仅你可见</span></span>
                 </div>
-                <dl class="member-profile" th:with="none=#{profile.none},ok=#{profile.status.enabled}">
-                    <div><dt th:text="#{profile.username}">用户名</dt><dd th:text="${profile.username()}"></dd></div>
-                    <div><dt th:text="#{profile.display}">显示名称</dt><dd th:text="${profile.displayName()}"></dd></div>
-                    <div><dt th:text="#{profile.email}">邮箱</dt>
-                        <dd th:text="${profile.email() != null and !profile.email().isBlank() ? profile.email() : none}"></dd>
-                    </div>
-                    <div><dt th:text="#{profile.phone}">手机号</dt>
-                        <dd th:text="${profile.phone() != null and !profile.phone().isBlank() ? profile.phone() : none}"></dd>
-                    </div>
-                    <div><dt th:text="#{profile.status}">账户状态</dt><dd th:text="${profile.status() == 'ENABLED' ? ok : profile.status()}"></dd></div>
-                    <div><dt th:text="#{profile.joined}">注册日期</dt><dd th:text="${#temporals.format(profile.createdAt, 'yyyy-MM-dd')}"></dd></div>
-                </dl>
+                <div class="member-profile" th:with="none=#{profile.none},ok=#{profile.status.enabled}">
+                    <section class="member-info" aria-labelledby="profile-identity">
+                        <div class="member-block-heading">
+                            <span class="member-icon-box"><svg class="member-icon" aria-hidden="true" focusable="false"><use href="#member-i-card"/></svg></span>
+                            <h3 id="profile-identity" th:text="${lang == 'en' ? 'Account identity' : '身份信息'}">身份信息</h3>
+                        </div>
+                        <dl>
+                            <div><dt th:text="#{profile.username}">用户名</dt><dd th:text="${profile.username()}"></dd></div>
+                            <div><dt th:text="#{profile.display}">显示名称</dt><dd th:text="${profile.displayName()}"></dd></div>
+                            <div><dt th:text="#{profile.status}">账户状态</dt><dd><span class="member-state" th:attr="data-status=${profile.status()}" th:text="${profile.status() == 'ENABLED' ? ok : profile.status()}"></span></dd></div>
+                            <div><dt th:text="#{profile.joined}">注册日期</dt><dd><time th:attr="datetime=${#temporals.format(profile.createdAt, 'yyyy-MM-dd')}" th:text="${#temporals.format(profile.createdAt, 'yyyy-MM-dd')}"></time></dd></div>
+                        </dl>
+                    </section>
+                    <section class="member-info" aria-labelledby="profile-contact">
+                        <div class="member-block-heading">
+                            <span class="member-icon-box"><svg class="member-icon" aria-hidden="true" focusable="false"><use href="#member-i-mail"/></svg></span>
+                            <h3 id="profile-contact" th:text="${lang == 'en' ? 'Contact information' : '联系方式'}">联系方式</h3>
+                        </div>
+                        <dl>
+                            <div><dt th:text="#{profile.email}">邮箱</dt>
+                                <dd th:text="${profile.email() != null and !profile.email().isBlank() ? profile.email() : none}"></dd></div>
+                            <div><dt th:text="#{profile.phone}">手机号</dt>
+                                <dd th:text="${profile.phone() != null and !profile.phone().isBlank() ? profile.phone() : none}"></dd></div>
+                        </dl>
+                    </section>
+                </div>
             </section>
+
             <section id="pane-settings" class="apane" hidden aria-labelledby="settings-heading">
                 <div class="member-heading"><h2 id="settings-heading" th:text="#{account.nav.settings}">账户设置</h2></div>
-                <div class="member-setting">
-                    <div><h3 th:text="#{settings.lang}">界面语言</h3><p th:text="#{settings.lang.d}"></p></div>
-                    <div class="member-languages">
-                        <a lang="zh-CN" th:href="${langHref + 'lang=zh#settings'}" th:attr="aria-current=${lang != 'en' ? 'true' : null}" th:text="#{lang.zh}">中文</a>
-                        <a lang="en" th:href="${langHref + 'lang=en#settings'}" th:attr="aria-current=${lang == 'en' ? 'true' : null}">English</a>
-                    </div>
+                <div class="member-settings">
+                    <section class="member-setting" aria-labelledby="member-language-title">
+                        <div class="member-block-heading">
+                            <span class="member-icon-box"><svg class="member-icon" aria-hidden="true" focusable="false"><use href="#member-i-lang"/></svg></span>
+                            <div><h3 id="member-language-title" th:text="#{settings.lang}">界面语言</h3><p th:text="#{settings.lang.d}"></p></div>
+                        </div>
+                        <div class="member-languages">
+                            <a lang="zh-CN" th:href="${langHref + 'lang=zh#settings'}" th:attr="aria-current=${lang != 'en' ? 'true' : null}" th:text="#{lang.zh}">中文</a>
+                            <a lang="en" th:href="${langHref + 'lang=en#settings'}" th:attr="aria-current=${lang == 'en' ? 'true' : null}">English</a>
+                        </div>
+                    </section>
+                    <form class="member-setting" th:action="@{/signout}" method="post">
+                        <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
+                        <div class="member-block-heading">
+                            <span class="member-icon-box"><svg class="member-icon" aria-hidden="true" focusable="false"><use href="#member-i-lock"/></svg></span>
+                            <div><h3 th:text="#{settings.security}">账户安全</h3><p th:text="#{account.a4.d}">仅退出当前会话</p></div>
+                        </div>
+                        <button type="submit" class="btn ghost sm" th:text="#{account.a4}">退出登录</button>
+                    </form>
                 </div>
-                <form class="member-setting" th:action="@{/signout}" method="post">
-                    <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
-                    <div><h3 th:text="#{settings.security}">账户安全</h3><p th:text="#{account.a4.d}">仅退出当前会话</p></div>
-                    <button type="submit" class="btn ghost sm" th:text="#{account.a4}">退出登录</button>
-                </form>
             </section>
         </div>
+
+        <nav class="member-quick" aria-labelledby="member-quick-title">
+            <h2 id="member-quick-title" th:text="#{account.shortcut.title}">常用入口</h2>
+            <ul>
+                <li><a th:href="@{/category}"><svg class="member-icon" aria-hidden="true" focusable="false"><use href="#member-i-hanger"/></svg><span th:text="#{account.a1}">继续选购</span></a></li>
+                <li><a th:href="@{/cart}"><svg class="member-icon" aria-hidden="true" focusable="false"><use href="#member-i-bag"/></svg><span th:text="#{account.a2}">购物袋</span></a></li>
+                <li><a th:href="@{/service}"><svg class="member-icon" aria-hidden="true" focusable="false"><use href="#member-i-care"/></svg><span th:text="#{svc.title}">客服中心</span></a></li>
+                <li><a href="#settings" data-pane-link="settings"><svg class="member-icon" aria-hidden="true" focusable="false"><use href="#member-i-settings"/></svg><span th:text="#{account.nav.settings}">账户设置</span></a></li>
+            </ul>
+        </nav>
     </main>
     <th:block th:replace="~{fragments :: footer}"></th:block>
 </div>
