@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN" th:lang="${lang == 'en' ? 'en' : 'zh-CN'}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title th:text="|#{nav.brand} · #{nav.lookbook}|">FABRICLAB · 系列型录</title>
+    <link rel="icon" type="image/png" th:href="@{/images/mark.png}"/>
+    <link rel="stylesheet" th:href="@{/css/store.css?v=20261216e}"/>
+    <link rel="stylesheet" th:href="@{/css/lookbook.css?v=20261216e}"/>
+</head>
+<body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
+<div class="page" data-view="lookbook">
+    <th:block th:replace="~{fragments :: header('lookbook')}"></th:block>
+    <main class="lookbook" id="main" tabindex="-1">
+        <header class="lookbook-spread">
+            <div class="lookbook-intro">
+                <p class="lookbook-overline"><span>VII</span> <span th:text="#{home.eyebrow}"></span></p>
+                <h1 th:text="#{home.slogan}">风起时</h1>
+                <p class="lookbook-lead" th:text="#{home.lead}"></p>
+                <div class="lookbook-actions">
+                    <a class="lookbook-cta" th:unless="${lines.isEmpty()}" href="#looks"><span th:text="#{lookbook.open}"></span><span aria-hidden="true">↓</span></a>
+                    <a class="tlink" th:href="@{/category}" th:text="#{home.cta}"></a>
+                </div>
+            </div>
+            <figure><img th:src="@{/images/look/shore.webp}" width="1024" height="1456" th:alt="#{home.photo.two}" fetchpriority="high"/>
+                <figcaption>FABRICLAB / COLLECTION VII</figcaption>
+            </figure>
+        </header>
+        <section id="looks" class="lookbook-stories" tabindex="-1" th:unless="${lines.isEmpty()}" aria-labelledby="looks-title"
+                 th:with="pics=${ {'lb-04','lb-02','lb-10','lb-07','lb-03'} }, keys=${ {'commute','leisure','outdoor','occasion','home'} }">
+            <header class="lookbook-list-head"><h2 id="looks-title" th:text="#{nav.lookbook}"></h2></header>
+            <nav class="lookbook-chapters" th:aria-label="#{shop.f.category}">
+                <a th:each="chapter,i : ${lines}" th:href="|#look-${chapter.line().id}|">
+                    <span th:text="${#numbers.formatInteger(i.count,2)}"></span><span th:text="${tr.t(chapter.line().name)}"></span>
+                </a>
+            </nav>
+            <div class="lookbook-plates">
+                <article class="lookbook-chapter" th:each="chapter,i : ${lines}" th:id="|look-${chapter.line().id}|"
+                         th:with="pos=${chapter.line().id - 1}, known=${pos >= 0 and pos < 5}, chapterTitle=${tr.t(chapter.line().name)}">
+                    <a class="lookbook-image" th:href="@{/series/{id}(id=${chapter.line().id})}" th:aria-label="${chapterTitle}">
+                        <img th:src="@{|/images/look/${pics[known ? pos : i.index % 5]}.jpg|}" alt="" loading="lazy"/>
+                    </a>
+                    <div class="lookbook-chapter-copy">
+                        <span class="lookbook-number" th:text="${#numbers.formatInteger(i.count,2)}"></span>
+                        <h3 th:text="${tr.t(chapter.line().name)}"></h3>
+                        <p th:if="${known}" th:text="${#messages.msg('line.' + keys[pos] + '.d')}"></p>
+                        <div class="lookbook-chapter-actions">
+                            <a class="tlink" th:href="@{/series/{id}(id=${chapter.line().id})}" th:text="#{lookbook.story}"></a>
+                            <a class="tlink" th:href="@{/category(category=${chapter.line().id})}" th:text="#{lookbook.shop}"></a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+    <th:block th:replace="~{fragments :: footer}"></th:block>
+</div>
+</body>
+</html>

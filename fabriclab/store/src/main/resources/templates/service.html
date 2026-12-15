@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="|#{nav.brand} · #{svc.title}|">FABRICLAB · 客服中心</title>
     <link rel="stylesheet" th:href="@{/css/store.css?v=20261216c}"/>
-    <link rel="stylesheet" th:href="@{/css/service-desk.css?v=20261216c}"/>
+    <link rel="stylesheet" th:href="@{/css/service-desk.css?v=20261216e}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
 <div class="page" data-view="service">
@@ -63,8 +63,7 @@
 
         <header class="care-work-head" th:if="${currentUser != null}">
             <div>
-                <p class="care-kicker" th:text="#{svc.bandEyebrow}"></p>
-                <h1 th:text="#{svc.desk.title}"></h1>
+                <h1 th:text="#{svc.desk.title}">服务工作室</h1>
             </div>
             <div class="care-actions">
                 <p class="care-open" th:if="${openCount != null}" th:text="#{svc.openCount(${openCount})}"></p>
@@ -74,14 +73,14 @@
                 </a>
             </div>
         </header>
-        <div class="svc-notice" role="status" th:if="${notice != null}"
-             th:classappend="${noticeKind == 'err'} ? 'svc-notice--err'" th:text="${notice}">已提交</div>
+        <p class="care-feedback care-feedback--standalone" th:if="${notice != null and (view == null or asking)}"
+           th:attr="role=${noticeKind == 'err' ? 'alert' : 'status'}" th:classappend="${noticeKind == 'err'} ? 'care-feedback--error'"
+           th:text="${tr.t(notice)}"></p>
 
         <!-- 会员工作区：咨询列表 + 发起 / 对话，同页切换 -->
         <div class="svc-grid" th:unless="${currentUser == null}">
             <aside class="svc-aside" id="inbox" aria-labelledby="care-inbox-title">
                 <div class="svc-aside__head">
-                    <span class="care-topic-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 13h5l2 3h4l2-3h5"/></svg></span>
                     <div><h2 id="care-inbox-title" th:text="#{svc.myThreads}">我的咨询</h2>
                         <p th:text="#{svc.listLead(${result.total}, ${openCount})}"></p></div>
                 </div>
@@ -102,16 +101,12 @@
                        th:with="selected=${!asking and currentThreadId != null and currentThreadId == r.thread.id}"
                        th:classappend="${selected} ? 'on'" th:attr="aria-current=${selected ? 'page' : null}"
                        th:href="@{/service(thread=${r.thread.id},status=${query.statusParam()})} + '#conversation'">
+                        <h3 th:text="${r.thread.subject}">咨询主题</h3>
+                        <p th:text="${r.lastSnippet}">最后一条消息摘要</p>
                         <span class="svc-card__top">
                             <span class="svc-st" th:classappend="|svc-st--${#strings.toLowerCase(r.thread.status)}|"
                                   th:text="#{__${r.statusKey}__}">待回复</span>
                             <span th:text="${r.activityText}">2026.11.15 20:10</span>
-                        </span>
-                        <h3 th:text="${r.thread.subject}">咨询主题</h3>
-                        <p th:text="${r.lastSnippet}">最后一条消息摘要</p>
-                        <span class="svc-card__foot">
-                            <span th:text="#{__${r.categoryKey}__}">尺码版型</span>
-                            <span th:text="#{svc.msgCount(${r.messageCount})}">3 条消息</span>
                         </span>
                     </a>
                 </div>
@@ -197,8 +192,14 @@
                                 </dl>
                             </div>
                         </header>
+                        <div class="care-feedback" th:if="${notice != null}" th:attr="role=${noticeKind == 'err' ? 'alert' : 'status'}"
+                             th:classappend="${noticeKind == 'err'} ? 'care-feedback--error'">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" th:unless="${noticeKind == 'err'}"><path d="m5 12 4 4L19 6"/></svg>
+                            <svg viewBox="0 0 24 24" aria-hidden="true" th:if="${noticeKind == 'err'}"><path d="M12 6v7m0 4h.01"/><circle cx="12" cy="12" r="9"/></svg>
+                            <span th:text="${tr.t(notice)}">已提交</span>
+                        </div>
 
-                        <div class="svc-thread" tabindex="0" role="region" aria-labelledby="care-thread-title">
+                        <div class="svc-thread" th:classappend="${#lists.size(view.messages) <= 1} ? 'svc-thread--brief'" tabindex="0" role="region" aria-labelledby="care-thread-title">
                             <article class="care-message" th:each="m : ${view.messages}"
                                      th:classappend="${m.fromCustomer()} ? 'care-message--me' : 'care-message--svc'">
                                 <span class="care-avatar care-avatar--brand" th:unless="${m.fromCustomer()}" aria-hidden="true"><img th:src="@{/images/mark-cream.png}" alt=""/></span>
@@ -260,7 +261,7 @@
                     <p class="care-reference__related" th:if="${view.thread.relatedOrderNo != null}"><a th:href="@{/orders(orderNo=${view.thread.relatedOrderNo})}" th:text="#{svc.relOrder(${view.thread.relatedOrderNo})}"></a></p>
                 </section>
                 <section class="care-reference__guide">
-                    <a class="care-reference__photo" th:href="@{/main#lookbook}" th:aria-label="#{home.lookbook}">
+                    <a class="care-reference__photo" th:href="@{/lookbook}" th:aria-label="#{home.lookbook}">
                         <img th:src="@{/images/look/wide-02.jpg}" width="1080" height="771" alt="" loading="lazy"/>
                         <span class="care-arrow" aria-hidden="true">↗</span>
                     </a>
@@ -269,7 +270,7 @@
                         <p th:text="#{svc.desk.resourcesLead}"></p>
                         <nav th:aria-label="#{svc.desk.resources}">
                             <a th:href="@{/fabrics}"><span th:text="#{fabrics.title}"></span><span aria-hidden="true">↗</span></a>
-                            <a th:href="@{/main#lookbook}"><span th:text="#{home.lookbook}"></span><span aria-hidden="true">↗</span></a>
+                            <a th:href="@{/lookbook}"><span th:text="#{home.lookbook}"></span><span aria-hidden="true">↗</span></a>
                             <a th:href="@{/orders}"><span th:text="#{orders.title}"></span><span aria-hidden="true">↗</span></a>
                         </nav>
                     </div>

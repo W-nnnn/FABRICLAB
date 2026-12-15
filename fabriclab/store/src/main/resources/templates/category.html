@@ -29,7 +29,7 @@
                 <div class="catalogue-cover__actions">
                     <a class="catalogue-cover__browse" href="#catalogue-results"><span th:text="#{shop.browse.down}"></span><span aria-hidden="true">↓</span></a>
                     <a class="catalogue-cover__link" th:if="${line != null}" th:href="@{/series/{id}(id=${lineId})}" th:text="#{shop.series.story}"></a>
-                    <a class="catalogue-cover__link" th:unless="${line != null}" th:href="@{/main#lookbook}" th:text="#{home.lookbook}"></a>
+                    <a class="catalogue-cover__link" th:href="@{/lookbook}" th:text="#{nav.lookbook}"></a>
                 </div>
             </div>
             <figure class="catalogue-cover__picture">

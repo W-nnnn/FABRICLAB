@@ -32,7 +32,14 @@ class StorefrontJourneyIntegrationTest {
     @Autowired RegistrationService registration;
 
     private String render(String uri, String name, String lang, MockHttpSession session) throws Exception {
-        String body = web.perform(get(uri).session(session).param("lang", lang))
+        return render(uri, name, lang, session, java.util.Map.of());
+    }
+
+    private String render(String uri, String name, String lang, MockHttpSession session,
+                          java.util.Map<String, Object> flash) throws Exception {
+        var request = get(uri).session(session).param("lang", lang);
+        if (!flash.isEmpty()) request.flashAttrs(flash);
+        String body = web.perform(request)
                 .andExpect(status().isOk()).andExpect(view().name(name)).andReturn()
                 .getResponse().getContentAsString(StandardCharsets.UTF_8);
         assertTrue(body.contains("data-view=\"" + name + "\""), name);
@@ -71,15 +78,19 @@ class StorefrontJourneyIntegrationTest {
         assertTrue(member.contains("pane-profile") && member.contains("pane-settings"));
         assertTrue(render("/cart", "cart", lang, session).contains("class=\"empty\""));
         render("/service?ask=1", "service", lang, session);
-        String enquiry = web.perform(post("/service/threads").session(session).param("_csrf", csrf.token(session))
+        var submitted = web.perform(post("/service/threads").session(session).param("_csrf", csrf.token(session))
                         .param("category", "FABRIC").param("sku", "FL-LS-01")
                         .param("subject", lang.equals("en") ? "Washed linen care" : "水洗亚麻怎么护理？")
                         .param("body", lang.equals("en") ? "Can I wash it by hand?" : "这件衬衫可以手洗吗？"))
-                .andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
+                .andExpect(status().is3xxRedirection()).andReturn();
+        String enquiry = submitted.getResponse().getRedirectedUrl();
         assertNotNull(enquiry);
         assertTrue(enquiry.matches("/service\\?thread=[0-9]+"));
         String thread = enquiry.substring(enquiry.indexOf('=') + 1);
-        String dialogue = render(enquiry, "service", lang, session);
+        String dialogue = render(enquiry, "service", lang, session, submitted.getFlashMap());
+        assertTrue(dialogue.contains(lang.equals("en") ? "Enquiry sent." : "咨询已提交"));
+        assertTrue(dialogue.indexOf("care-thread-head") < dialogue.indexOf("class=\"care-feedback\""));
+        assertTrue(dialogue.indexOf("class=\"care-feedback\"") < dialogue.indexOf("class=\"svc-thread svc-thread--brief\""));
         assertTrue(dialogue.contains("/service/threads/" + thread + "/reply"));
         assertTrue(dialogue.contains("/service/threads/" + thread + "/close"));
         Long id = db.queryForObject("SELECT MIN(id) FROM product WHERE status='ON_SALE' AND stock > 1", Long.class);

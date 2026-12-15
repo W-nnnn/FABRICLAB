@@ -7,7 +7,7 @@
     <link rel="preload" as="font" type="font/woff2" crossorigin th:href="@{/fonts/NotoSerifSC-500.woff2}"/>
     <title th:text="|#{nav.brand} · #{home.title}|">FABRICLAB · 未染</title>
     <link rel="stylesheet" th:href="@{/css/store.css?v=20261216a}"/>
-    <link rel="stylesheet" th:href="@{/css/issue.css?v=20261216a}"/>
+    <link rel="stylesheet" th:href="@{/css/issue.css?v=20261216e}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
 <div class="page edition" data-view="index">
@@ -27,7 +27,7 @@
                 </h1>
                 <div class="cover-links">
                     <a th:href="@{/category}" th:text="#{home.cta}"></a>
-                    <a th:if="${!home.lines().isEmpty()}" href="#lookbook" th:text="#{home.lookbook}"></a>
+                    <a class="cover-lookbook" th:href="@{/lookbook}"><span th:text="#{home.lookbook}"></span><span aria-hidden="true">↗</span></a>
                 </div>
             </div>
             <div class="cover-tabs" hidden role="group" th:aria-label="#{home.lookbook}">
@@ -55,6 +55,7 @@
             </figure>
             <div class="wardrobe-index">
                 <div class="issue-kicker"><span>02</span><h2 th:text="#{home.lines}"></h2></div>
+                <p class="wardrobe-guide" th:text="#{lookbook.home.preview}"></p>
                 <a th:each="branch, i : ${home.lines()}" th:href="@{/series/{id}(id=${branch.line().id})}"
                    th:with="pos=${branch.line().id - 1}, known=${pos >= 0 and pos < 5}">
                     <img th:src="@{|/images/look/${pics[known ? pos : i.index % 5]}.jpg|}" alt="" loading="lazy"/>
@@ -64,7 +65,10 @@
                         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
                     </span>
                 </a>
-                <a class="caption-link" th:href="@{/category}" th:text="#{issue.enter}"></a>
+                <div class="wardrobe-actions">
+                    <a class="caption-link wardrobe-primary" th:href="@{/lookbook}" th:text="#{lookbook.all}"></a>
+                    <a class="caption-link" th:href="@{/category}" th:text="#{issue.enter}"></a>
+                </div>
             </div>
         </section>
 

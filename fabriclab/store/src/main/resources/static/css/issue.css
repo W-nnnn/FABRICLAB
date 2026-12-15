@@ -9,7 +9,7 @@
     .edition .hdw.at-cover .logo { margin:0; grid-column:2; grid-row:1; justify-self:center; }
     .edition .at-cover .logo b { font:500 clamp(28px,2.65vw,54px)/1.1 Georgia,'Times New Roman',serif; letter-spacing:.025em; }
     .edition .at-cover .word-cn { font-size:15px; }
-    .edition .at-cover .hnav { grid-column:1; grid-row:1; margin-left:44px; gap:clamp(12px,1.65vw,36px); }
+    .edition .at-cover .hnav { grid-column:1; grid-row:1; margin-left:44px; gap:clamp(9px,1.2vw,26px); }
     .edition .at-cover .acts { grid-column:3; grid-row:1; }
     .edition .at-cover .hn { letter-spacing:.03em; }
     .edition .at-cover .hn:first-child { display:none; }
@@ -84,6 +84,13 @@
 .wardrobe-index a.selected b { translate:8px; color:var(--rust-ink); }
 .wardrobe-index a.selected svg { translate:2px -2px; color:var(--rust-ink); }
 .wardrobe-index .caption-link { margin-top:20px; }
+.cover-links .cover-lookbook { display:inline-flex; gap:14px; align-items:center; padding:10px 16px; color:#282018; background:#f5eade; border:1px solid #f5eade; letter-spacing:.04em; transition:background .2s; }
+.cover-links .cover-lookbook:hover { background:#fff8ef; letter-spacing:.04em; }
+.cover-links .cover-lookbook:focus-visible { outline-offset:4px; }
+.wardrobe-guide { color:var(--mute); font-size:14px; line-height:1.7; margin:-18px 0 20px; }
+.wardrobe-actions { display:flex; flex-wrap:wrap; gap:8px 23px; align-items:center; }
+.wardrobe-index .wardrobe-primary { padding-inline:12px; color:var(--ink); background:#e5d9ca; border-color:#b8a595; }
+@media (max-width:760px) { .cover-links .cover-lookbook { padding:8px 12px; } }
 .issue-shopping { padding:var(--space) var(--gx); }
 .issue-head { display:grid; grid-template-columns:1fr 2.25fr .72fr; gap:22px; align-items:end; margin-bottom:clamp(28px,3.5vw,72px); }
 .issue-head h2,.study-notes h2,.colophon h2 { font:500 clamp(38px,4vw,86px)/1.24 var(--f-song); letter-spacing:.025em; text-wrap:balance; }

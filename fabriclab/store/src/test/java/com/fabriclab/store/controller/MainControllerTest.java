@@ -92,6 +92,22 @@ class MainControllerTest {
     }
 
     @Test
+    void lookbookHasItsOwnUrlAndConnectsStoriesToShopping() throws Exception {
+        var line = new com.fabriclab.store.entity.Category();
+        line.setId(1L);
+        line.setName("通勤出行");
+        when(browseService.categoryTree()).thenReturn(List.of(new BrowseService.CategoryBranch(line, List.of())));
+        mockMvc.perform(get("/lookbook"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("lookbook"))
+                .andExpect(content().string(containsString("id=\"look-1\"")))
+                .andExpect(content().string(containsString("href=\"/series/1\"")))
+                .andExpect(content().string(containsString("href=\"/category?category=1\"")));
+        mockMvc.perform(get("/main"))
+                .andExpect(content().string(containsString("class=\"cover-lookbook\" href=\"/lookbook\"")));
+    }
+
+    @Test
     void healthReportsCurrentStage() throws Exception {
         mockMvc.perform(get("/health"))
                 .andExpect(status().isOk())

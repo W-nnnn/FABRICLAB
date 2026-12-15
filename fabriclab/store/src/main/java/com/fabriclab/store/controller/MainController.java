@@ -30,6 +30,12 @@ public class MainController {
         return "index";
     }
 
+    @GetMapping("/lookbook")
+    public String lookbook(Model model) {
+        model.addAttribute("lines", browseService.categoryTree());
+        return "lookbook";
+    }
+
     @GetMapping("/health")
     @ResponseBody
     public Map<String, String> health() {

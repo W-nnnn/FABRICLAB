@@ -29,7 +29,7 @@
                 <h1 th:text="#{cart.empty.title}"></h1>
                 <p th:text="#{cart.empty.body}"></p>
                 <a class="btn" th:href="@{/category}" th:text="#{cart.empty.cta}"></a>
-                <a class="tlink" th:href="@{/main#lookbook}" th:text="#{home.lookbook}"></a>
+                <a class="tlink" th:href="@{/lookbook}" th:text="#{home.lookbook}"></a>
             </div>
         </section>
         <th:block th:unless="${view.empty}">
