@@ -7,7 +7,7 @@
     <title th:text="|#{nav.brand} · #{shop.title}|">FABRICLAB · 成衣与配饰</title>
     <link rel="stylesheet" th:href="@{/css/store.css?v=20261216a}"/>
     <link rel="stylesheet" th:href="@{/css/selection.css?v=20261216a}"/>
-    <link rel="stylesheet" th:href="@{/css/catalogue.css?v=20261216c}"/>
+    <link rel="stylesheet" th:href="@{/css/catalogue.css?v=20261216d}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
 <div class="page" data-view="category">
@@ -26,8 +26,11 @@
                 <div class="catalogue-cover__eyebrow"><span th:text="#{home.eyebrow}">二〇二六秋冬</span><span>FABRICLAB / VII</span></div>
                 <h1 th:text="${entry != null} ? ${tr.t(entry.name)} : #{shop.title}">成衣与配饰</h1>
                 <p th:text="${known} ? ${#messages.msg('line.' + captions[lineId - 1] + '.d')} : #{shop.edition.lead}"></p>
-                <a class="catalogue-cover__link" th:if="${line != null}" th:href="@{/series/{id}(id=${lineId})}" th:text="#{shop.series.story}"></a>
-                <a class="catalogue-cover__link" th:unless="${line != null}" th:href="@{/main#lookbook}" th:text="#{home.lookbook}"></a>
+                <div class="catalogue-cover__actions">
+                    <a class="catalogue-cover__browse" href="#catalogue-results"><span th:text="#{shop.browse.down}"></span><span aria-hidden="true">↓</span></a>
+                    <a class="catalogue-cover__link" th:if="${line != null}" th:href="@{/series/{id}(id=${lineId})}" th:text="#{shop.series.story}"></a>
+                    <a class="catalogue-cover__link" th:unless="${line != null}" th:href="@{/main#lookbook}" th:text="#{home.lookbook}"></a>
+                </div>
             </div>
             <figure class="catalogue-cover__picture">
                 <img th:src="@{|/images/look/${known ? covers[lineId - 1] : 'shore.webp'}|}" alt="" fetchpriority="high"/>
@@ -48,7 +51,7 @@
                     <span th:text="${tr.t(item.name)}"></span></span>
             </a>
         </nav>
-        <section class="catalogue-browse" id="catalogue-results" aria-labelledby="catalogue-title">
+        <section class="catalogue-browse" id="catalogue-results" tabindex="-1" aria-labelledby="catalogue-title">
         <div class="catalogue-tools-head">
             <div class="catalogue-tools-label">
                 <h2 id="catalogue-title" th:text="#{shop.selection.heading}"></h2>

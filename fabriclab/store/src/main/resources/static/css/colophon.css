@@ -1,0 +1,30 @@
+/* The colophon is a useful directory, not a second masthead. */
+.site-end { --end-ink: #f4eee4; --end-muted: #d1c4b4; --end-rule: #ffffff2b; color: var(--end-ink); background: #26231e; padding: clamp(38px, 5vw, 82px) var(--gx) 0; }
+.site-end__inner, .site-end__legal { max-width: 1600px; margin-inline: auto; }
+.site-end__inner { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(110px, .62fr) minmax(130px, .72fr) minmax(270px, 1.65fr); column-gap: clamp(25px, 4.2vw, 88px); row-gap: 32px; align-items: start; }
+.site-end__identity, .site-end__links { padding-top: 9px; }
+.site-end__brand { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font: 700 clamp(15px, 1.3vw, 22px)/1.2 var(--f-body); letter-spacing: .09em; }
+.site-end__brand img { width: 28px; height: 28px; object-fit: contain; filter: brightness(0) invert(1); opacity: .9; }
+.site-end__cn { color: #d9c7b1; font: 500 15px/1.3 var(--f-song); letter-spacing: .16em; }
+.site-end__identity p { margin-top: 19px; font-size: 14px; line-height: 1.9; color: var(--end-muted); }
+.site-end__links h2, .site-end__atelier h2 { margin: 0 0 15px; font: 500 16px/1.4 var(--f-song); }
+.site-end__links ul { display: grid; gap: 7px; list-style: none; padding: 0; margin: 0; }
+.site-end__links a, .site-end__atelier address { color: var(--end-muted); font: 14px/1.65 var(--f-body); }
+.site-end__links a { display: inline-block; padding-block: 3px; }
+.site-end a:hover { color: white; text-decoration: underline; text-underline-offset: .28em; }
+.site-end__atelier { position: relative; isolation: isolate; min-width: 0; overflow: hidden; background: #392e27; border: 1px solid #ffffff1a; }
+.site-end__atelier-content { position: relative; z-index: 1; padding: clamp(20px, 2.25vw, 36px); }
+.site-end__atelier h2 { font-size: clamp(19px, 1.68vw, 28px); }
+.site-end__atelier address { min-width: 0; display: grid; gap: 5px; font-style: normal; overflow-wrap: anywhere; }
+.site-end__atelier address a { justify-self: start; }
+.site-end__texture { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 75% 40%; opacity: .5; z-index: -2; }
+.site-end__atelier::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #29201bef 20%, #29201bbd 62%, #29201b3b); z-index: -1; }
+.site-end__contact { display: inline-flex; align-items: center; gap: 13px; margin-top: 19px; padding-block: 4px; border-bottom: 1px solid #d2aa8b; color: #f0d2bb; font-size: 13px; }
+.site-end__contact::after { content: '↗'; }
+.site-end__legal { margin-top: clamp(26px, 3.5vw, 56px); min-height: 67px; display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; padding-block: 12px; border-top: 1px solid var(--end-rule); color: var(--end-muted); font-size: 12px; line-height: 1.6; }
+.site-end__legal > div { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.site-end__top { display: inline-flex; align-items: center; gap: 11px; min-height: 36px; color: var(--end-ink); }
+.site-end__top span:last-child { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--end-rule); border-radius: 50%; }
+.site-end :focus-visible { outline-color: #f0d2bb; }
+@media (max-width: 1040px) { .site-end__inner { grid-template-columns: minmax(0, 1fr) minmax(110px, .75fr) minmax(130px, 1fr); } .site-end__atelier { grid-column: 1 / -1; } }
+@media (max-width: 570px) { .site-end__inner { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; } .site-end__identity { grid-column: 1 / -1; padding-top: 0; } .site-end__identity p { margin-top: 13px; } .site-end__links { border-top: 1px solid var(--end-rule); padding-top: 15px; } .site-end__legal { align-items: start; } }

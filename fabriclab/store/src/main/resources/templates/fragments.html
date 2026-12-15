@@ -5,6 +5,7 @@
 <!-- ============================================================ 头部（吸顶） -->
 <th:block th:fragment="header(active)">
     <!-- 键盘用户可跳过重复导航，聚焦到主内容锚点 -->
+    <span id="site-top" tabindex="-1"></span>
     <a class="skip" th:href="'#main'" th:text="#{a11y.skip}">跳到主要内容</a>
     <header class="hdw" id="masthead">
         <button class="directory-toggle" hidden type="button" aria-controls="directory" aria-expanded="false" th:aria-label="#{issue.directory}"><i></i><i></i></button>
@@ -111,54 +112,48 @@
 
 <!-- ============================================================ 页脚 -->
 <th:block th:fragment="footer">
-    <footer class="foot">
-        <div class="top">
-            <div class="c">
-                <div class="mark">
-                    <img th:src="@{/images/mark.png}" alt=""/>
-                    <b>FABRICLAB</b>
-                </div>
+    <link rel="stylesheet" th:href="@{/css/colophon.css?v=20261216d}"/>
+    <footer class="site-end" id="site-footer">
+        <div class="site-end__inner">
+            <div class="site-end__identity">
+                <a class="site-end__brand" th:href="@{/main}">
+                    <img th:src="@{/images/mark.png}" width="28" height="28" alt=""/>
+                    <span>FABRICLAB</span><span class="site-end__cn" lang="zh-CN">未染</span>
+                </a>
                 <p th:utext="#{foot.brand}">FABRICLAB 工坊<br>二〇一九年 · 上海</p>
-                <a class="tlink contact-link" th:href="@{/service}" th:text="#{studio.contact}"></a>
             </div>
-            <div class="c">
-                <b class="t" th:text="#{foot.shop}">选购</b>
-                <p>
-                    <a th:href="@{/series/1}" th:text="#{line.commute}">通勤出行</a><br>
-                    <a th:href="@{/series/2}" th:text="#{line.leisure}">休闲生活</a><br>
-                    <a th:href="@{/series/3}" th:text="#{line.outdoor}">户外运动</a><br>
-                    <a th:href="@{/series/4}" th:text="#{line.occasion}">礼服场合</a><br>
-                    <a th:href="@{/series/5}" th:text="#{line.home}">居家舒适</a>
-                </p>
-            </div>
-            <div class="c">
-                <b class="t" th:text="#{foot.service}">服务</b>
-                <p>
-                    <a th:href="@{/service}" th:text="#{svc.title}">客服中心</a><br>
-                    <a th:href="@{/fabrics}" th:text="#{fabrics.title}">面料档案</a><br>
-                    <a th:href="@{/crafts}" th:text="#{crafts.title}">工艺说明</a><br>
-                    <a th:href="@{/service}" th:utext="#{foot.service.mini}">尺码指南<br>修改与修补</a>
-                </p>
-            </div>
-            <div class="c">
-                <b class="t" th:text="#{foot.store}">门店</b>
-                <p><span th:text="#{issue.address}"></span><br/>
-                    <a href="tel:+862162580031">+86 21 6258 0031</a><br/>
-                    <a href="mailto:hello@fabriclab.cn">hello@fabriclab.cn</a></p>
-            </div>
+            <nav class="site-end__links" th:aria-label="#{foot.shop}">
+                <h2 th:text="#{foot.shop}">系列</h2>
+                <ul>
+                    <li th:each="key,i : ${ {'commute','leisure','outdoor','occasion','home'} }">
+                        <a th:href="@{/series/{id}(id=${i.count})}" th:text="${#messages.msg('line.' + key)}"></a>
+                    </li>
+                </ul>
+            </nav>
+            <nav class="site-end__links" th:aria-label="#{foot.service}">
+                <h2 th:text="#{foot.service}">顾客服务</h2>
+                <ul>
+                    <li><a th:href="@{/service}" th:text="#{svc.title}">客服中心</a></li>
+                    <li><a th:href="@{/fabrics}" th:text="#{fabrics.title}">面料档案</a></li>
+                    <li><a th:href="@{/crafts}" th:text="#{crafts.title}">工艺说明</a></li>
+                    <li><a th:href="@{/service#questions}" th:text="#{svc.faqTitle}">常见问题</a></li>
+                </ul>
+            </nav>
+            <section class="site-end__atelier" aria-labelledby="footer-atelier-title">
+                <div class="site-end__atelier-content">
+                    <h2 id="footer-atelier-title" th:text="#{foot.store}">上海静安工坊</h2>
+                    <address><span th:text="#{issue.address}"></span>
+                        <a href="tel:+862162580031">+86 21 6258 0031</a>
+                        <a href="mailto:hello@fabriclab.cn">hello@fabriclab.cn</a>
+                    </address>
+                    <a class="site-end__contact" th:href="@{/service}" th:text="#{studio.contact}">联系静安工坊</a>
+                </div>
+                <img class="site-end__texture" th:src="@{/images/look/selvedge.webp}" alt="" loading="lazy"/>
+            </section>
         </div>
-        <a class="signature" th:href="@{/main}" aria-label="FABRICLAB">
-            <svg viewBox="0 0 1000 140" aria-hidden="true"><text x="0" y="129" textLength="1000" lengthAdjust="spacingAndGlyphs">FABRICLAB</text></svg>
-        </a>
-        <div class="sub">
-            <span>© 2026 FABRICLAB ATELIER</span>
-            <span th:text="#{foot.icp}">沪 ICP 备 2026018842 号</span>
-            <div class="r">
-                <button type="button" data-top hidden th:text="#{issue.back}"></button>
-                <span th:text="#{foot.wechat}">微信</span>
-                <span th:text="#{foot.red}">小红书</span>
-                <span>INSTAGRAM</span>
-            </div>
+        <div class="site-end__legal">
+            <div><span>© 2026 FABRICLAB ATELIER</span><span th:text="#{foot.icp}">沪 ICP 备 2026018842 号</span></div>
+            <a class="site-end__top" href="#site-top"><span th:text="#{issue.back}">返回顶部</span><span aria-hidden="true">↑</span></a>
         </div>
     </footer>
     <script defer th:src="@{/js/atelier.js?v=20261216a}"></script>
