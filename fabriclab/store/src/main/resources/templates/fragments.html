@@ -6,11 +6,11 @@
 <th:block th:fragment="header(active)">
     <!-- 键盘用户可跳过重复导航，聚焦到主内容锚点 -->
     <a class="skip" th:href="'#main'" th:text="#{a11y.skip}">跳到主要内容</a>
-    <div class="hdw">
+    <header class="hdw">
         <div class="hdr">
-            <a class="logo" th:href="@{/main}">
+            <a class="logo" aria-label="FABRICLAB 未染" th:href="@{/main}">
                 <img th:src="@{/images/mark.png}" alt=""/>
-                <b>FABRICLAB</b>
+                <b>FABRICLAB</b><span class="word-cn">未染</span>
             </a>
             <!-- 主快捷导航：任何页面一键回到首页 / 全部商品 -->
             <nav class="hnav" th:aria-label="#{nav.home}">
@@ -73,7 +73,7 @@
                 </a>
             </div>
         </div>
-    </div>
+    </header>
 </th:block>
 
 <!-- ============================================================ 页脚 -->
@@ -86,10 +86,7 @@
                     <b>FABRICLAB</b>
                 </div>
                 <p style="max-width:250px" th:utext="#{foot.brand}">FABRICLAB 工坊<br>二〇一九年 · 上海</p>
-                <form class="subscribe" th:action="@{/main}" method="get">
-                    <input type="text" th:placeholder="#{foot.newsletter}"/>
-                    <button type="submit" th:text="#{foot.join}">订阅</button>
-                </form>
+                <a class="tlink contact-link" th:href="@{/service}" th:text="#{studio.contact}"></a>
             </div>
             <div class="c">
                 <b class="t" th:text="#{foot.shop}">选购</b>
@@ -107,7 +104,7 @@
                     <a style="color:inherit" th:href="@{/service}" th:text="#{svc.title}">客服中心</a><br>
                     <a style="color:inherit" th:href="@{/fabrics}" th:text="#{fabrics.title}">面料档案</a><br>
                     <a style="color:inherit" th:href="@{/crafts}" th:text="#{crafts.title}">工艺说明</a><br>
-                    <span style="color:var(--mute)" th:utext="#{foot.service.mini}">尺码指南<br>修改与修补</span>
+                    <a th:href="@{/service}" th:utext="#{foot.service.mini}">尺码指南<br>修改与修补</a>
                 </p>
             </div>
             <div class="c">
@@ -115,6 +112,7 @@
                 <p th:utext="#{foot.store.list}">静安区陕西北路 688 号 2F<br><br><br>HELLO@FABRICLAB.CN<br>+86 21 6258 0031</p>
             </div>
         </div>
+        <div class="foot-type" aria-hidden="true">FABRICLAB</div>
         <div class="sub">
             <span>© 2026 FABRICLAB ATELIER</span>
             <span style="margin-left:26px" th:text="#{foot.icp}">沪 ICP 备 2026018842 号</span>
@@ -125,7 +123,8 @@
             </div>
         </div>
     </footer>
-    <script th:src="@{/js/app.js?v=20261215a}"></script>
+    <script defer th:src="@{/js/atelier.js?v=20261215c}"></script>
+    <script th:src="@{/js/app.js?v=20261215c}"></script>
 </th:block>
 
 <!-- ============================================================ 商品卡 -->
@@ -167,8 +166,8 @@
 </a>
 
 <!-- ============================================================ 步骤条 -->
-<div th:fragment="steps(cur)" class="steps">
-    <div class="st" th:classappend="${cur == 1} ? 'on' : (${cur > 1} ? 'done')"><span class="no">01</span><span class="nm" th:text="#{step.bag}">购物袋</span>
+<div th:fragment="steps(cur)" class="steps" th:attr="data-current=${cur}">
+    <div class="st" th:classappend="${cur == 1} ? 'on' : (${cur > 1} ? 'done')"><span class="no">01</span><a class="nm" th:if="${cur == 2}" th:href="@{/cart}" th:text="#{step.bag}">购物袋</a><span class="nm" th:unless="${cur == 2}" th:text="#{step.bag}">购物袋</span>
     </div>
     <span class="bar"></span>
     <div class="st" th:classappend="${cur == 2} ? 'on' : (${cur > 2} ? 'done')"><span class="no">02</span><span class="nm" th:text="#{step.checkout}">确认订单</span>

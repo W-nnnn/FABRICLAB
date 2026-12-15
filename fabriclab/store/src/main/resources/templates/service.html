@@ -5,10 +5,10 @@
     <link rel="icon" type="image/png" th:href="@{/images/mark.png}"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="|#{nav.brand} · #{svc.title}|">FABRICLAB · 客服中心</title>
-    <link rel="stylesheet" th:href="@{/css/store.css?v=20261215a}"/>
+    <link rel="stylesheet" th:href="@{/css/store.css?v=20261215c}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
-<div class="page">
+<div class="page" data-view="service">
 
     <th:block th:replace="~{fragments :: header('service')}"></th:block>
     <span id="main" tabindex="-1"></span>
@@ -19,6 +19,11 @@
     </div>
 
     <section class="svc-page">
+        <div class="svc-cover" th:if="${currentUser == null}">
+            <div><p class="edition-label" th:text="#{studio.try}"></p><h2 th:text="#{studio.service}"></h2>
+                <p class="lead" th:text="#{studio.ask}"></p></div>
+            <img th:src="@{/images/look/selvedge.webp}" alt=""/>
+        </div>
         <div class="svc-head">
             <h1 th:text="#{svc.title}">客服中心</h1>
             <div class="svc-head__act" th:if="${currentUser != null}">
@@ -197,6 +202,8 @@
                 <h2 th:text="#{svc.faqTitle}">常见问题</h2>
                 <span class="tiny" th:text="#{svc.faqNote}">按本站实际功能作答</span>
             </div>
+            <input class="faq-search" type="search" th:placeholder="#{studio.faq}" th:aria-label="#{studio.faq}" hidden/>
+            <p class="lead" id="no-faq" role="status" hidden th:text="#{studio.noFaq}"></p>
             <details class="svc-faq" th:each="f, s : ${faqs}">
                 <summary>
                     <span class="svc-faq__no" th:text="${#numbers.formatInteger(s.count, 2)}">01</span>

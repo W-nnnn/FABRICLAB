@@ -1,4 +1,4 @@
-/* FABRICLAB 面料档案 / 工艺说明：滚动入场、章节索引联动、阅读进度、编号视差、织纹鼠标视差。
+/* FABRICLAB 面料档案 / 工艺说明：滚动入场、章节索引联动、阅读进度、编号视差。
    脚本失效或系统开启「减少动态效果」时，页面内容全部保持可读。 */
 (function () {
   'use strict';
@@ -13,7 +13,6 @@
   var chapters = Array.prototype.slice.call(document.querySelectorAll('.fa-chapter'));
   var items = Array.prototype.slice.call(document.querySelectorAll('.fa-index__item, .fa-rail__stop'));
   var progress = document.querySelector('.fa-progress i');
-  var weave = document.querySelector('.fa-weave');
 
   /* 脚本确认可用后才把待入场元素隐藏；任何异常路径下内容都是默认可见的 */
   if (!reduce) document.documentElement.classList.add('fa-anim');
@@ -82,18 +81,4 @@
   window.addEventListener('load', update);
   update();
 
-  /* 织纹随鼠标做小幅视差（仅精确指针设备） */
-  if (weave && !reduce && window.matchMedia && window.matchMedia('(hover: hover)').matches) {
-    weave.addEventListener('mousemove', function (e) {
-      var r = weave.getBoundingClientRect();
-      var x = (e.clientX - r.left) / r.width - 0.5;
-      var y = (e.clientY - r.top) / r.height - 0.5;
-      weave.style.setProperty('--mxp', (x * 16).toFixed(1) + 'px');
-      weave.style.setProperty('--myp', (y * 16).toFixed(1) + 'px');
-    });
-    weave.addEventListener('mouseleave', function () {
-      weave.style.setProperty('--mxp', '0px');
-      weave.style.setProperty('--myp', '0px');
-    });
-  }
 })();

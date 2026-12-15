@@ -5,10 +5,10 @@
     <link rel="icon" type="image/png" th:href="@{/images/mark.png}"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="|#{nav.brand} · #{account.center}|">FABRICLAB · 我的账户</title>
-    <link rel="stylesheet" th:href="@{/css/store.css?v=20261215a}"/>
+    <link rel="stylesheet" th:href="@{/css/store.css?v=20261215c}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
-<div class="page">
+<div class="page" data-view="orders">
 
     <th:block th:replace="~{fragments :: header('account')}"></th:block>
 
@@ -34,7 +34,7 @@
     </section>
 
     <!-- 账户中心：左板块导航 + 右内容区 -->
-    <div style="display:flex;gap:48px;align-items:flex-start;padding:34px var(--gx) 0">
+    <div class="member-layout">
 
         <!-- 左：板块导航（当前页内切换，无整页跳转） -->
         <nav class="anav" th:aria-label="#{account.center}">
@@ -63,7 +63,7 @@
                 <div id="opanel">
                     <!-- 状态筛选 -->
                     <div style="padding-top:24px">
-                        <div style="border-bottom:1px solid var(--line);display:flex;align-items:flex-end">
+                        <div class="order-tabs">
                             <a class="ptab"
                                th:style="${query.status() == null}
                                          ? 'margin-right:42px;padding-bottom:15px;font-family:var(--f-body);font-size:12.5px;letter-spacing:.06em;border-bottom:1.5px solid var(--ink);color:var(--ink)'
@@ -125,9 +125,8 @@
                                       th:text="${tr.t(row.statusLabel)}">待支付</span>
                             </div>
 
-                            <div style="display:flex;align-items:center;margin-top:20px;padding-top:18px;
-                                        border-top:1px solid var(--line)">
-                                <div style="display:flex;gap:8px;flex:none">
+                            <div class="purchase-row">
+                                <div class="purchase-photos">
                                     <div th:each="t : ${row.thumbs}"
                                          style="width:78px;height:100px;background:var(--linen);overflow:hidden">
                                         <img th:src="${'/' + t.image}" th:alt="${tr.t(t.name)}" loading="lazy"
@@ -139,7 +138,7 @@
                                         <span class="din" style="font-size:11px;letter-spacing:.14em;color:var(--mute)">FW26</span>
                                     </div>
                                 </div>
-                                <div style="margin-left:22px">
+                                <div class="purchase-items">
                                     <div style="font-size:13px;letter-spacing:.03em">
                                         <span th:each="t, s : ${row.thumbs}"
                                               th:text="${(s.first ? '' : ' / ') + tr.t(t.name)}">本季单品</span>
@@ -161,7 +160,7 @@
                                          th:text="|¥ ${#numbers.formatDecimal(row.order.totalAmount, 1, 2)}|">¥ 0.00</div>
                                     <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:10px">
                                         <a class="btn sm" th:if="${row.order.status == 'PENDING_PAYMENT'}"
-                                           th:href="@{/orders/{id}(id=${row.order.id})}" th:text="#{orders.pay}">去支付</a>
+                                           th:href="@{/orders/{id}/payment(id=${row.order.id})}" th:text="#{orders.pay}">去支付</a>
                                         <a class="btn ghost sm" th:if="${row.order.status != 'PENDING_PAYMENT'}"
                                            th:href="@{/orders/{id}(id=${row.order.id})}" th:text="#{orders.view}">查看详情</a>
                                     </div>
@@ -195,7 +194,7 @@
                             <h2 class="h2" style="margin-top:14px" th:text="#{account.shortcut.title}">账户里的其他</h2>
                         </div>
                     </div>
-                    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding-top:22px">
+                    <div class="member-links">
                         <a class="qcard" th:href="@{/category}">
                             <div class="qrow">
                                 <span class="qno">01</span>
@@ -315,6 +314,5 @@
     <div style="height:70px"></div>
     <th:block th:replace="~{fragments :: footer}"></th:block>
 </div>
-<script th:src="@{/js/app.js?v=20261215a}"></script>
 </body>
 </html>

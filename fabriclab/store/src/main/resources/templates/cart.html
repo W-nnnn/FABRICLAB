@@ -5,10 +5,10 @@
     <link rel="icon" type="image/png" th:href="@{/images/mark.png}"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="|#{nav.brand} · #{cart.title}|">FABRICLAB · 购物袋</title>
-    <link rel="stylesheet" th:href="@{/css/store.css?v=20261215a}"/>
+    <link rel="stylesheet" th:href="@{/css/store.css?v=20261215c}"/>
 </head>
 <body class="pg-cart" th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
-<div class="page">
+<div class="page" data-view="cart">
 
     <th:block th:replace="~{fragments :: header(null)}"></th:block>
 
@@ -69,10 +69,12 @@
                             <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
                             <input type="hidden" name="itemId" th:value="${line.itemId}"/>
                             <input type="hidden" name="version" th:value="${line.version}"/>
-                            <span class="qbox">
+                            <span class="qbox" data-qty>
+                                <button type="button" data-minus th:aria-label="#{cart.qty.minus}">−</button>
                                 <input class="qty-input" type="number" name="quantity"
                                        th:value="${line.quantity}" min="1" max="99" step="1"
-                                       th:aria-label="#{cart.qty.aria}"/>
+                                       required th:aria-label="#{cart.qty.aria}"/>
+                                <button type="button" data-plus th:aria-label="#{cart.qty.plus}">+</button>
                             </span>
                             <button type="submit" class="cart-act" th:text="#{cart.update}">更新</button>
                         </form>
@@ -105,11 +107,13 @@
 
             <aside class="cart-summary">
                 <div class="cart-sum-card">
+                    <p class="cart-pending" role="status" hidden><span th:text="#{studio.dirty}"></span>
+                        <button type="button" class="tlink" data-reset-bag th:text="#{studio.reset}"></button></p>
                     <div class="cart-sum-title" th:text="#{checkout.summary}">订单摘要</div>
                     <div class="sum">
                         <div class="l"><span th:text="#{cart.subtotal}">商品件数</span>
                             <b th:text="|${view.totalQuantity}|">0</b></div>
-                        <div class="l"><span th:text="#{cart.payable}">可结算合计</span>
+                        <div class="l" th:if="${view.hasInvalid}"><span th:text="#{cart.payable}">可结算合计</span>
                             <b th:text="|¥ ${#numbers.formatDecimal(view.payableTotal, 1, 2)}|">¥ 0.00</b></div>
                         <div class="l tot"><span th:text="#{cart.total}">合计</span>
                             <b th:text="|¥ ${#numbers.formatDecimal(view.payableTotal, 1, 2)}|">¥ 0.00</b></div>

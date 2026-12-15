@@ -5,30 +5,29 @@
     <link rel="icon" type="image/png" th:href="@{/images/mark.png}"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="|#{nav.brand} · #{pay.title}|">FABRICLAB · 支付</title>
-    <link rel="stylesheet" th:href="@{/css/store.css?v=20261215a}"/>
+    <link rel="stylesheet" th:href="@{/css/store.css?v=20261215c}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
-<div class="page">
+<div class="page" data-view="payment">
 
     <p class="flash warn" style="margin:20px var(--gx) 0" th:if="${orderError != null}" th:text="${tr.t(orderError)}">提示</p>
     <p class="flash" style="margin:20px var(--gx) 0" th:if="${orderFlash != null}" th:text="${tr.t(orderFlash)}">提示</p>
 
-    <div style="display:flex;height:880px">
-        <!-- 左：大片 -->
-        <div style="width:640px;flex:none;position:relative;
-                    background:url('/images/look/lb-09.jpg') center 22%/cover no-repeat, var(--linen)">
+    <div class="account-layout">
+        <div class="account-portrait payment-photo">
             <a style="position:absolute;left:44px;top:40px;display:flex;align-items:center;gap:10px"
                th:href="@{/main}">
                 <img th:src="@{/images/mark.png}" alt="" style="height:24px"/>
                 <b class="din" style="font-size:13px;letter-spacing:.22em;font-weight:700">FABRICLAB</b>
             </a>
             <div style="position:absolute;left:44px;bottom:44px;right:44px;font-size:11.5px;line-height:2;
-                        letter-spacing:.05em;color:rgba(26,26,26,.7)"
+                        letter-spacing:.05em;color:var(--paper)"
                  th:utext="#{pay.quote}">一件衣服的生命，从一块未染的布开始。<br>—— FW26 第七辑手记</div>
         </div>
 
         <!-- 右：支付 -->
-        <div style="flex:1;padding:56px 78px 48px 72px;display:flex;flex-direction:column">
+        <div class="payment-copy">
+            <th:block th:replace="~{fragments :: steps(3)}"></th:block>
             <div style="display:flex;align-items:baseline">
                 <span class="eyebrow" th:text="#{pay.eyebrow}">支付</span>
                 <span class="tiny" style="margin-left:auto;letter-spacing:.2em" th:text="#{pay.secure}">
@@ -47,7 +46,7 @@
 
             <div style="margin-top:34px;padding-top:28px;border-top:1px solid var(--line)">
                 <div class="tiny" style="letter-spacing:.22em" th:text="#{pay.amount}">应付金额</div>
-                <div class="din" style="margin-top:12px;font-size:52px;font-weight:500;letter-spacing:-.02em"
+                <div class="din statement-total"
                      th:text="|¥ ${#numbers.formatDecimal(view.order.totalAmount, 1, 2)}|">¥ 0.00</div>
             </div>
 
@@ -59,7 +58,7 @@
                                  background:var(--ink)"></span>
                     <span style="margin-left:14px;font-size:12.5px;letter-spacing:.03em"
                           th:text="#{pay.wechat}">微信支付</span>
-                    <span class="din" style="margin-left:10px;font-size:8.5px;letter-spacing:.18em;
+                    <span class="din" style="margin-left:10px;font-size:12px;letter-spacing:.18em;
                                              color:var(--rust-ink)" th:text="#{pay.sandbox}">演示</span>
                 </div>
             </div>

@@ -6,54 +6,85 @@
     <link rel="icon" type="image/png" th:href="@{/images/mark.png}"/>
     <link rel="preload" as="font" type="font/woff2" crossorigin th:href="@{/fonts/NotoSerifSC-500.woff2}"/>
     <title th:text="|#{nav.brand} · #{home.title}|">FABRICLAB · 未染</title>
-    <link rel="stylesheet" th:href="@{/css/store.css?v=20261215a}"/>
+    <link rel="stylesheet" th:href="@{/css/store.css?v=20261215c}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
-<div class="page edition">
+<div class="page edition" data-view="index">
     <th:block th:replace="~{fragments :: header('home')}"></th:block>
     <main id="main" tabindex="-1">
         <section class="campaign" aria-labelledby="collection" data-campaign>
             <div class="campaign__photos">
-                <img class="is-current" th:src="@{/images/look/wide-01.jpg}" th:alt="#{home.photo.one}" fetchpriority="high"/>
-                <img th:attr="data-src=@{/images/look/wide-02.jpg}" th:alt="#{home.photo.two}" aria-hidden="true"/>
-                <img th:attr="data-src=@{/images/look/lb-03.jpg}" th:alt="#{home.photo.three}" aria-hidden="true"/>
+                <img class="is-current" th:src="@{/images/look/portrait.webp}" width="1024" height="1536" th:alt="#{home.photo.one}" fetchpriority="high"/>
+                <img class="is-facing" th:src="@{/images/look/shore.webp}" width="1024" height="1456" th:alt="#{home.photo.two}" fetchpriority="high"/>
+                <img th:src="@{/images/look/selvedge.webp}" width="1024" height="1456" th:alt="#{home.photo.three}" fetchpriority="low"/>
             </div>
             <div class="campaign__copy">
-                <p class="edition-label" th:text="#{home.eyebrow}">二〇二六 秋冬 · 第七辑</p>
-                <h1 id="collection" th:text="#{home.display}">未染</h1>
-                <p class="campaign__motto" th:text="#{home.slogan}">布本无色，衣有十年。</p>
-                <p class="lead" th:text="#{home.lead}"></p>
+                <p class="campaign__season"><span th:text="#{home.eyebrow}"></span><i></i>COLLECTION VII</p>
+                <h1 id="collection"><span th:text="#{home.slogan}">风起时</span><em lang="en" th:if="${lang != 'en'}">Into the Wind</em></h1>
                 <div class="campaign__actions">
-                    <a class="btn" th:href="@{/category}"><span th:text="#{home.cta}">进入选购</span>
-                        <svg width="25" height="12" viewBox="0 0 25 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 6h24m-6-5 6 5-6 5"/></svg>
-                    </a>
-                    <a class="tlink" href="#lookbook" th:text="#{home.lookbook}">查看型录</a>
+                    <a th:href="@{/category}" th:text="#{home.cta}">选购秋冬系列</a>
+                    <a th:if="${!home.lines().isEmpty()}" href="#lookbook" th:text="#{home.lookbook}">翻阅型录</a>
                 </div>
             </div>
+            <a class="spine" href="#lookbook" th:if="${!home.lines().isEmpty()}" th:aria-label="#{home.lookbook}">
+                <svg width="16" height="34" viewBox="0 0 16 34" fill="none" stroke="currentColor" aria-hidden="true"><path d="M8 0v32m-6-7 6 7 6-7"/></svg>
+            </a>
             <div class="campaign__controls" hidden>
-                <button type="button" data-step="-1" th:aria-label="#{product.prev.img}"><svg width="24" height="12" viewBox="0 0 25 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="M25 6H1m6-5L1 6l6 5"/></svg></button>
+                <button type="button" data-step="-1" th:aria-label="#{studio.previous}"><svg width="24" height="12" viewBox="0 0 25 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="M25 6H1m6-5L1 6l6 5"/></svg></button>
                 <span class="folio" aria-live="polite" aria-atomic="true"><b>01</b><i></i><span>03</span></span>
-                <button type="button" data-step="1" th:aria-label="#{product.next.img}"><svg width="24" height="12" viewBox="0 0 25 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 6h24m-6-5 6 5-6 5"/></svg></button>
+                <button type="button" data-step="1" th:aria-label="#{studio.next}"><svg width="24" height="12" viewBox="0 0 25 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 6h24m-6-5 6 5-6 5"/></svg></button>
             </div>
-            <span class="campaign__imprint" th:text="#{home.vert}"></span>
         </section>
 
         <section class="spread" id="lookbook" th:if="${!home.lines().isEmpty()}">
+            <div class="folio-intro" data-hm><span class="folio-mark" aria-hidden="true">VII</span>
+                <div><p class="edition-label" th:text="#{studio.subtitle}"></p><p class="wind-line" th:text="#{home.lead}"></p></div>
+            </div>
             <div class="ptitle" data-hm>
-                <div><p class="edition-label">FW26 &nbsp; / &nbsp; LOOKBOOK</p><h2 class="h2" th:text="#{home.lines}">系列型录</h2></div>
+                <div><p class="edition-label">COLLECTION VII</p><h2 class="h2" th:text="#{home.lines}">秋冬型录</h2></div>
                 <a class="tlink r" th:href="@{/category}" th:text="#{nav.all}">全部商品</a>
             </div>
-            <div class="hm-lines" data-hm-group th:with="pics=${ {'lb-04','lb-02','lb-10','lb-07','lb-09'} }">
-                <a th:each="branch, i : ${home.lines()}" th:href="@{/category(category=${branch.line().id})}">
-                    <div><img th:src="@{|/images/look/${pics[i.index % 5]}.jpg|}" alt="" loading="lazy"/></div>
-                    <span><i th:text="${#numbers.formatInteger(i.count, 2)}"></i><b th:text="${tr.t(branch.line().name)}"></b>
+            <div class="hm-lines" data-hm-group th:with="pics=${ {'lb-04','lb-02','lb-10','lb-07','lb-03'} }, keys=${ {'commute','leisure','outdoor','occasion','home'} }">
+                <a th:each="branch, i : ${home.lines()}" th:href="@{/series/{id}(id=${branch.line().id})}"
+                   th:with="pos=${branch.line().id - 1}, known=${pos >= 0 and pos < 5}">
+                    <div><img th:src="@{|/images/look/${pics[known ? pos : i.index % 5]}.jpg|}" alt="" loading="lazy"/></div>
+                    <span><i th:text="${#numbers.formatInteger(i.count, 2)}"></i>
+                        <b th:text="${known ? #messages.msg('line.' + keys[pos]) : tr.t(branch.line().name)}"></b>
+                        <small th:if="${known}" th:text="${#messages.msg('line.' + keys[pos] + '.d')}"></small>
                         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
                     </span>
                 </a>
             </div>
         </section>
 
-        <section class="spread" th:if="${home.newArrivals() != null and !home.newArrivals().isEmpty()}">
+        <section class="spread edit" th:aria-label="#{home.feat.section}" th:if="${home.featured() != null and !home.featured().isEmpty()}">
+            <div class="ptitle" data-hm>
+                <div><p class="edition-label" th:text="#{home.feat.eb}"></p><h2 class="h2" th:text="#{home.feat.title}">精选推荐</h2></div>
+                <a class="tlink r" th:href="@{/category}" th:text="#{home.feat.all(${onSaleTotal})}"></a>
+            </div>
+            <div class="g4" data-hm-group>
+                <th:block th:each="p, s : ${home.featured()}">
+                    <a th:replace="~{fragments :: card(${p}, ${#numbers.formatInteger(s.count, 2)})}"></a>
+                </th:block>
+            </div>
+        </section>
+
+        <section class="workroom">
+            <div class="workroom__photo"><img th:src="@{/images/look/selvedge.webp}" loading="lazy" th:alt="#{home.photo.three}"/></div>
+            <div class="workroom__text" data-hm>
+                <p class="edition-label" th:text="#{home.rules.eb}"></p>
+                <h2 class="h2" th:text="#{home.rules.title}"></h2>
+                <article th:each="n : ${ {1,2,3} }">
+                    <span class="din" th:text="|0${n}|"></span>
+                    <div><h3 th:text="${#messages.msg('home.r' + n + '.t')}"></h3>
+                        <p class="lead" th:text="${#messages.msg('home.r' + n + '.body')}"></p>
+                    </div>
+                </article>
+                <a class="tlink" th:href="@{/fabrics}" th:text="#{fabrics.title}"></a>
+            </div>
+        </section>
+
+        <section class="spread arrivals" th:aria-label="#{home.new.section}" th:if="${home.newArrivals() != null and !home.newArrivals().isEmpty()}">
             <div class="ptitle" data-hm>
                 <div><p class="edition-label" th:text="#{home.new.eb}"></p><h2 class="h2" th:text="#{home.new.title}">新品上架</h2></div>
                 <a class="tlink r" th:href="@{/category}" th:text="#{home.new.all(${onSaleTotal})}"></a>
@@ -66,69 +97,29 @@
             <div class="spread__note tiny"><span th:text="#{home.new.meta}"></span><span th:text="#{home.new.note}"></span></div>
         </section>
 
-        <section class="workroom">
-            <div class="workroom__photo"><img th:src="@{/images/fibres/cotton-02.jpg}" loading="lazy" alt=""/></div>
-            <div class="workroom__text" data-hm>
-                <p class="edition-label" th:text="#{home.rules.eb}"></p>
-                <h2 class="h2" th:text="#{home.rules.title}"></h2>
-                <article th:each="n : ${ {1,2,3} }">
-                    <span class="din" th:text="|0${n}|"></span>
-                    <div><h3 th:text="${#messages.msg('home.r' + n + '.t')}"></h3>
-                        <p th:text="${#messages.msg('home.r' + n + '.sub')}"></p>
-                        <p class="lead" th:text="${#messages.msg('home.r' + n + '.body')}"></p>
-                    </div>
-                </article>
-                <a class="tlink" th:href="@{/fabrics}" th:text="#{fabrics.title}"></a>
-            </div>
-        </section>
-
-        <section class="spread" th:if="${home.featured() != null and !home.featured().isEmpty()}">
-            <div class="ptitle" data-hm>
-                <div><p class="edition-label" th:text="#{home.feat.eb}"></p><h2 class="h2" th:text="#{home.feat.title}">精选推荐</h2></div>
-                <a class="tlink r" th:href="@{/category}" th:text="#{home.feat.all(${onSaleTotal})}"></a>
-            </div>
-            <p class="lead spread__intro" th:text="#{home.feat.lead(${onSaleTotal})}"></p>
-            <div class="g4" data-hm-group>
-                <th:block th:each="p, s : ${home.featured()}">
-                    <a th:replace="~{fragments :: card(${p}, ${#numbers.formatInteger(s.count, 2)})}"></a>
-                </th:block>
-            </div>
-            <div class="swatches tiny"><span th:text="#{home.feat.colours}"></span>
-                <span th:text="#{colour.charcoal}"></span><span th:text="#{colour.sand}"></span><span th:text="#{colour.brown}"></span>
-            </div>
-        </section>
-
         <section class="workroom dark">
             <div class="workroom__photo">
-                <img th:src="@{/images/look/wide-03.jpg}" alt="" loading="lazy"/>
-                <div class="workroom__caption"><p th:text="#{home.edit.eb}"></p><h2 th:utext="#{home.edit.title}"></h2>
-                    <a class="tlink" th:href="@{/category}" th:text="#{home.edit.cta}"></a>
-                </div>
+                <img th:src="@{/images/look/shore.webp}" th:alt="#{home.photo.two}" loading="lazy"/>
             </div>
             <div class="workroom__text" data-hm>
                 <p class="edition-label" th:text="#{home.atelier.eb}"></p>
                 <h2 class="h2" th:utext="#{home.atelier.title}"></h2>
                 <p class="lead" th:text="#{home.atelier.lead}"></p>
-                <dl class="workroom__figures">
-                    <div><dt th:text="#{home.atelier.n1}"></dt><dd>18</dd></div>
-                    <div><dt th:text="#{home.atelier.n2}"></dt><dd>09</dd></div>
-                    <div><dt th:text="#{home.atelier.n3}"></dt><dd th:text="${#numbers.formatInteger(onSaleTotal, 2)}"></dd></div>
-                </dl>
                 <a class="tlink" th:href="@{/crafts}" th:text="#{home.atelier.more}"></a>
             </div>
         </section>
         <div class="spread">
-            <div class="svc" data-hm-group>
+            <a class="svc" th:href="@{/service}" data-hm-group>
                 <div class="c" th:each="key, i : ${ {'ship','return','repair','fit'} }" th:with="labels=${ {'SHIPPING','RETURNS','REPAIRS','FITTING'} }">
                     <div class="no" th:text="${labels[i.index]}"></div>
                     <div class="t" th:text="${#messages.msg('svc.' + key + '.t')}"></div>
                     <div class="d" th:utext="${#messages.msg('svc.' + key + '.d')}"></div>
                 </div>
-            </div>
+            </a>
         </div>
     </main>
     <th:block th:replace="~{fragments :: footer}"></th:block>
 </div>
-<script th:src="@{/js/home-motion.js?v=20261215a}"></script>
+<script th:src="@{/js/home-motion.js?v=20261215c}"></script>
 </body>
 </html>

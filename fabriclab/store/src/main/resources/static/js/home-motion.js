@@ -5,24 +5,28 @@
   if (!cover) return;
   var photos = Array.from(cover.querySelectorAll('.campaign__photos img'));
   var controls = cover.querySelector('.campaign__controls');
-  var current = 0, requested = 0;
+  var requested = 0;
+  var single = window.matchMedia('(max-width: 760px)');
   function turn(step) {
     requested = (requested + step + photos.length) % photos.length;
-    var index = requested, photo = photos[index];
-    function show() {
+    var index = requested, facing = (index + 1) % photos.length;
+    var visible = single.matches ? [photos[index]] : [photos[index], photos[facing]];
+    Promise.all(visible.map(function (img) {
+      return img.decode ? img.decode() : Promise.resolve();
+    })).then(function () {
       if (requested !== index) return;
-      photos[current].classList.remove('is-current');
-      photos[current].setAttribute('aria-hidden', 'true');
-      photo.removeAttribute('aria-hidden');
-      photo.classList.add('is-current');
-      current = index;
+      photos.forEach(function (img, i) {
+        img.classList.toggle('is-current', i === index);
+        img.classList.toggle('is-facing', i === facing);
+        img.setAttribute('aria-hidden', String(i !== index && (single.matches || i !== facing)));
+      });
       controls.querySelector('b').textContent = String(index + 1).padStart(2, '0');
-    }
-    if (photo.complete && photo.naturalWidth) return show();
-    photo.onload = show;
-    photo.onerror = function () { if (requested === index) requested = current; };
-    if (photo.dataset.src) photo.src = photo.dataset.src;
+    }).catch(function () {
+      if (requested === index) requested = photos.findIndex(function (img) { return img.classList.contains('is-current'); });
+    });
   }
+  single.addEventListener('change', function () { turn(0); });
+  turn(0);
   if (controls && photos.length > 1) {
     controls.hidden = false;
     controls.querySelector('.folio span').textContent = String(photos.length).padStart(2, '0');

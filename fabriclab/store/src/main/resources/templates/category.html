@@ -5,10 +5,10 @@
     <link rel="icon" type="image/png" th:href="@{/images/mark.png}"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="|#{nav.brand} · #{shop.title}|">FABRICLAB · 全部商品</title>
-    <link rel="stylesheet" th:href="@{/css/store.css?v=20261215a}"/>
+    <link rel="stylesheet" th:href="@{/css/store.css?v=20261215c}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
-<div class="page">
+<div class="page" data-view="category">
 
     <th:block th:replace="~{fragments :: header('shop')}"></th:block>
 
@@ -32,8 +32,9 @@
     </div>
 
     <section class="chero" id="ch-top">
+        <div class="shop-signature" aria-hidden="true">VII</div>
         <h1 class="chero__title" th:text="${result.scope().selectedLine() != null} ? ${tr.t(result.scope().selectedLine().name)} : #{shop.all}">全部商品</h1>
-        <p class="lead" th:text="#{shop.lead(${result.scope().selectedLine() != null ? result.page.total : onSaleTotal})}"></p>
+        <p class="lead" th:text="#{shop.lead(${result.page.total})}"></p>
     </section>
 
     <nav class="lstrip" th:aria-label="#{shop.f.category}">
@@ -95,7 +96,10 @@
 
     <!-- ==================================================== 规格行：季辑 · 搜索 · 排序分段 -->
     <div class="cattools">
-        <span class="tiny cattools__range" th:text="#{shop.range}">FW26 第七辑</span>
+        <div class="density" role="group" th:aria-label="#{studio.grid}" hidden>
+            <button type="button" data-grid="large" th:title="#{studio.large}" th:aria-label="#{studio.large}" aria-pressed="false"><svg width="18" height="16" viewBox="0 0 18 16" fill="currentColor" aria-hidden="true"><path d="M0 0h8v16H0zM10 0h8v16h-8z"/></svg></button>
+            <button type="button" data-grid="compact" th:title="#{studio.compact}" th:aria-label="#{studio.compact}" aria-pressed="true"><svg width="18" height="16" viewBox="0 0 18 16" fill="currentColor" aria-hidden="true"><path d="M0 0h5v7H0zM6.5 0h5v7h-5zM13 0h5v7h-5zM0 9h5v7H0zM6.5 9h5v7h-5zM13 9h5v7h-5z"/></svg></button>
+        </div>
 
         <form class="csearch" action="/category" method="get" role="search" data-search>
             <input type="hidden" name="category" th:if="${result.scope().entry() != null}"
@@ -152,16 +156,16 @@
     </div>
 
     <!-- 当前条件：已选 chips + 清除 + 总数；排序应用中的进度线在这里 -->
-    <div class="catchips">
+    <div class="catchips" aria-live="polite">
         <th:block th:if="${result.scope().selectedLine() != null or result.scope().selectedType().name() != 'ALL' or query.keyword() != null or query.sort().name() != 'DEFAULT'}">
         <span class="tiny" th:text="#{shop.filtered}">已筛选</span>
         <span class="chip on" th:if="${result.scope().selectedLine() != null}">
             <span th:text="${tr.t(result.scope().selectedLine().name)}">通勤</span>
-            <a th:href="@{/category}" style="margin-left:2px">×</a>
+            <a th:href="@{/category}" style="margin-left:2px" th:aria-label="#{studio.stop}">×</a>
         </span>
         <span class="chip on" th:if="${result.scope().entryIsSecondLevel()}">
             <span th:text="${tr.t(result.scope().entry().name)}">成衣</span>
-            <a th:href="@{/category(category=${result.scope().selectedLine().id})}" style="margin-left:2px">×</a>
+            <a th:href="@{/category(category=${result.scope().selectedLine().id})}" style="margin-left:2px" th:aria-label="#{studio.stop}">×</a>
         </span>
         <span class="chip" th:if="${result.scope().selectedType().name() != 'ALL'}"
               th:text="${tr.t(result.scope().typeLabel())}">成衣</span>
@@ -172,12 +176,12 @@
         <span class="sortstate" style="margin-left:auto">
             <span class="sortstate__busy" th:text="#{shop.sort.busy}">正在应用排序…</span>
         </span>
-        <span class="tiny" style="margin-left:18px;letter-spacing:.16em"
+        <span class="tiny" th:if="${query.keyword() != null}" style="margin-left:18px;letter-spacing:.16em"
               th:text="${query.keyword() != null} ? #{shop.search.result(${result.page.total})} : |#{shop.showing} ${result.page.total}|">共 54 件</span>
     </div>
 
     <div class="cols catalogue-layout">
-        <div class="catpanel">
+        <aside class="catpanel">
             <div>
                 <div class="cap" th:text="#{shop.f.sub}">细分类</div>
                 <!-- 选中某条系列线：只列该线的子类，不再与顶部大块导航重复 -->
@@ -241,29 +245,7 @@
                    th:text="#{shop.clear.all}">清除筛选</a>
             </div>
 
-            <!-- 品牌与在售信息 -->
-            <div style="border-top:1px solid var(--line);margin-top:20px;padding-top:20px;
-                        display:grid;grid-template-columns:1fr 1fr;gap:18px 12px">
-                <div>
-                    <div class="din" style="font-size:18px;font-weight:500;letter-spacing:-.01em">100%</div>
-                    <div class="tiny" style="margin-top:5px" th:text="#{home.stat1}">天然纤维</div>
-                </div>
-                <div>
-                    <div class="din" style="font-size:18px;font-weight:500;letter-spacing:-.01em"
-                         th:text="${#numbers.formatInteger(lines.size(), 2)}">05</div>
-                    <div class="tiny" style="margin-top:5px" th:text="#{home.stat2}">系列线</div>
-                </div>
-                <div>
-                    <div class="din" style="font-size:18px;font-weight:500;letter-spacing:-.01em"
-                         th:text="${onSaleTotal}">42</div>
-                    <div class="tiny" style="margin-top:5px" th:text="#{home.stat3}">本季款式</div>
-                </div>
-                <div>
-                    <div class="din" style="font-size:18px;font-weight:500;letter-spacing:-.01em">72h</div>
-                    <div class="tiny" style="margin-top:5px" th:text="#{home.stat4}">打版周期</div>
-                </div>
-            </div>
-        </div>
+        </aside>
 
         <div class="catcol">
             <div class="catgrid" tabindex="0" th:aria-label="#{shop.title}" role="region">

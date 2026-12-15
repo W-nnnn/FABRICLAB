@@ -5,10 +5,10 @@
     <link rel="icon" type="image/png" th:href="@{/images/mark.png}"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="|#{nav.brand} · #{fabrics.title}|">FABRICLAB · 面料档案</title>
-    <link rel="stylesheet" th:href="@{/css/store.css?v=20261215a}"/>
+    <link rel="stylesheet" th:href="@{/css/store.css?v=20261215c}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
-<div class="page">
+<div class="page" data-view="fabrics">
 
     <th:block th:replace="~{fragments :: header('fabrics')}"></th:block>
 
@@ -31,32 +31,10 @@
                 <h1 class="fa-hero__title fa-reveal" style="--d:90ms"><span th:text="#{fabrics.title}">面料档案</span></h1>
                 <div class="fa-hero__kicker fa-reveal" style="--d:170ms" th:text="#{fabrics.hero.kicker}">四种纤维 · 四段来路</div>
                 <p class="fa-hero__lead fa-reveal" style="--d:250ms" th:text="#{fabrics.hero.lead}">我们做衣服不从颜色开始，从一根纤维开始。</p>
-                <div class="fa-hero__meta fa-reveal" style="--d:330ms">
-                    <b class="din">04</b>
-                    <span th:text="#{fabrics.hero.metricLabel}">类纤维 · 四种本色</span>
-                </div>
-                <div class="fa-hero__scroll fa-reveal" style="--d:420ms">
-                    <span th:text="#{fabrics.hero.scroll}">向下翻阅</span>
-                    <i aria-hidden="true"></i>
-                </div>
+                <a class="tlink journal-start" href="#ch1" th:text="#{fabrics.hero.scroll}"></a>
             </div>
-
-            <!-- 经纬画布：CSS 织纹 + SVG 丝线，缓慢流动并随鼠标做小幅视差 -->
-            <div class="fa-hero__art fa-reveal" style="--d:180ms" aria-hidden="true">
-                <div class="fa-weave">
-                    <div class="fa-weave__grid"></div>
-                    <div class="fa-weave__sheen"></div>
-                    <svg class="fa-weave__threads" viewBox="0 0 520 600" preserveAspectRatio="xMidYMid slice">
-                        <path class="fa-thread fa-thread--1" d="M-40 470 C 120 400 170 250 290 220 S 450 120 570 60"/>
-                        <path class="fa-thread fa-thread--2" d="M-40 520 C 130 470 210 330 320 300 S 470 190 570 140"/>
-                        <path class="fa-thread fa-thread--3" d="M-40 575 C 140 545 230 420 350 385 S 480 285 570 235"/>
-                    </svg>
-                    <div class="fa-weave__seal">
-                        <span>UNDYED</span><b>01—04</b><span>NATURAL FIBRE</span>
-                    </div>
-                    <span class="fa-weave__corner fa-weave__corner--tl"></span>
-                    <span class="fa-weave__corner fa-weave__corner--br"></span>
-                </div>
+            <div class="fa-hero__art fa-reveal journal-plate" style="--d:120ms">
+                <img th:src="@{/images/look/selvedge.webp}" th:alt="#{home.photo.three}" fetchpriority="high"/>
             </div>
         </div>
         <div class="fa-hero__rule"><span th:text="#{fabrics.hero.kicker}">四种纤维 · 四段来路</span><i></i><b class="din">01 / 04</b></div>
@@ -260,6 +238,6 @@
 
     <th:block th:replace="~{fragments :: footer}"></th:block>
 </div>
-<script th:src="@{/js/fabric-story.js?v=20261116d}"></script>
+<script th:src="@{/js/fabric-story.js?v=20261215c}"></script>
 </body>
 </html>

@@ -5,10 +5,10 @@
     <link rel="icon" type="image/png" th:href="@{/images/mark.png}"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="|#{nav.brand} · #{checkout.title}|">FABRICLAB · 确认订单</title>
-    <link rel="stylesheet" th:href="@{/css/store.css?v=20261215a}"/>
+    <link rel="stylesheet" th:href="@{/css/store.css?v=20261215c}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
-<div class="page">
+<div class="page" data-view="checkout">
 
     <th:block th:replace="~{fragments :: header(null)}"></th:block>
 
@@ -16,7 +16,7 @@
     <p class="flash warn" id="checkoutError" style="margin-top:24px" th:if="${checkoutError != null}"
        th:text="${tr.t(checkoutError)}">提示</p>
 
-    <div style="padding:34px var(--gx) 26px;display:flex;align-items:flex-end">
+    <div class="checkout-top">
         <div>
             <div class="eyebrow" th:text="#{checkout.eyebrow}">确认订单</div>
             <h1 class="h2" style="margin-top:12px;font-size:34px" th:text="#{checkout.heading}">确认订单</h1>
@@ -26,9 +26,9 @@
         </div>
     </div>
 
-    <div class="cols" style="display:flex;padding:14px var(--gx) 0">
+    <div class="checkout-layout">
         <!-- 左：收货与提交 -->
-        <div style="flex:1;min-width:0;max-width:812px">
+        <div class="address-book">
             <div class="eyebrow g" style="margin-bottom:20px" th:text="#{checkout.s1}">01 / 收货信息</div>
 
             <form th:action="@{/checkout/submit}" method="post" id="receiver">
@@ -36,7 +36,7 @@
 
                 <div class="field" th:classappend="${errorField == 'name'} ? ' error'">
                     <label class="lb" for="receiverName" th:text="#{checkout.name}">收件人</label>
-                    <input id="receiverName" type="text" name="receiverName" maxlength="50" required
+                    <input id="receiverName" autocomplete="name" type="text" name="receiverName" maxlength="50" required
                            th:value="${receiverName}" th:placeholder="#{checkout.name.ph}"
                            th:attr="aria-invalid=${errorField == 'name'} ? 'true' : 'false',aria-describedby=${errorField != null} ? 'checkoutError' : null"/>
                 </div>
@@ -49,25 +49,18 @@
                                th:value="${receiverPhone}" th:placeholder="#{checkout.phone.ph}"
                                th:attr="aria-invalid=${errorField == 'phone'} ? 'true' : 'false',aria-describedby=${errorField != null} ? 'checkoutError' : null"/>
                     </div>
-                    <div class="field" style="flex:1">
-                        <label class="lb" th:text="#{checkout.delivery}">配送方式</label>
-                        <input type="text" th:value="#{checkout.delivery.value}" readonly tabindex="-1"/>
-                    </div>
                 </div>
 
                 <div class="field" th:classappend="${errorField == 'address'} ? ' error'">
                     <label class="lb" for="receiverAddress" th:text="#{checkout.address}">详细地址</label>
-                    <input id="receiverAddress" type="text" name="receiverAddress" maxlength="255" required
+                    <input id="receiverAddress" autocomplete="street-address" type="text" name="receiverAddress" maxlength="255" required
                            th:value="${receiverAddress}" th:placeholder="#{checkout.address.ph}"
                            th:attr="aria-invalid=${errorField == 'address'} ? 'true' : 'false',aria-describedby=${errorField != null} ? 'checkoutError' : null"/>
                 </div>
             </form>
 
             <div class="eyebrow g" style="margin:38px 0 14px" th:text="#{checkout.s2}">02 / 配送方式</div>
-            <div style="display:flex;align-items:center;padding:17px 18px;border:1px solid var(--ink);
-                        margin-bottom:8px;background:var(--card)">
-                <span style="width:14px;height:14px;border-radius:50%;flex:none;border:1px solid var(--ink);
-                             background:var(--ink)"></span>
+            <div class="method chosen">
                 <div style="margin-left:14px">
                     <div style="font-size:12.5px;letter-spacing:.04em" th:text="#{checkout.ship1}">顺丰标快</div>
                     <div class="tiny" style="margin-top:5px;letter-spacing:.1em" th:text="#{checkout.ship1.d}">
@@ -77,10 +70,7 @@
                 <div class="din" style="margin-left:auto;font-size:11px;letter-spacing:.06em;color:var(--mute)"
                      th:text="#{checkout.free}">免运费</div>
             </div>
-            <div style="display:flex;align-items:center;padding:17px 18px;border:1px solid var(--line);
-                        margin-bottom:8px">
-                <span style="width:14px;height:14px;border-radius:50%;flex:none;border:1px solid var(--line2)">
-                </span>
+            <div class="method unavailable">
                 <div style="margin-left:14px">
                     <div style="font-size:12.5px;letter-spacing:.04em;color:var(--mute)"
                          th:text="#{checkout.ship2}">当日达 · 内环</div>
@@ -92,10 +82,7 @@
             </div>
 
             <div class="eyebrow g" style="margin:38px 0 14px" th:text="#{checkout.s3}">03 / 支付方式</div>
-            <div style="display:flex;align-items:center;padding:17px 18px;border:1px solid var(--ink);
-                        margin-bottom:8px;background:var(--card)">
-                <span style="width:14px;height:14px;border-radius:50%;flex:none;border:1px solid var(--ink);
-                             background:var(--ink)"></span>
+            <div class="method chosen">
                 <div style="margin-left:14px">
                     <div style="font-size:12.5px;letter-spacing:.04em">
                         <span th:text="#{checkout.pay1}">微信支付</span>
@@ -107,10 +94,7 @@
                 <div class="din" style="margin-left:auto;font-size:11px;letter-spacing:.16em;color:var(--mute)"
                      th:text="#{checkout.recommend}">推荐</div>
             </div>
-            <div style="display:flex;align-items:center;padding:17px 18px;border:1px solid var(--line);
-                        margin-bottom:8px">
-                <span style="width:14px;height:14px;border-radius:50%;flex:none;border:1px solid var(--line2)">
-                </span>
+            <div class="method unavailable">
                 <div style="margin-left:14px">
                     <div style="font-size:12.5px;letter-spacing:.04em;color:var(--mute)"
                          th:text="#{checkout.pay2}">支付宝</div>
@@ -121,8 +105,6 @@
             </div>
 
             <div style="margin-top:26px;display:flex;gap:12px;align-items:flex-start">
-                <span style="width:14px;height:14px;border:1px solid var(--line2);flex:none;margin-top:2px;
-                             background:var(--card)"></span>
                 <span style="font-size:11.5px;line-height:1.8;color:var(--mute)" th:text="#{checkout.terms}">
                     提交订单即表示同意《购买条款》与《隐私政策》，金额由服务端按订单计算。
                 </span>
@@ -134,15 +116,15 @@
         </div>
 
         <!-- 右：摘要 -->
-        <div class="cols-side" style="width:340px;flex:none;margin-left:56px;min-width:0">
-            <div style="background:var(--linen);padding:26px 26px 24px">
+        <div class="checkout-review">
+            <div class="checkout-ticket">
                 <div style="display:flex;align-items:baseline">
                     <span class="tiny" style="letter-spacing:.2em;color:var(--ink)" th:text="#{checkout.summary}">订单摘要</span>
                     <span class="tiny" style="margin-left:auto"
                           th:text="|${view.lines.size()} #{checkout.items}|">3 件</span>
                 </div>
 
-                <div style="margin-top:12px">
+                <div class="checkout-lines">
                     <div th:each="line : ${view.lines}"
                          style="display:flex;align-items:center;gap:14px;padding:11px 0">
                         <div style="width:54px;aspect-ratio:3/4;overflow:hidden;background:var(--card);flex:none">

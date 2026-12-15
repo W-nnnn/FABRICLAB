@@ -6,8 +6,7 @@ import java.util.List;
 
 /**
  * 版型与成衣尺寸参考：本工程一个款号即一个可购买单位，不做规格选项，
- * 因此不提供尺码选择，只把该款的实际成衣尺寸摊开给顾客看。
- * 品类由款名判定，尺寸按版型大类给出平铺实测值（误差 ±1 cm）。
+ * 按款名匹配同类版型的参考值，不等同于每件商品的实测数据。
  */
 public final class FitGuide {
 
@@ -20,8 +19,13 @@ public final class FitGuide {
 
     public static List<Row> of(Product product) {
         String name = product == null || product.getName() == null ? "" : product.getName();
-        if (contains(name, "围巾", "帽", "腰带", "手套", "袜", "手袋", "披肩", "领带")) {
+        // 没有可靠的对应量法时只展示已有版型及规格，不能把围巾尺寸当帽围或袜长。
+        if (contains(name, "围巾", "披肩")) {
             return List.of(new Row("fit.lheight", "180 cm"), new Row("fit.lwidth", "30 cm"));
+        }
+        if (contains(name, "腰带", "手套", "袜", "手袋", "领带", "半裙", "背心")
+                || (name.contains("帽") && !name.contains("连帽"))) {
+            return List.of();
         }
         if (contains(name, "连衣裙", "长裙", "半裙", "裙")) {
             return List.of(new Row("fit.length", "118 cm"), new Row("fit.chest", "96 cm"),

@@ -4,7 +4,7 @@
    dn=退出层级（旧页下沉、上层自顶落回） fade=无向流程流转 */
 (function () {
   'use strict';
-  if (window.__flApp) return; /* orders 页两处引用 app.js，防重复初始化 */
+  if (window.__flApp) return;
   window.__flApp = 1;
 
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -31,6 +31,7 @@
   }
   /* bfcache 返回：清洗残留的退出态（含前进后退恢复） */
   window.addEventListener('pageshow', function (e) {
+    leaving = false;
     if (e.persisted && page) {
       Object.keys(OUT).forEach(function (k) { page.classList.remove(OUT[k]); });
     }
@@ -75,7 +76,7 @@
     if (a.target === '_blank' || a.hasAttribute('download')) return;
     if (!sameOrigin(a.href)) return;
     if (a.href === location.href || a.href === location.href + '#') return;
-    if (reduce) return; /* 降级：直接原生跳转 */
+    if (reduce || document.startViewTransition) return; /* 原生跨文档转场与手动退出不叠加 */
     e.preventDefault();
     var target = a.href;
     run(dirOf(a), function () { window.location.href = target; });
@@ -87,7 +88,7 @@
     if (!f || !f.tagName || f.tagName !== 'FORM') return;
     if (f.hasAttribute('data-pjax')) return; /* 局部刷新表单由账户中心处理 */
     if (e.defaultPrevented) return; /* 已有脚本阻止（校验失败），不接管 */
-    if (reduce || !page) return;
+    if (reduce || !page || document.startViewTransition) return;
     var action = f.getAttribute('action') || location.href;
     if (!sameOrigin(action)) return;
     e.preventDefault();
@@ -144,7 +145,8 @@
   function pad(x) { return (x < 10 ? '0' : '') + x; }
 
   function paint() {
-    thumbs.forEach(function (t, k) { t.classList.toggle('on', k === idx); });
+    thumbs.forEach(function (t, k) { t.classList.toggle('on', k === idx); t.setAttribute('aria-pressed', String(k === idx)); });
+    imgs.forEach(function (im, k) { im.setAttribute('aria-hidden', String(k !== idx)); });
     if (counter) counter.textContent = pad(idx + 1) + ' / ' + pad(n);
   }
 
@@ -186,7 +188,7 @@
 
   /* 键盘左右方向键：仅当图集在视口内且焦点不在输入框时生效 */
   document.addEventListener('keydown', function (e) {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (document.querySelector('dialog[open]') || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
     var t = e.target;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
     var r = root.getBoundingClientRect();
@@ -265,7 +267,8 @@
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.anav [data-pane]'));
   function showPane(name) {
     tabs.forEach(function (t) {
-      t.classList.toggle('on', t.getAttribute('data-pane') === name);
+      t.classList.toggle('on', t.dataset.pane === name);
+      if (t.dataset.pane === name) t.setAttribute('aria-current','page'); else t.removeAttribute('aria-current');
     });
     Array.prototype.forEach.call(document.querySelectorAll('.apane'), function (p) {
       var on = p.id === 'pane-' + name;
@@ -282,7 +285,7 @@
       e.preventDefault();
       var name = t.getAttribute('data-pane');
       showPane(name);
-      if (history.replaceState) history.replaceState(null, '', '#' + name);
+      if (location.hash !== '#' + name) history.pushState(null, '', '#' + name);
     });
   });
   /* 快捷卡「账户设置」同页切换 */
@@ -291,8 +294,8 @@
       e.preventDefault();
       var name = a.getAttribute('data-pane-link');
       showPane(name);
-      if (history.replaceState) history.replaceState(null, '', '#' + name);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (location.hash !== '#' + name) history.pushState(null, '', '#' + name);
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
     });
   });
   var initial = (location.hash || '#orders').slice(1);
@@ -313,7 +316,12 @@
         /* 最快路径下也保留一小段暗场，让「换页」被感知到 */
         var wait = Math.max(0, 170 - (Date.now() - t0));
         setTimeout(function () {
-          if (next) pane.innerHTML = next.innerHTML;
+          if (!next) { window.location.assign(url); return; }
+          pane.innerHTML = next.innerHTML;
+          ['.mband .mstat .n', '#pane-orders > div:first-child .tiny'].forEach(function (selector) {
+            var old = document.querySelector(selector), fresh = doc.querySelector(selector);
+            if (old && fresh) old.textContent = fresh.textContent;
+          });
           if (push && history.pushState) history.pushState(null, '', url);
           pane.classList.remove('loading');
           if (!reduce) {
@@ -339,7 +347,11 @@
     var qs = new URLSearchParams(new FormData(f)).toString();
     load(f.getAttribute('action') + (qs ? '?' + qs : ''), true);
   });
-  window.addEventListener('popstate', function () { load(location.href, false); });
+  window.addEventListener('popstate', function () {
+    var key = location.hash.slice(1);
+    showPane(document.getElementById('pane-' + key) ? key : 'orders');
+    if (!key || key === 'orders') load(location.href, false);
+  });
 })();
 
 /* ============================================================ 选购列表局部刷新 */
@@ -383,7 +395,8 @@
     if (!card) { box.style.height = ''; updateFades(); return; }
     /* 中英文商品名换行会改变各行高度；按实际行轨计算，短列表不留空行。 */
     var tracks = getComputedStyle(grid);
-    var rows = tracks.gridTemplateRows.split(' ').slice(0, 3).map(parseFloat);
+    var limit = region.dataset.density === 'large' ? 2 : 3;
+    var rows = tracks.gridTemplateRows.split(' ').slice(0, limit).map(parseFloat);
     if (!rows.every(Number.isFinite)) { box.style.height = ''; return; }
     var h = rows.reduce(function (total, row) { return total + row; }, 0);
     box.style.height = Math.ceil(h + (rows.length - 1) * (parseFloat(tracks.rowGap) || 0)) + 2 + 'px';
@@ -397,6 +410,7 @@
   }
   function refitGrid() { clearTimeout(gridTimer); gridTimer = setTimeout(fitGrid, 120); }
   fitGrid();
+  region.addEventListener('fl:measure', fitGrid);
   window.addEventListener('load', fitGrid);
   window.addEventListener('resize', refitGrid);
   /* 网格内滚动位置变化（含图片加载后的高度重算）都刷新渐隐 */
@@ -452,8 +466,8 @@
 
   function load(url, mode, force, quiet, hold) {
     url = tidy(url);
-    if (!force && url === location.pathname + location.search) return; /* 条件没变，不重取 */
     if (busy) { pending = { url: url, mode: mode, quiet: quiet, hold: hold }; return; } /* 连点：记住最后一击，结束后再来 */
+    if (!force && url === location.pathname + location.search) return;
     busy = true;
     var mine = ++seq;
     var t0 = Date.now();
@@ -472,8 +486,19 @@
           var keepFocus = document.activeElement
             && document.activeElement.closest
             && document.activeElement.closest('form[data-search]');
+          if (!next) { window.location.assign(url); return; }
+          // 快速连输时不能用较早响应覆盖尚未提交的新文字。
+          if (quiet && keepFocus && tidy(formUrl(keepFocus)) !== url) {
+            busy = false;
+            region.classList.remove('busy', 'searching');
+            var newer = pending;
+            pending = null;
+            if (newer) load(newer.url, newer.mode, true, newer.quiet, newer.hold);
+            return;
+          }
           if (next) {
             region.innerHTML = next.innerHTML;
+            region.dispatchEvent(new Event('fl:catalogue'));
             /* 换页/换筛选后网格是新节点：滚回顶部，再按新内容重算高度与渐隐 */
             var gb = region.querySelector('.catgrid');
             if (gb) gb.scrollTop = 0;

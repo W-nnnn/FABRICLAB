@@ -5,10 +5,10 @@
     <link rel="icon" type="image/png" th:href="@{/images/mark.png}"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="|#{nav.brand} · ${tr.t(view.product().name)}|">FABRICLAB · 商品详情</title>
-    <link rel="stylesheet" th:href="@{/css/store.css?v=20261215a}"/>
+    <link rel="stylesheet" th:href="@{/css/store.css?v=20261215c}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
-<div class="page">
+<div class="page" data-view="product">
 
     <th:block th:replace="~{fragments :: header('shop')}"></th:block>
 
@@ -34,16 +34,15 @@
     <div class="piece-layout">
         <div data-gallery>
             <div class="gstage">
+                <button type="button" class="inspect-trigger" th:aria-label="#{product.enlarge}" th:title="#{product.enlarge}" hidden>
+                    <svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" fill="none" aria-hidden="true"><path d="M1 10h18M10 1v18"/></svg>
+                </button>
                 <img th:each="image, i : ${view.gallery()}"
                      th:classappend="${i.first} ? 'on'"
                      th:src="@{|/${image.path()}|}"
                      th:alt="${#strings.isEmpty(image.alt()) ? tr.t(view.product().name) : tr.t(image.alt())}"
                      th:loading="${i.first} ? 'eager' : 'lazy'"
                      th:attr="fetchpriority=${i.first} ? 'high' : 'low'"/>
-                <span class="tag" style="position:absolute;left:14px;top:14px;z-index:3;background:var(--wall);
-                                         font-family:var(--f-body);font-size:11px;letter-spacing:.1em;
-                                         padding:4px 8px"
-                      th:if="${!view.soldOut()}" th:text="#{product.new}">新到</span>
                 <span class="tag sold" style="position:absolute;left:14px;top:14px;z-index:3;background:var(--ink);
                                               color:var(--wall);font-family:var(--f-body);font-size:11px;
                                               letter-spacing:.1em;padding:4px 8px"
@@ -63,7 +62,7 @@
             <div style="display:flex;gap:10px;margin-top:10px" th:if="${view.gallery().size() > 1}">
                 <button type="button" class="gthumb" th:each="image, i : ${view.gallery()}"
                         th:classappend="${i.first} ? 'on'"
-                        th:aria-label="#{product.view.aria}">
+                        th:aria-label="|#{product.view.aria} ${i.count}|">
                     <img th:src="@{|/${image.path()}|}" alt="" loading="lazy"/>
                 </button>
             </div>
@@ -78,6 +77,13 @@
             </div>
         </div>
 
+        <dialog class="loupe" th:aria-label="#{studio.zoom}">
+            <div class="loupe__surface"><img alt=""/></div>
+            <button type="button" class="loupe__close" th:aria-label="#{studio.close}">×</button>
+            <div class="loupe__tools"><button type="button" data-move="-1" th:aria-label="#{product.prev.img}">←</button>
+                <button type="button" data-zoom th:text="#{studio.zoom}"></button>
+                <button type="button" data-move="1" th:aria-label="#{product.next.img}">→</button></div>
+        </dialog>
         <!-- 右：信息 -->
         <div class="piece-info">
             <div style="display:flex;align-items:baseline">
@@ -101,11 +107,8 @@
             </div>
 
             <div class="lead piece-summary"
-                 th:text="${tr.t(view.product().summary)}">简介</div>
+                 th:text="${tr.copy(view.product().summary)}">简介</div>
 
-            <ul class="piece-points" th:aria-label="#{product.usp.t}">
-                <li th:text="#{product.usp1}"></li><li th:text="#{product.usp2}"></li><li th:text="#{product.usp3}"></li>
-            </ul>
             <p class="tiny piece-spec" th:text="#{product.single.spec}"></p>
 
             <!-- 库存状态 -->
@@ -146,58 +149,24 @@
 
             <!-- 服务 -->
             <div class="piece-services">
-                <div style="flex:1;display:flex;flex-direction:column;gap:8px">
-                    <span style="color:var(--rust-ink);display:flex">
-                        <svg width="12" height="9" viewBox="0 0 12 9" fill="none" stroke="currentColor"
-                             stroke-width="1.5"><path d="M1 4.6L4.3 7.8 11 1.2"/></svg></span>
-                    <span class="tiny" style="font-size:11px" th:text="#{product.svc.ship}">满 ¥1,500 包邮</span>
-                </div>
-                <div style="flex:1;display:flex;flex-direction:column;gap:8px">
-                    <span style="color:var(--rust-ink);display:flex">
-                        <svg width="12" height="9" viewBox="0 0 12 9" fill="none" stroke="currentColor"
-                             stroke-width="1.5"><path d="M1 4.6L4.3 7.8 11 1.2"/></svg></span>
-                    <span class="tiny" style="font-size:11px" th:text="#{product.svc.return}">7 天退换</span>
-                </div>
-                <div style="flex:1;display:flex;flex-direction:column;gap:8px">
-                    <span style="color:var(--rust-ink);display:flex">
-                        <svg width="12" height="9" viewBox="0 0 12 9" fill="none" stroke="currentColor"
-                             stroke-width="1.5"><path d="M1 4.6L4.3 7.8 11 1.2"/></svg></span>
-                    <span class="tiny" style="font-size:11px" th:text="#{product.svc.repair}">终身修补</span>
-                </div>
-                <div style="flex:1;display:flex;flex-direction:column;gap:8px">
-                    <span style="color:var(--rust-ink);display:flex">
-                        <svg width="12" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor"
-                             stroke-width="1.3"><circle cx="8" cy="5" r="2.9"/>
-                            <path d="M2.6 14.2c0-2.9 2.4-4.6 5.4-4.6s5.4 1.7 5.4 4.6"/></svg></span>
-                    <span class="tiny" style="font-size:11px" th:text="#{product.svc.fit}">预约试穿</span>
-                </div>
+                <span th:text="#{product.svc.ship}"></span><span th:text="#{product.svc.return}"></span>
+                <span th:text="#{product.svc.repair}"></span><span th:text="#{product.svc.fit}"></span>
             </div>
 
-            <!-- 版型与尺寸：一个款号一个规格，把成衣尺寸与模特参考摊开 -->
-            <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--line)">
-                <div class="tiny" style="letter-spacing:.2em;color:var(--ink)" th:text="#{fit.title}">版型与尺寸</div>
-                <div style="margin-top:14px;display:grid;grid-template-columns:84px 1fr;gap:10px 16px">
-                    <span class="tiny" th:text="#{fit.fit}">版型</span>
-                    <span style="font-size:12px;letter-spacing:.03em;color:var(--body)"
-                          th:text="${tr.t(fitShape)}">H 型直筒</span>
-                    <span class="tiny" th:text="#{fit.size}">规格</span>
-                    <span style="font-size:12px;letter-spacing:.03em;color:var(--body)"
-                          th:text="#{fit.size.v}">均码</span>
+            <details class="fit-sheet" open>
+                <summary th:text="#{fit.title}"></summary>
+                <dl>
+                    <dt th:text="#{fit.fit}"></dt><dd th:text="${tr.copy(fitShape)}"></dd>
+                    <dt th:text="#{fit.size}"></dt><dd th:text="#{fit.size.v}"></dd>
                     <th:block th:each="row : ${fit}">
-                        <span class="tiny" th:text="${#messages.msg(row.labelKey())}">衣长</span>
-                        <span style="font-size:12px;letter-spacing:.03em;color:var(--body)"
-                              th:text="${row.value()}">68 cm</span>
+                        <dt th:text="${#messages.msg(row.labelKey())}"></dt><dd th:text="${row.value()}"></dd>
                     </th:block>
-                    <span class="tiny" th:text="#{fit.model}">模特</span>
-                    <span style="font-size:12px;letter-spacing:.03em;color:var(--body)"
-                          th:text="#{fit.model.v}">187 cm，穿均码</span>
-                </div>
-                <p class="tiny" style="margin-top:12px;line-height:1.9;letter-spacing:.04em"
-                   th:text="#{fit.note}">尺寸为平铺实测</p>
-            </div>
+                </dl>
+                <p class="tiny" th:if="${!#lists.isEmpty(fit)}" th:text="#{fit.note}"></p>
+            </details>
 
-            <!-- 规格表 -->
-            <div style="margin-top:22px">
+            <details class="fit-sheet"><summary th:text="#{studio.details}"></summary>
+            <div>
                 <div style="display:flex;padding:12px 0;border-bottom:1px solid var(--line)">
                     <span class="tiny" style="width:88px;flex:none;letter-spacing:.18em" th:text="#{product.spec.sku}">款号</span>
                     <span style="font-size:12px;letter-spacing:.03em;color:var(--mute)" th:text="${view.product().sku}">FL-CM-01</span>
@@ -218,6 +187,7 @@
                           th:text="|¥ ${#numbers.formatDecimal(view.product().price, 1, 2)} #{product.tax}|">¥ 429.00 含税</span>
                 </div>
             </div>
+            </details>
         </div>
     </div>
 
@@ -231,7 +201,7 @@
         <div class="piece-story">
             <div class="sgrid" style="flex:1.15;min-width:0;max-width:760px" th:if="${view.gallery().size() > 1}">
                 <button type="button" data-jump th:each="image, i : ${view.gallery()}"
-                        th:attr="data-jump=${i.index}" th:aria-label="#{product.view.aria}">
+                        th:attr="data-jump=${i.index}" th:aria-label="|#{product.view.aria} ${i.count}|">
                     <img th:src="@{|/${image.path()}|}"
                          th:alt="${#strings.isEmpty(image.alt()) ? tr.t(view.product().name) : tr.t(image.alt())}"
                          loading="lazy"/>
@@ -240,8 +210,8 @@
             </div>
             <div style="flex:1;min-width:0;max-width:560px">
                 <h3 class="h3" style="font-size:16px" th:text="#{product.story.title}">面料与工艺</h3>
-                <div class="lead" style="margin-top:16px;font-size:12px;line-height:1.95">
-                    <p th:each="paragraph : ${view.descriptionLines()}" th:text="${tr.t(paragraph)}"
+                <div class="lead fabric-info">
+                    <p th:each="paragraph : ${view.descriptionLines()}" th:text="${tr.copy(paragraph)}"
                        style="margin-bottom:10px">纯文本详情段落</p>
                 </div>
                 <!-- 工艺索引（自首页迁入）：染织裁缝四格 -->

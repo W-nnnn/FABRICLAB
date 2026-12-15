@@ -1,0 +1,82 @@
+package com.fabriclab.store;
+
+import com.fabriclab.store.security.CsrfService;
+import com.fabriclab.store.service.CaptchaService;
+import com.fabriclab.store.service.RegistrationService;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+/** 用独立会员验证真实模板与路由，事务结束后不保留会员、订单或库存更改。 */
+@SpringBootTest
+@AutoConfigureMockMvc
+@Transactional
+@EnabledIfEnvironmentVariable(named = "MYSQL_PASSWORD", matches = ".+")
+class StorefrontJourneyIntegrationTest {
+    @Autowired MockMvc web;
+    @Autowired JdbcTemplate db;
+    @Autowired CsrfService csrf;
+    @Autowired CaptchaService captchas;
+    @Autowired RegistrationService registration;
+
+    private String render(String uri, String name, String lang, MockHttpSession session) throws Exception {
+        String body = web.perform(get(uri).session(session).param("lang", lang))
+                .andExpect(status().isOk()).andExpect(view().name(name)).andReturn()
+                .getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertTrue(body.contains("data-view=\"" + name + "\""), name);
+        assertTrue(body.contains("/js/atelier.js"), name);
+        assertFalse(body.contains("??"), name);
+        assertTrue(body.contains("lang=\"" + lang), name);
+        return body;
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"zh", "en"})
+    void signedInShoppingPagesRemainConnected(String lang) throws Exception {
+        String database = db.queryForObject("SELECT DATABASE()", String.class);
+        assertTrue(database != null && database.toLowerCase().endsWith("test"));
+        String user = "edition_" + UUID.randomUUID().toString().substring(0, 12);
+        String password = "A7!" + UUID.randomUUID().toString().substring(0, 16);
+        var captcha = captchas.generate();
+        registration.register(user, password, password, captcha.token(), captcha.code());
+        MockHttpSession guest = new MockHttpSession();
+        var login = web.perform(post("/signon").session(guest).param("_csrf", csrf.token(guest))
+                        .param("username", user).param("password", password).param("returnTo", "/orders"))
+                .andExpect(redirectedUrl("/orders")).andReturn();
+        MockHttpSession session = (MockHttpSession) login.getRequest().getSession(false);
+        assertNotNull(session);
+        String member = render("/orders", "orders", lang, session);
+        assertTrue(member.contains("pane-profile") && member.contains("pane-settings"));
+        assertTrue(render("/cart", "cart", lang, session).contains("class=\"empty\""));
+        render("/service?ask=1", "service", lang, session);
+        Long id = db.queryForObject("SELECT MIN(id) FROM product WHERE status='ON_SALE' AND stock > 1", Long.class);
+        assertNotNull(id);
+        web.perform(post("/cart/add").session(session).param("_csrf", csrf.token(session))
+                .param("productId", id.toString()).param("quantity", "2")).andExpect(status().is3xxRedirection());
+        String bag = render("/cart", "cart", lang, session);
+        assertTrue(bag.contains("data-reset-bag") && bag.contains("data-qty") && bag.contains("href=\"/checkout\""));
+        String checkout = render("/checkout", "checkout", lang, session);
+        assertTrue(checkout.contains("form=\"receiver\"") && checkout.contains("/checkout/submit"));
+        String record = web.perform(post("/checkout/submit").session(session).param("_csrf", csrf.token(session))
+                        .param("receiverName", "测试收件人").param("receiverPhone", "13800000000")
+                        .param("receiverAddress", "测试地址 1 号"))
+                .andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
+        assertNotNull(record);
+        assertTrue(record.matches("/orders/[0-9]+"));
+        assertTrue(render(record, "order", lang, session).contains(record + "/payment"));
+        assertTrue(render("/orders", "orders", lang, session).contains(record + "/payment"));
+        assertTrue(render(record + "/payment", "payment", lang, session).contains(record + "/payment/fail"));
+    }
+}

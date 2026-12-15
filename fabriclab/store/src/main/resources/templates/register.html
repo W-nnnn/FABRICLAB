@@ -5,14 +5,14 @@
     <link rel="icon" type="image/png" th:href="@{/images/mark.png}"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="|#{nav.brand} · #{signup.title}|">FABRICLAB · 注册</title>
-    <link rel="stylesheet" th:href="@{/css/store.css?v=20261215a}"/>
+    <link rel="stylesheet" th:href="@{/css/store.css?v=20261215c}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
-<div class="page">
+<div class="page" data-view="register">
 
     <div class="account-layout">
         <!-- 左：表单 -->
-        <div class="account-form">
+        <div class="account-form" th:attr="data-show=#{studio.show},data-hide=#{studio.hide}">
             <div style="display:flex;align-items:center">
                 <a style="display:flex;align-items:center;gap:11px" th:href="@{/main}">
                     <img th:src="@{/images/mark.png}" alt="" style="height:26px"/>
@@ -31,7 +31,7 @@
                 <!-- 已注册：结果 -->
                 <th:block th:if="${registeredUsername != null}">
                     <div class="eyebrow" th:text="#{signup.done.eb}">注册成功</div>
-                    <h2 class="h2" style="margin-top:22px;font-size:36px" th:text="#{signup.done}">账号已创建</h2>
+                    <h1 class="h2" style="margin-top:22px;font-size:36px" th:text="#{signup.done}">账号已创建</h1>
                     <div class="lead" style="margin-top:14px;max-width:36em;font-size:13px">
                         <span th:text="#{signup.done.body}">账号</span>
                         <b class="din" th:text="${registeredUsername}">username</b>
@@ -46,7 +46,7 @@
                 <!-- 未注册：表单 -->
                 <th:block th:if="${registeredUsername == null}">
                     <div class="eyebrow" th:text="#{signup.eyebrow}">注册</div>
-                    <h2 class="h2" style="margin-top:22px;font-size:36px" th:text="#{signup.heading}">成为会员</h2>
+                    <h1 class="h2" style="margin-top:22px;font-size:36px" th:text="#{signup.heading}">成为会员</h1>
                     <div class="lead" style="margin-top:14px;max-width:36em;font-size:13px" th:text="#{signup.lead}">
                         注册后可使用购物袋与订单，随时查看购买记录。
                     </div>
@@ -110,7 +110,7 @@
 
         <!-- 右：会员权益 -->
         <div class="account-benefits dark">
-            <div style="min-height:300px;flex:1;background:url('/images/look/lb-07.jpg') center 12%/cover no-repeat">
+            <div style="min-height:300px;flex:1;background:url('/images/look/shore.webp') center 45%/cover no-repeat">
             </div>
             <div style="padding:36px 44px 40px">
                 <div class="din" style="font-size:11px;letter-spacing:.24em;color:rgba(242,239,233,.5)"
@@ -151,6 +151,7 @@
         </div>
     </div>
 </div>
-    <script th:src="@{/js/app.js?v=20261215a}"></script>
+    <script th:src="@{/js/app.js?v=20261215c}"></script>
+<script defer th:src="@{/js/atelier.js?v=20261215c}"></script>
 </body>
 </html>

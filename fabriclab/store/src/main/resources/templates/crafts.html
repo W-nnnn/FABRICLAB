@@ -7,11 +7,11 @@
     <title th:text="|#{nav.brand} · #{crafts.title}|">FABRICLAB · 工艺说明</title>
 
 
-    <link rel="stylesheet" th:href="@{/css/store.css?v=20261215a}"/>
+    <link rel="stylesheet" th:href="@{/css/store.css?v=20261215c}"/>
 
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
-<div class="page">
+<div class="page" data-view="crafts">
 
     <th:block th:replace="~{fragments :: header('crafts')}"></th:block>
 
@@ -33,40 +33,10 @@
                 <h1 class="fa-hero__title fa-reveal" style="--d:90ms"><span th:text="#{crafts.title}">工艺说明</span></h1>
                 <div class="fa-hero__kicker fa-reveal" style="--d:170ms" th:text="#{crafts.hero.kicker}">染 · 织 · 裁 · 缝</div>
                 <p class="fa-hero__lead fa-reveal" style="--d:250ms" th:text="#{crafts.hero.lead}">四道工序，每一道都有可查的标准。</p>
-                <div class="fa-hero__meta fa-reveal" style="--d:330ms">
-                    <b class="din">04</b>
-                    <span th:text="#{crafts.hero.metricLabel}">道工序 · 从纱线到修补</span>
-                </div>
-                <div class="fa-hero__scroll fa-reveal" style="--d:420ms">
-                    <span th:text="#{crafts.hero.scroll}">向下翻阅</span>
-                    <i aria-hidden="true"></i>
-                </div>
+                <a class="tlink journal-start" href="#ch1" th:text="#{crafts.hero.scroll}"></a>
             </div>
-            <div class="fa-hero__art fa-reveal" style="--d:180ms" aria-hidden="true">
-                <!-- 工单画布：墨底工序牌 + 左缘裁缝软尺 + 纵向缝线，与面料档案的织纹画布刻意区分 -->
-                <div class="fa-ticket">
-                    <div class="fa-ticket__tape">
-                        <span class="fa-ticket__mark din">14</span>
-                        <span class="fa-ticket__mark din">12</span>
-                        <span class="fa-ticket__mark din">10</span>
-                        <span class="fa-ticket__mark din">08</span>
-                        <span class="fa-ticket__mark din">06</span>
-                        <span class="fa-ticket__mark din">04</span>
-                        <span class="fa-ticket__mark din">02</span>
-                    </div>
-                    <svg class="fa-ticket__seam" viewBox="0 0 60 560" preserveAspectRatio="none">
-                        <path d="M30 -10 C 18 120 44 210 30 300 S 14 460 32 570" />
-                    </svg>
-                    <ol class="fa-ticket__rows">
-                        <li class="fa-ticket__row"><b class="din">01</b><span class="fa-ticket__cn">染</span><span class="fa-ticket__en">DYE</span></li>
-                        <li class="fa-ticket__row"><b class="din">02</b><span class="fa-ticket__cn">织</span><span class="fa-ticket__en">WEAVE</span></li>
-                        <li class="fa-ticket__row"><b class="din">03</b><span class="fa-ticket__cn">裁</span><span class="fa-ticket__en">CUT</span></li>
-                        <li class="fa-ticket__row"><b class="din">04</b><span class="fa-ticket__cn">缝</span><span class="fa-ticket__en">SEW</span></li>
-                    </ol>
-                    <div class="fa-ticket__foot">
-                        <span>WORK TICKET</span><i></i><b class="din">04 STAGES</b>
-                    </div>
-                </div>
+            <div class="fa-hero__art fa-reveal journal-plate" style="--d:120ms">
+                <img th:src="@{/images/look/portrait.webp}" th:alt="#{home.photo.one}" fetchpriority="high"/>
             </div>
         </div>
         <div class="fa-hero__rule">
@@ -213,6 +183,6 @@
 
     <th:block th:replace="~{fragments :: footer}"></th:block>
 </div>
-<script th:src="@{/js/fabric-story.js?v=20261116d}"></script>
+<script th:src="@{/js/fabric-story.js?v=20261215c}"></script>
 </body>
 </html>
