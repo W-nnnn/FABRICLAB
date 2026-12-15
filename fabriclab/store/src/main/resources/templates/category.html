@@ -33,7 +33,7 @@
                 </div>
             </div>
             <figure class="catalogue-cover__picture">
-                <img th:src="@{|/images/look/${known ? covers[lineId - 1] : 'shore.webp'}|}" alt="" fetchpriority="high"/>
+                <img th:src="@{|/images/look/${known ? covers[lineId - 1] : 'catalogue-limestone.webp'}|}" alt="" fetchpriority="high"/>
                 <figcaption><span>FW 26</span><span th:text="${line != null} ? ${tr.t(line.name)} : #{home.slogan}"></span></figcaption>
             </figure>
         </header>

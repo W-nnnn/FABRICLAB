@@ -105,7 +105,7 @@
                     </div>
                 </div>
                 <a class="directory-print" th:href="@{/lookbook}" th:aria-label="#{home.lookbook}">
-                    <img th:src="@{/images/look/shore.webp}" alt="" loading="lazy"/>
+                    <img th:src="@{/images/look/wide-01.jpg}" alt="" loading="lazy"/>
                     <span th:text="#{home.lookbook}"></span>
                 </a>
             </div>
@@ -115,7 +115,7 @@
 
 <!-- ============================================================ 页脚 -->
 <th:block th:fragment="footer">
-    <link rel="stylesheet" th:href="@{/css/colophon.css?v=20261216d}"/>
+    <link rel="stylesheet" th:href="@{/css/colophon.css?v=20261216g}"/>
     <footer class="site-end" id="site-footer">
         <div class="site-end__inner">
             <div class="site-end__identity">
@@ -152,15 +152,14 @@
                     </address>
                     <a class="site-end__contact" th:href="@{/service}" th:text="#{studio.contact}">联系静安工坊</a>
                 </div>
-                <img class="site-end__texture" th:src="@{/images/look/selvedge.webp}" alt="" loading="lazy"/>
             </section>
         </div>
         <div class="site-end__legal">
-            <div><span>© 2026 FABRICLAB ATELIER</span><span th:text="#{foot.icp}">沪 ICP 备 2026018842 号</span></div>
+            <div><span>© 2026 FABRICLAB ATELIER</span><span th:text="#{foot.icp}">沪 ICP 备 2026018842 号</span><span th:text="#{editorial.credit}">部分品牌展示图为 AI 生成，商品以详情图为准。</span></div>
             <a class="site-end__top" href="#site-top"><span th:text="#{issue.back}">返回顶部</span><span aria-hidden="true">↑</span></a>
         </div>
     </footer>
-    <script defer th:src="@{/js/atelier.js?v=20261216a}"></script>
+    <script defer th:src="@{/js/atelier.js?v=20261216g}"></script>
     <script th:src="@{/js/app.js?v=20261216f}"></script>
 </th:block>
 

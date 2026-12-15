@@ -3,7 +3,7 @@
 .bag-symbols { position:absolute; width:0; height:0; overflow:hidden; }
 .bag-icon { width:22px; height:22px; flex:none; fill:none; stroke:currentColor; stroke-width:1.45; stroke-linecap:round; stroke-linejoin:round; }
 .bag-title { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); align-items:end; gap:24px; position:relative; isolation:isolate; overflow:hidden; min-height:206px; margin-bottom:clamp(26px,3.2vw,48px); border:1px solid var(--bag-line); border-radius:8px; padding:clamp(24px,4vw,60px); color:var(--bag-walnut); background:#ece1d4; }
-.bag-title::before { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(95deg,#f1e8de 24%,#eee1d5f5 49%,#ead9cba8 78%,#ead9cb9c),url('../images/look/selvedge.webp') center 45%/cover; }
+.bag-title::before { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(95deg,#f1e8de 24%,#eee1d5f5 49%,#ead9cba8 78%,#ead9cb9c),repeating-linear-gradient(128deg,#ddd0be 0 1px,#e8dbc9 1px 5px); }
 .bag-back { font-size:13px; color:var(--bag-walnut); text-decoration:underline; text-underline-offset:5px; }
 .bag-title h1,.bag-book .empty h1 { font:500 clamp(38px,4.5vw,84px)/1.16 var(--f-song); letter-spacing:.045em; margin:14px 0 10px; text-wrap:balance; }
 .bag-title-copy p { font-size:14px; color:#624936; }
@@ -58,7 +58,7 @@
 .bag-remove .bag-icon { width:16px; height:16px; }
 .bag-aside { min-width:0; position:sticky; top:calc(var(--bar) + 12px); }
 .bag-invoice { background:#fbf3e9; color:var(--bag-walnut); border:1px solid #ddc8b4; border-radius:8px; padding:0 clamp(17px,2.15vw,34px) clamp(17px,2.15vw,34px); box-shadow:0 8px 26px #43281912; }
-.bag-invoice-title { display:flex; align-items:center; gap:13px; margin:0 calc(-1 * clamp(17px,2.15vw,34px)); border-radius:7px 7px 0 0; padding:21px clamp(17px,2.15vw,34px); color:#fff9f0; background:linear-gradient(90deg,#241711eb,#3c271bbf),url('../images/look/selvedge.webp') center 45%/cover; }
+.bag-invoice-title { display:flex; align-items:center; gap:13px; margin:0 calc(-1 * clamp(17px,2.15vw,34px)); border-radius:7px 7px 0 0; padding:21px clamp(17px,2.15vw,34px); color:#fff9f0; background:linear-gradient(90deg,#241711eb,#3c271bbf); }
 .bag-invoice-title .bag-icon { width:25px; height:25px; }
 .bag-invoice-title small { font:12px var(--f-din); letter-spacing:.15em; }
 .bag-invoice h2 { margin:4px 0 0; font:500 clamp(20px,1.8vw,30px)/1.35 var(--f-song); }

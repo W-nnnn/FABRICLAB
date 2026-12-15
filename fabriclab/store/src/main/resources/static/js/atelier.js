@@ -23,11 +23,12 @@
     });
     document.addEventListener('submit', e => { if (directory.contains(e.target)) close(); }, true);
     const photo = $('.directory-print img', directory);
+    const defaultPhoto = photo.getAttribute('src');
     const selection = ['lb-04', 'lb-02', 'lb-10', 'lb-07', 'lb-03'];
     let version = 0;
     function preview(link) {
       const number = Number(link.dataset.line);
-      const src = number ? '/images/look/' + selection[number - 1] + '.jpg' : '/images/look/shore.webp';
+      const src = number ? '/images/look/' + selection[number - 1] + '.jpg' : defaultPhoto;
       const serial = ++version;
       const pending = new Image();
       pending.onload = () => {
