@@ -1553,11 +1553,15 @@ body.lang-en .lead, body.lang-en .tiny, body.lang-en .eyebrow { letter-spacing: 
 @media (prefers-reduced-motion:no-preference) {
     @view-transition { navigation:auto; }
     .hdw { view-transition-name: masthead; }
+    html:active-view-transition-type(fwd) { --page-x: 32px; --page-y: 0px; }
+    html:active-view-transition-type(bwd) { --page-x: -32px; --page-y: 0px; }
+    html:active-view-transition-type(up) { --page-y: 27px; }
+    html:active-view-transition-type(dn) { --page-y: -22px; }
     ::view-transition-group(masthead) { animation-duration: .18s; }
-    ::view-transition-old(root) { animation: page-fade .18s ease-in both; }
-    ::view-transition-new(root) { animation: page-print .38s var(--ease) both; }
-    @keyframes page-fade { to { opacity:0; } }
-    @keyframes page-print { from { opacity:.05; transform:translateY(9px); } }
+    ::view-transition-old(root) { animation: page-fade .26s ease-in both; }
+    ::view-transition-new(root) { animation: page-print .4s var(--ease) both; }
+    @keyframes page-fade { to { opacity: .35; transform: translate(calc(var(--page-x, 0px) * -.55), calc(var(--page-y, 9px) * -.55)); } }
+    @keyframes page-print { from { opacity: 0; transform: translate(var(--page-x, 0px), var(--page-y, 9px)); } }
 }
 .page [hidden] { display:none !important; }
 /* 系列专页：专题封面与索引同屏，选购目录保留局部刷新。 */

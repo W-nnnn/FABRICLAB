@@ -1,4 +1,9 @@
 /* 选购目录：展开成跨页的大幅封面，商品与筛选保留在下方独立版心。 */
+#catalog.busy { opacity: 1; }
+#catalog.busy::before { content: none; }
+#catalog.busy .catgrid { opacity: .86; }
+#catalog .catgrid { transition: opacity .18s ease; }
+@media (prefers-reduced-motion: reduce) { #catalog .catgrid { transition: none; } }
 #catalog { --catalog-ink: #292720; --catalog-wash: #e7e1d5; --catalog-edge: #d2c6b7; --catalog-gutter: clamp(20px, 4.7vw, 92px); }
 .catalogue-cover { margin: 0; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3.25fr); background: var(--catalog-wash); isolation: isolate; }
 .catalogue-cover__copy { display: flex; flex-direction: column; justify-content: center; align-items: start; padding: clamp(30px, 4.7vw, 104px); min-width: 0; color: var(--catalog-ink); }

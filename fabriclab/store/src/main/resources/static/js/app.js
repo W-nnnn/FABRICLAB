@@ -1,7 +1,5 @@
 /* FABRICLAB 用户端交互：页面切换动效、按钮反馈、滚动入场 */
-/* 切换动效方向语义：fwd=系列间向前（内容左移、新页自右入）
-   bwd=回退（内容右移、新页自左入） up=深入一层（旧页上移、新页自下升起）
-   dn=退出层级（旧页下沉、上层自顶落回） fade=无向流程流转 */
+/* 动效方向：fwd/bwd 对应栏目与历史方向，up/dn 对应详情的进入与退出，fade 用于其余导航。 */
 (function () {
   'use strict';
   if (window.__flApp) return;
@@ -10,18 +8,45 @@
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var page = document.querySelector('.page');
   var KEY = 'fl:nav';
-  var OUT = { fwd: 'pg-out-fwd', bwd: 'pg-out-bwd', up: 'pg-out-up', dn: 'pg-out-dn', fade: 'pg-out-fade' };
   var IN = { fwd: 'pg-in-fwd', bwd: 'pg-in-bwd', up: 'pg-in-up', dn: 'pg-in-dn', fade: 'pg-in-fade' };
-  /* 退出动画时长（毫秒），与 CSS 对齐后跳转 */
-  var OUT_MS = { fwd: 220, bwd: 220, up: 230, dn: 210, fade: 190 };
 
   function sameOrigin(href) {
     try { return new URL(href, location.href).origin === location.origin; }
     catch (e) { return false; }
   }
 
-  /* ---- 进入动画：读取上一页留下的方向 ---- */
-  if (page && !reduce) {
+  // 跨文档动画由浏览器承接，点击和表单不需要等动画播完才发出请求。
+  var nativeNavigation = 'onpageswap' in window && 'onpagereveal' in window;
+  function navigationType(activation) {
+    if (!activation || !activation.from || !activation.entry) return 'fade';
+    try {
+      var from = new URL(activation.from.url).pathname;
+      var to = new URL(activation.entry.url).pathname;
+      if (activation.navigationType === 'traverse') {
+        return activation.entry.index < activation.from.index ? 'bwd' : 'fwd';
+      }
+      if (to === '/product' && from !== to) return 'up';
+      if (from === '/product' && to !== from) return 'dn';
+      if (to.startsWith('/series/') && !from.startsWith('/series/')) return 'up';
+      if (from.startsWith('/series/') && !to.startsWith('/series/')) return 'dn';
+      if (from === '/' || from === '/index') from = '/main';
+      if (to === '/' || to === '/index') to = '/main';
+      var chapters = ['/main', '/category', '/lookbook', '/fabrics', '/crafts'];
+      var a = chapters.indexOf(from), b = chapters.indexOf(to);
+      return a !== b && a >= 0 && b >= 0 ? (a < b ? 'fwd' : 'bwd') : 'fade';
+    } catch (err) { return 'fade'; }
+  }
+  if (nativeNavigation) {
+    addEventListener('pageswap', function (e) {
+      e.viewTransition?.types?.add(navigationType(e.activation));
+    });
+    addEventListener('pagereveal', function (e) {
+      e.viewTransition?.types?.add(navigationType(window.navigation?.activation));
+    });
+  }
+
+  /* ---- 进入动画：较旧的浏览器使用轻量入场 ---- */
+  if (page && !reduce && !nativeNavigation) {
     var dirIn = null;
     try { dirIn = sessionStorage.getItem(KEY); sessionStorage.removeItem(KEY); } catch (e) {}
     if (dirIn && IN[dirIn]) {
@@ -29,13 +54,6 @@
       setTimeout(function () { page.classList.remove(IN[dirIn]); }, 900);
     }
   }
-  /* bfcache 返回：清洗残留的退出态（含前进后退恢复） */
-  window.addEventListener('pageshow', function (e) {
-    leaving = false;
-    if (e.persisted && page) {
-      Object.keys(OUT).forEach(function (k) { page.classList.remove(OUT[k]); });
-    }
-  });
 
   /* ---- 由被点击的链接推断方向 ---- */
   function dirOf(a) {
@@ -57,15 +75,7 @@
     return 'fade';
   }
 
-  /* ---- 播放退出动画并延迟跳转（双击防抖） ---- */
-  var leaving = false;
-  function run(dir, done) {
-    if (leaving) return;
-    leaving = true;
-    try { sessionStorage.setItem(KEY, dir); } catch (e) {}
-    if (page) page.classList.add(OUT[dir]);
-    setTimeout(done, OUT_MS[dir] || 220);
-  }
+  // 旧版浏览器只记录下一页的入场方向，保留原生链接行为。
 
   document.addEventListener('click', function (e) {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -76,23 +86,8 @@
     if (a.target === '_blank' || a.hasAttribute('download')) return;
     if (!sameOrigin(a.href)) return;
     if (a.href === location.href || a.href === location.href + '#' || (a.hash && a.pathname === location.pathname && a.search === location.search)) return;
-    if (reduce || document.startViewTransition) return; /* 原生跨文档转场与手动退出不叠加 */
-    e.preventDefault();
-    var target = a.href;
-    run(dirOf(a), function () { window.location.href = target; });
-  });
-
-  /* ---- 表单提交：无向淡出，再接新页淡入 ---- */
-  document.addEventListener('submit', function (e) {
-    var f = e.target;
-    if (!f || !f.tagName || f.tagName !== 'FORM') return;
-    if (f.hasAttribute('data-pjax') || f.method.toLowerCase() !== 'get' || e.submitter?.hasAttribute('formaction')) return; /* 局部刷新表单由账户中心处理 */
-    if (e.defaultPrevented) return; /* 已有脚本阻止（校验失败），不接管 */
-    if (reduce || !page || document.startViewTransition) return;
-    var action = f.getAttribute('action') || location.href;
-    if (!sameOrigin(action)) return;
-    e.preventDefault();
-    run('fade', function () { f.submit(); });
+    if (reduce || nativeNavigation) return;
+    try { sessionStorage.setItem(KEY, dirOf(a)); } catch (err) {}
   });
 
   /* ---- 头部搜索：首次点击展开并聚焦，空关键字不提交 ---- */
@@ -363,7 +358,7 @@
   var region = document.getElementById('catalog');
   if (!region) return;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var busy = false, seq = 0, pending = null, fitTimer = null;
+  var busy = false, seq = 0, pending = null;
 
   /* ---- 商品网格内滚（有意设计的功能）：网格锁定整 3 行，鼠标在商品上滚轮滚商品；
      网格到边界后滚轮整格接力给整页，不留「半格被网格吞掉、页面停一拍」的顿挫；
@@ -458,20 +453,19 @@
     } catch (e) { return url; }
   }
 
-  function topOf() {
+  function topOf(results) {
     var hdr = document.querySelector('.hdw');
     var off = hdr ? hdr.getBoundingClientRect().height : 0;
-    return Math.max(0, region.getBoundingClientRect().top + window.pageYOffset - off - 10);
+    var anchor = results ? region.querySelector('#catalogue-results') || region : region;
+    return Math.max(0, anchor.getBoundingClientRect().top + window.pageYOffset - off - 10);
   }
 
-  function load(url, mode, force, quiet, hold) {
+  function load(url, mode, force, quiet) {
     url = tidy(url);
-    if (busy) { pending = { url: url, mode: mode, quiet: quiet, hold: hold }; return; } /* 连点：记住最后一击，结束后再来 */
+    if (busy) { pending = { url: url, mode: mode, quiet: quiet }; return; }
     if (!force && url === location.pathname + location.search) return;
     busy = true;
     var mine = ++seq;
-    var t0 = Date.now();
-    region.classList.remove('swapped');
     /* 即时搜索不暗整块（连续输入会闪），只在输入框与顶部进度线上给反馈 */
     if (!reduce) region.classList.add(quiet ? 'searching' : 'busy');
     fetch(url, { credentials: 'same-origin' })
@@ -479,53 +473,47 @@
       .then(function (html) {
         if (mine !== seq) return;
         var next = new DOMParser().parseFromString(html, 'text/html').getElementById('catalog');
-        /* 最快路径下也留住一小段暗场；排序留得更久，让「正在应用」看得见 */
-        var wait = Math.max(0, (hold || 130) - (Date.now() - t0));
-        setTimeout(function () {
-          /* 局部取的内容可能与当前节点数不同：内容在暗场期间换掉，看不出跳变 */
-          var keepFocus = document.activeElement
-            && document.activeElement.closest
-            && document.activeElement.closest('form[data-search]');
-          if (!next) { window.location.assign(url); return; }
-          // 快速连输时不能用较早响应覆盖尚未提交的新文字。
-          if (quiet && keepFocus && tidy(formUrl(keepFocus)) !== url) {
-            busy = false;
-            region.classList.remove('busy', 'searching');
-            var newer = pending;
-            pending = null;
-            if (newer) load(newer.url, newer.mode, true, newer.quiet, newer.hold);
-            return;
-          }
-          if (next) {
-            region.innerHTML = next.innerHTML;
-            region.dispatchEvent(new Event('fl:catalogue'));
-            /* 换页/换筛选后网格是新节点：滚回顶部，再按新内容重算高度与渐隐 */
-            var gb = region.querySelector('.catgrid');
-            if (gb) gb.scrollTop = 0;
-            fitGrid();
-          }
-          /* 即时搜索会重建输入框，把焦点与光标接回去，用户能连续输入 */
-          if (keepFocus) {
-            var ni = region.querySelector('form[data-search] input[name=keyword]');
-            if (ni) {
-              ni.focus({ preventScroll: true });
-              try { ni.setSelectionRange(ni.value.length, ni.value.length); } catch (err) {}
+        if (!next) { window.location.assign(url); return; }
+        var active = document.activeElement;
+        var keepFocus = active?.closest('form[data-search]');
+        // 快速连输时不能用较早响应覆盖尚未提交的新文字。
+        if (quiet && keepFocus && tidy(formUrl(keepFocus)) !== url) {
+          busy = false;
+          region.classList.remove('busy', 'searching');
+          var newer = pending;
+          pending = null;
+          if (newer) load(newer.url, newer.mode, true, newer.quiet);
+          return;
+        }
+        var oldCover = region.querySelector('.catalogue-cover');
+        var newCover = next.querySelector('.catalogue-cover');
+        var sameCover = oldCover && newCover && oldCover.outerHTML === newCover.outerHTML;
+        if (sameCover) {
+          // 不重新插入同一张封面，避免筛选时照片闪动或重置动画。
+          newCover.remove();
+          Array.from(region.childNodes).forEach(function (node) { if (node !== oldCover) node.remove(); });
+          region.append(...next.childNodes);
+        } else region.replaceChildren(...next.childNodes);
+        var gb = region.querySelector('.catgrid');
+        if (gb) gb.scrollTop = 0;
+        fitGrid();
+        region.classList.remove('busy', 'searching');
+        region.dispatchEvent(new CustomEvent('fl:catalogue', { detail: { coverChanged: !sameCover, quiet: !!quiet } }));
+        if (keepFocus) {
+          var ni = region.querySelector('form[data-search] input[name=keyword]');
+          if (ni) {
+            ni.focus({ preventScroll: true });
+            if (active.name === 'keyword' && active.value === ni.value) {
+              ni.setSelectionRange(active.selectionStart, active.selectionEnd);
             }
           }
-          if (mode === 'push' && history.pushState) history.pushState(null, '', url);
-          else if (mode === 'replace' && history.replaceState) history.replaceState(null, '', url);
-          region.classList.remove('busy', 'searching');
-          if (!reduce && !quiet) {
-            void region.offsetWidth;
-            region.classList.add('swapped');
-            clearTimeout(fitTimer);
-            fitTimer = setTimeout(function () { region.classList.remove('swapped'); }, 320);
-          }
-          busy = false;
-          var nx = pending; /* 等待期间的点击只在最后生效，不丢操作 */
-          pending = null;
-          if (nx) load(nx.url, nx.mode, true, nx.quiet, nx.hold);
-        }, wait);
+        }
+        if (mode === 'push' && history.pushState) history.pushState(null, '', url);
+        else if (mode === 'replace' && history.replaceState) history.replaceState(null, '', url);
+        busy = false;
+        var nx = pending;
+        pending = null;
+        if (nx) load(nx.url, nx.mode, true, nx.quiet);
       })
       .catch(function () {
         busy = false;
@@ -573,10 +561,10 @@
       a.classList.add('sortlink--pending');
       region.classList.add('busy');
     }
-    load(a.href, 'push', false, false, isSort ? 260 : 0);
+    load(a.href, 'push', false, false);
     if (a.classList.contains('pglink') || a.classList.contains('ln') || a.classList.contains('ls')) {
-      /* 换页与换系列线（含系列大块目录）：内容整块更换，视口回到这块的顶部 */
-      window.scrollTo({ top: topOf(), behavior: reduce ? 'auto' : 'smooth' });
+      // 翻页回到商品区，切换系列才回封面。
+      window.scrollTo({ top: topOf(a.classList.contains('pglink')), behavior: reduce ? 'auto' : 'smooth' });
     }
   }
 
