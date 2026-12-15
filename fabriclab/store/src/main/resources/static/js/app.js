@@ -43,11 +43,11 @@
     if (mark === 'next') return 'fwd';
     if (mark === 'prev') return 'bwd';
     if (a.closest('.crumb')) return 'dn'; /* 面包屑：退出当前层级 */
-    var nav = a.closest('.navbar');
-    if (nav && a.classList.contains('nitem')) {
-      var items = Array.prototype.slice.call(nav.querySelectorAll('.nitem'));
+    var nav = a.closest('.hnav');
+    if (nav && a.classList.contains('hn')) {
+      var items = Array.prototype.slice.call(nav.querySelectorAll('.hn'));
       var i = items.indexOf(a);
-      var curEl = nav.querySelector('.nitem.on');
+      var curEl = nav.querySelector('.hn.on');
       var ci = curEl ? items.indexOf(curEl) : -1;
       if (i >= 0 && ci >= 0 && i !== ci) return i > ci ? 'fwd' : 'bwd';
       return 'fade';
@@ -94,34 +94,6 @@
     run('fade', function () { f.submit(); });
   });
 
-  /* ---- 按钮水波纹反馈 ---- */
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest('.btn');
-    if (!b || reduce) return;
-    var rect = b.getBoundingClientRect();
-    var size = Math.max(rect.width, rect.height);
-    var r = document.createElement('span');
-    r.className = 'ripple';
-    r.style.width = r.style.height = size + 'px';
-    r.style.left = (e.clientX - rect.left - size / 2) + 'px';
-    r.style.top = (e.clientY - rect.top - size / 2) + 'px';
-    b.appendChild(r);
-    setTimeout(function () { r.remove(); }, 600);
-  });
-
-  /* ---- 滚动进入视口时触发商品卡入场 ---- */
-  var cards = document.querySelectorAll('.card');
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
-    cards.forEach(function (el) { io.observe(el); });
-  } else {
-    cards.forEach(function (el) { el.classList.add('in'); });
-  }
-
   /* ---- 头部搜索：首次点击展开并聚焦，空关键字不提交 ---- */
   var sform = document.querySelector('.hdr form.inline');
   if (sform) {
@@ -129,7 +101,7 @@
     var sbtn = sform.querySelector('button');
     if (sinput) {
       if (sbtn) sbtn.addEventListener('click', function (e) {
-        if (!sform.classList.contains('open') && !sinput.value.trim()) {
+        if (!sform.classList.contains('open')) {
           e.preventDefault(); /* 首击只展开，不提交 */
           sform.classList.add('open');
         }
@@ -142,12 +114,13 @@
           sinput.focus();
         }
       });
-      sinput.addEventListener('blur', function (e) {
+      sinput.addEventListener('focus', function () { sform.classList.add('open'); });
+      sform.addEventListener('focusout', function (e) {
         if (sform.contains(e.relatedTarget)) return;
-        if (!sinput.value.trim()) sform.classList.remove('open');
+        sform.classList.remove('open');
       });
       sinput.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') { sinput.value = ''; sinput.blur(); }
+        if (e.key === 'Escape') { sinput.value = ''; sform.classList.remove('open'); sbtn.focus(); }
       });
     }
   }
@@ -408,11 +381,12 @@
     var grid = box.querySelector('.g4');
     var card = grid && grid.querySelector('.card');
     if (!card) { box.style.height = ''; updateFades(); return; }
-    var h = card.getBoundingClientRect().height;
-    var gap = parseFloat(getComputedStyle(grid).rowGap) || 0;
-    if (!h) return;
-    var rows = 3;
-    box.style.height = Math.round(rows * h + (rows - 1) * gap) + 2 + 'px';
+    /* 中英文商品名换行会改变各行高度；按实际行轨计算，短列表不留空行。 */
+    var tracks = getComputedStyle(grid);
+    var rows = tracks.gridTemplateRows.split(' ').slice(0, 3).map(parseFloat);
+    if (!rows.every(Number.isFinite)) { box.style.height = ''; return; }
+    var h = rows.reduce(function (total, row) { return total + row; }, 0);
+    box.style.height = Math.ceil(h + (rows.length - 1) * (parseFloat(tracks.rowGap) || 0)) + 2 + 'px';
     updateFades();
     if (window.ResizeObserver && grid !== gridObserved) {
       if (gridObs) gridObs.disconnect();
@@ -630,7 +604,7 @@
     if (!a || a.closest('#catalog') || !takeable(a) || a.href === location.href) return;
     e.preventDefault();
     load(a.href, 'push');
-    if (a.classList.contains('nitem') || a.classList.contains('hn') || a.classList.contains('ln')) {
+    if (a.classList.contains('hn') || a.classList.contains('ln')) {
       window.scrollTo({ top: topOf(), behavior: reduce ? 'auto' : 'smooth' });
     }
   }, true);

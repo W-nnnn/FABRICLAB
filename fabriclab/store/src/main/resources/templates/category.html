@@ -5,7 +5,7 @@
     <link rel="icon" type="image/png" th:href="@{/images/mark.png}"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="|#{nav.brand} · #{shop.title}|">FABRICLAB · 全部商品</title>
-    <link rel="stylesheet" th:href="@{/css/store.css?v=20261116s}"/>
+    <link rel="stylesheet" th:href="@{/css/store.css?v=20261215a}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
 <div class="page">
@@ -31,111 +31,70 @@
         <span th:if="${result.scope().selectedLine() == null}" th:text="#{shop.all}">全部商品</span>
     </div>
 
-    <!-- ==================================================== 开场：本季全部在售
-         专题化页头：超大衬线标题 + 织纹标尺画布（大计数 + 丝线流动 + 印章），
-         与面料档案同一叙事语言；分步入场，脚本失效全部默认可见 -->
     <section class="chero" id="ch-top">
-        <div class="chero__text">
-            <div class="eyebrow" data-cm style="--d:0ms" th:text="#{shop.eyebrow}">全部商品 / FW26</div>
-            <h1 class="chero__title" data-cm style="--d:80ms"
-                th:if="${result.scope().selectedLine() != null}"
-                th:text="${tr.t(result.scope().selectedLine().name)}">全部商品</h1>
-            <h1 class="chero__title" data-cm style="--d:80ms"
-                th:unless="${result.scope().selectedLine() != null}"
-                th:text="#{shop.all}">全部商品</h1>
-            <div class="chero__kicker" data-cm style="--d:160ms" th:text="#{shop.hero.kicker}">五条系列线，小批量成衣，卖完不补。</div>
-            <p class="chero__lead" data-cm style="--d:240ms"
-               th:text="#{shop.lead(${result.scope().selectedLine() != null ? result.page.total : onSaleTotal})}">五十四件在售，卖完不补，不再开版。</p>
-            <div class="chero__scroll" data-cm style="--d:420ms">
-                <span th:text="#{shop.browse.down}">向下选购</span>
-                <i aria-hidden="true"></i>
-            </div>
-        </div>
-
-        <!-- 织纹标尺画布：CSS 经纬 + SVG 丝线缓慢流动，中央超大在售计数 -->
-        <div class="chero__art" data-cm style="--d:180ms" aria-hidden="true">
-            <div class="c-weave">
-                <div class="c-weave__grid"></div>
-                <div class="c-weave__sheen"></div>
-                <svg class="c-weave__threads" viewBox="0 0 460 320" preserveAspectRatio="xMidYMid slice">
-                    <path class="c-thread c-thread--1" d="M-30 250 C 90 210 140 130 250 110 S 390 60 490 30"/>
-                    <path class="c-thread c-thread--2" d="M-30 300 C 110 270 190 180 300 160 S 420 110 490 80"/>
-                </svg>
-                <div class="c-weave__num">
-                    <b class="din" th:attr="data-count=${result.scope().selectedLine() != null ? result.page.total : onSaleTotal}"
-                       th:text="${result.scope().selectedLine() != null ? result.page.total : onSaleTotal}">54</b>
-                    <span th:text="#{shop.count}">在售件数</span>
-                </div>
-                <div class="c-weave__seal">
-                    <span>UNDYED</span><b th:text="#{shop.range}">FW26 第七辑</b><span th:text="#{shop.seal.tail}">NATURAL FIBRE</span>
-                </div>
-                <span class="c-weave__corner c-weave__corner--tl"></span>
-                <span class="c-weave__corner c-weave__corner--br"></span>
-            </div>
-        </div>
+        <h1 class="chero__title" th:text="${result.scope().selectedLine() != null} ? ${tr.t(result.scope().selectedLine().name)} : #{shop.all}">全部商品</h1>
+        <p class="lead" th:text="#{shop.lead(${result.scope().selectedLine() != null ? result.page.total : onSaleTotal})}"></p>
     </section>
 
-    <!-- ==================================================== 系列目录：大块导航
-         六块 3×2：编号 + 线名 + 一句定位 + 在售数；悬停亚麻浸染，当前墨底反白 -->
-    <nav class="lstrip" data-cm-group th:aria-label="#{shop.f.category}">
+    <nav class="lstrip" th:aria-label="#{shop.f.category}">
         <a class="ls" th:href="@{/category}"
-           th:classappend="${result.scope().selectedLine() == null} ? 'on'">
+           th:classappend="${result.scope().selectedLine() == null} ? 'on'"
+           th:attr="aria-current=${result.scope().selectedLine() == null ? 'page' : null}">
             <i class="ls__no din">00</i>
             <span class="ls__body">
                 <b class="ls__nm" th:text="#{shop.all}">全部商品</b>
                 <span class="ls__d" th:text="#{shop.line.all.d}">当季全部在售款，一次看全。</span>
             </span>
-            <span class="ls__go" aria-hidden="true" th:text="#{shop.browse}">浏览 →</span>
         </a>
         <a class="ls" th:href="@{/category(category=1)}"
-           th:classappend="${result.scope().selectedLine() != null and result.scope().selectedLine().id == 1} ? 'on'">
+           th:classappend="${result.scope().selectedLine() != null and result.scope().selectedLine().id == 1} ? 'on'"
+           th:attr="aria-current=${result.scope().selectedLine() != null and result.scope().selectedLine().id == 1 ? 'page' : null}">
             <i class="ls__no din">01</i>
             <span class="ls__body">
                 <b class="ls__nm" th:text="#{line.commute}">通勤出行</b>
                 <span class="ls__d" th:text="#{line.commute.d}">为日常工作剪裁的天然纤维成衣。</span>
             </span>
-            <span class="ls__go" aria-hidden="true" th:text="#{shop.browse}">浏览 →</span>
         </a>
         <a class="ls" th:href="@{/category(category=2)}"
-           th:classappend="${result.scope().selectedLine() != null and result.scope().selectedLine().id == 2} ? 'on'">
+           th:classappend="${result.scope().selectedLine() != null and result.scope().selectedLine().id == 2} ? 'on'"
+           th:attr="aria-current=${result.scope().selectedLine() != null and result.scope().selectedLine().id == 2 ? 'page' : null}">
             <i class="ls__no din">02</i>
             <span class="ls__body">
                 <b class="ls__nm" th:text="#{line.leisure}">休闲生活</b>
                 <span class="ls__d" th:text="#{line.leisure.d}">周末与居家的松弛版型。</span>
             </span>
-            <span class="ls__go" aria-hidden="true" th:text="#{shop.browse}">浏览 →</span>
         </a>
         <a class="ls" th:href="@{/category(category=3)}"
-           th:classappend="${result.scope().selectedLine() != null and result.scope().selectedLine().id == 3} ? 'on'">
+           th:classappend="${result.scope().selectedLine() != null and result.scope().selectedLine().id == 3} ? 'on'"
+           th:attr="aria-current=${result.scope().selectedLine() != null and result.scope().selectedLine().id == 3 ? 'page' : null}">
             <i class="ls__no din">03</i>
             <span class="ls__body">
                 <b class="ls__nm" th:text="#{line.outdoor}">户外运动</b>
                 <span class="ls__d" th:text="#{line.outdoor.d}">挡风耐穿的户外基本款。</span>
             </span>
-            <span class="ls__go" aria-hidden="true" th:text="#{shop.browse}">浏览 →</span>
         </a>
         <a class="ls" th:href="@{/category(category=4)}"
-           th:classappend="${result.scope().selectedLine() != null and result.scope().selectedLine().id == 4} ? 'on'">
+           th:classappend="${result.scope().selectedLine() != null and result.scope().selectedLine().id == 4} ? 'on'"
+           th:attr="aria-current=${result.scope().selectedLine() != null and result.scope().selectedLine().id == 4 ? 'page' : null}">
             <i class="ls__no din">04</i>
             <span class="ls__body">
                 <b class="ls__nm" th:text="#{line.occasion}">礼服场合</b>
                 <span class="ls__d" th:text="#{line.occasion.d}">典礼与晚间的正装选择。</span>
             </span>
-            <span class="ls__go" aria-hidden="true" th:text="#{shop.browse}">浏览 →</span>
         </a>
         <a class="ls" th:href="@{/category(category=5)}"
-           th:classappend="${result.scope().selectedLine() != null and result.scope().selectedLine().id == 5} ? 'on'">
+           th:classappend="${result.scope().selectedLine() != null and result.scope().selectedLine().id == 5} ? 'on'"
+           th:attr="aria-current=${result.scope().selectedLine() != null and result.scope().selectedLine().id == 5 ? 'page' : null}">
             <i class="ls__no din">05</i>
             <span class="ls__body">
                 <b class="ls__nm" th:text="#{line.home}">居家舒适</b>
                 <span class="ls__d" th:text="#{line.home.d}">亲肤柔软的居家舒适系列。</span>
             </span>
-            <span class="ls__go" aria-hidden="true" th:text="#{shop.browse}">浏览 →</span>
         </a>
     </nav>
 
     <!-- ==================================================== 规格行：季辑 · 搜索 · 排序分段 -->
-    <div class="cattools" data-cm>
+    <div class="cattools">
         <span class="tiny cattools__range" th:text="#{shop.range}">FW26 第七辑</span>
 
         <form class="csearch" action="/category" method="get" role="search" data-search>
@@ -194,7 +153,8 @@
 
     <!-- 当前条件：已选 chips + 清除 + 总数；排序应用中的进度线在这里 -->
     <div class="catchips">
-        <span class="tiny" style="letter-spacing:.18em;margin-right:8px" th:text="#{shop.filtered}">已筛选</span>
+        <th:block th:if="${result.scope().selectedLine() != null or result.scope().selectedType().name() != 'ALL' or query.keyword() != null or query.sort().name() != 'DEFAULT'}">
+        <span class="tiny" th:text="#{shop.filtered}">已筛选</span>
         <span class="chip on" th:if="${result.scope().selectedLine() != null}">
             <span th:text="${tr.t(result.scope().selectedLine().name)}">通勤</span>
             <a th:href="@{/category}" style="margin-left:2px">×</a>
@@ -208,6 +168,7 @@
         <span class="chip" th:if="${query.keyword() != null}" th:text="|#{shop.keyword} ${query.keyword()}|">关键字</span>
         <a class="tlink mute plain" style="font-size:11px;color:var(--rust-ink);margin-left:6px"
            th:href="@{/category}" th:text="#{shop.clear}">清除</a>
+        </th:block>
         <span class="sortstate" style="margin-left:auto">
             <span class="sortstate__busy" th:text="#{shop.sort.busy}">正在应用排序…</span>
         </span>
@@ -215,9 +176,7 @@
               th:text="${query.keyword() != null} ? #{shop.search.result(${result.page.total})} : |#{shop.showing} ${result.page.total}|">共 54 件</span>
     </div>
 
-    <!-- ==================================================== 选购长廊：目录面板 + 商品网格
-         网格底层衬超大系列水印字，随内容滚动 -->
-    <div class="cols" style="display:flex;padding:30px var(--gx) 0;gap:48px;align-items:flex-start">
+    <div class="cols catalogue-layout">
         <div class="catpanel">
             <div>
                 <div class="cap" th:text="#{shop.f.sub}">细分类</div>
@@ -254,7 +213,8 @@
             </div>
 
             <div style="margin-top:24px">
-                <div class="cap" th:text="#{shop.f.type}">类型</div>                <div class="seg">
+                <div class="cap" th:text="#{shop.f.type}">类型</div>
+                <div class="seg">
                     <a th:href="@{/category(category=${result.scope().entry() != null ? result.scope().entry().id : null},
                                 keyword=${query.keyword()},
                                 sort=${query.sort().name() == 'DEFAULT' ? null : query.sort().name()},
@@ -281,7 +241,7 @@
                    th:text="#{shop.clear.all}">清除筛选</a>
             </div>
 
-            <!-- 品牌事实（自首页迁入）：四格数字，滚动计数 -->
+            <!-- 品牌与在售信息 -->
             <div style="border-top:1px solid var(--line);margin-top:20px;padding-top:20px;
                         display:grid;grid-template-columns:1fr 1fr;gap:18px 12px">
                 <div>
@@ -290,12 +250,12 @@
                 </div>
                 <div>
                     <div class="din" style="font-size:18px;font-weight:500;letter-spacing:-.01em"
-                         th:attr="data-count=5" th:text="05">05</div>
+                         th:text="${#numbers.formatInteger(lines.size(), 2)}">05</div>
                     <div class="tiny" style="margin-top:5px" th:text="#{home.stat2}">系列线</div>
                 </div>
                 <div>
                     <div class="din" style="font-size:18px;font-weight:500;letter-spacing:-.01em"
-                         th:attr="data-count=${onSaleTotal}" th:text="${onSaleTotal}">42</div>
+                         th:text="${onSaleTotal}">42</div>
                     <div class="tiny" style="margin-top:5px" th:text="#{home.stat3}">本季款式</div>
                 </div>
                 <div>
@@ -305,11 +265,9 @@
             </div>
         </div>
 
-        <div class="catcol" style="flex:1;min-width:0;position:relative">
-            <span class="catwm" aria-hidden="true"
-                  th:text="${result.scope().selectedLine() != null ? tr.t(result.scope().selectedLine().name) : #messages.msg('shop.all')}">全部商品</span>
-            <div class="catgrid">
-            <div class="g4" data-cm-group th:if="${!result.page.records.isEmpty()}">
+        <div class="catcol">
+            <div class="catgrid" tabindex="0" th:aria-label="#{shop.title}" role="region">
+            <div class="g4" th:if="${!result.page.records.isEmpty()}">
                 <th:block th:each="p, s : ${result.page.records}">
                     <a th:replace="~{fragments :: card(${p}, ${#numbers.formatInteger(s.count, 2)})}"></a>
                 </th:block>
@@ -352,7 +310,7 @@
     </div>
 
     <!-- ==================================================== 服务速览：与首页同一组服务承诺 -->
-    <section class="catsvc" data-cm-group>
+    <section class="catsvc">
         <div class="catsvc__c">
             <div class="t" th:text="#{svc.ship.t}">配送</div>
             <div class="d" th:utext="#{svc.ship.d}">满 ¥1,500 包邮<br>2–3 个工作日送达</div>
@@ -376,6 +334,5 @@
     <div style="height:86px"></div>
     <th:block th:replace="~{fragments :: footer}"></th:block>
 </div>
-<script th:src="@{/js/catalog-motion.js?v=20261116k}"></script>
 </body>
 </html>

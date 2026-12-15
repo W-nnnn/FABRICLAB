@@ -5,7 +5,7 @@
     <link rel="icon" type="image/png" th:href="@{/images/mark.png}"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="|#{nav.brand} · ${tr.t(view.product().name)}|">FABRICLAB · 商品详情</title>
-    <link rel="stylesheet" th:href="@{/css/store.css?v=20261116s}"/>
+    <link rel="stylesheet" th:href="@{/css/store.css?v=20261215a}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
 <div class="page">
@@ -31,9 +31,8 @@
         <span th:text="|#{product.added} ${cartAdded}|">已加入购物袋</span>
     </p>
 
-    <div class="cols" style="display:flex;padding:26px var(--gx) 0;gap:64px;align-items:flex-start">
-        <!-- 左：图集（主图交叉淡入 + 缩略图切换 + 方向键 + 自动轮播） -->
-        <div data-gallery style="flex:1.15;min-width:0;max-width:860px">
+    <div class="piece-layout">
+        <div data-gallery>
             <div class="gstage">
                 <img th:each="image, i : ${view.gallery()}"
                      th:classappend="${i.first} ? 'on'"
@@ -80,7 +79,7 @@
         </div>
 
         <!-- 右：信息 -->
-        <div style="flex:1;min-width:0;max-width:600px;padding-top:2px">
+        <div class="piece-info">
             <div style="display:flex;align-items:baseline">
                 <span class="tiny" style="letter-spacing:.18em" th:text="${view.product().sku}">FL-CM-01</span>
                 <span class="tiny" style="margin-left:auto;letter-spacing:.16em">
@@ -89,9 +88,9 @@
                 </span>
             </div>
 
-            <h1 class="h2" style="margin-top:18px;font-size:30px" th:text="${tr.t(view.product().name)}">商品名称</h1>
+            <h1 class="h2" th:text="${tr.t(view.product().name)}">商品名称</h1>
             <div class="tiny" style="margin-top:10px;letter-spacing:.2em"
-                 th:text="${tr.t(view.line().name)} + ' · ' + ${tr.t(view.second().name)} + ' · ' + ${view.product().sku}">通勤出行 · 通勤成衣</div>
+                 th:text="${tr.t(view.line().name)} + ' · ' + ${tr.t(view.second().name)}">通勤出行 · 通勤成衣</div>
 
             <div style="margin-top:20px;display:flex;align-items:baseline;gap:12px">
                 <span class="din" style="font-size:22px;font-weight:500;letter-spacing:.01em"
@@ -101,48 +100,13 @@
                    th:href="@{/category(category=${view.second().id})}" th:text="#{product.back.list}">返回商品列表</a>
             </div>
 
-            <div class="lead" style="margin-top:18px;font-size:12.5px;line-height:1.95"
+            <div class="lead piece-summary"
                  th:text="${tr.t(view.product().summary)}">简介</div>
 
-            <!-- 卖点 -->
-            <div style="margin-top:22px;border-top:1px solid var(--line);padding-top:18px">
-                <div class="tiny" style="letter-spacing:.2em;color:var(--ink)" th:text="#{product.usp.t}">卖点</div>
-                <div style="margin-top:13px;display:flex;flex-direction:column;gap:10px">
-                    <div style="display:flex;align-items:center;gap:10px">
-                        <span style="color:var(--rust-ink);display:flex;flex:none">
-                            <svg width="11" height="9" viewBox="0 0 12 9" fill="none" stroke="currentColor"
-                                 stroke-width="1.5"><path d="M1 4.6L4.3 7.8 11 1.2"/></svg></span>
-                        <span style="font-size:12px;letter-spacing:.03em;color:var(--body)"
-                              th:text="#{product.usp1}">未染天然纤维</span>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:10px">
-                        <span style="color:var(--rust-ink);display:flex;flex:none">
-                            <svg width="11" height="9" viewBox="0 0 12 9" fill="none" stroke="currentColor"
-                                 stroke-width="1.5"><path d="M1 4.6L4.3 7.8 11 1.2"/></svg></span>
-                        <span style="font-size:12px;letter-spacing:.03em;color:var(--body)"
-                              th:text="#{product.usp2}">第九版版型</span>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:10px">
-                        <span style="color:var(--rust-ink);display:flex;flex:none">
-                            <svg width="11" height="9" viewBox="0 0 12 9" fill="none" stroke="currentColor"
-                                 stroke-width="1.5"><path d="M1 4.6L4.3 7.8 11 1.2"/></svg></span>
-                        <span style="font-size:12px;letter-spacing:.03em;color:var(--body)"
-                              th:text="#{product.usp3}">终身免费修补</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 规格提示：一个款号即一个可购买单位 -->
-            <div style="margin-top:24px;display:flex;align-items:center;gap:10px;padding:14px 16px;
-                        background:var(--linen)">
-                <span style="display:flex;color:var(--rust-ink)">
-                    <svg width="11" height="9" viewBox="0 0 12 9" fill="none" stroke="currentColor"
-                         stroke-width="1.5"><path d="M1 4.6L4.3 7.8 11 1.2"/></svg></span>
-                <span style="font-size:11.5px;line-height:1.8;letter-spacing:.03em;color:var(--mute)"
-                      th:text="#{product.single.spec}">
-                    一个款号即一个可购买单位，尺码与配色体现在款名中，不另设规格选项。
-                </span>
-            </div>
+            <ul class="piece-points" th:aria-label="#{product.usp.t}">
+                <li th:text="#{product.usp1}"></li><li th:text="#{product.usp2}"></li><li th:text="#{product.usp3}"></li>
+            </ul>
+            <p class="tiny piece-spec" th:text="#{product.single.spec}"></p>
 
             <!-- 库存状态 -->
             <div style="margin-top:20px;display:flex;align-items:center;gap:10px">
@@ -181,8 +145,7 @@
             </div>
 
             <!-- 服务 -->
-            <div style="margin-top:26px;padding:20px 0;border-top:1px solid var(--line);
-                        border-bottom:1px solid var(--line);display:flex;gap:12px">
+            <div class="piece-services">
                 <div style="flex:1;display:flex;flex-direction:column;gap:8px">
                     <span style="color:var(--rust-ink);display:flex">
                         <svg width="12" height="9" viewBox="0 0 12 9" fill="none" stroke="currentColor"
@@ -265,7 +228,7 @@
                          border-bottom:1px solid var(--ink);padding-bottom:14px;margin-bottom:-15px"
                   th:text="#{product.tab.story}">商品详情</span>
         </div>
-        <div style="display:flex;gap:60px;padding-top:36px">
+        <div class="piece-story">
             <div class="sgrid" style="flex:1.15;min-width:0;max-width:760px" th:if="${view.gallery().size() > 1}">
                 <button type="button" data-jump th:each="image, i : ${view.gallery()}"
                         th:attr="data-jump=${i.index}" th:aria-label="#{product.view.aria}">

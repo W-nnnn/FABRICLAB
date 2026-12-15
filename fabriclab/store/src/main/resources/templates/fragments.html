@@ -9,19 +9,22 @@
     <div class="hdw">
         <div class="hdr">
             <a class="logo" th:href="@{/main}">
-                <img th:src="@{/images/mark.png}" alt="FABRICLAB"/>
+                <img th:src="@{/images/mark.png}" alt=""/>
                 <b>FABRICLAB</b>
             </a>
-            <span class="hdr-tag">UNDYED&nbsp;ATELIER<i>·</i>SHANGHAI</span>
             <!-- 主快捷导航：任何页面一键回到首页 / 全部商品 -->
             <nav class="hnav" th:aria-label="#{nav.home}">
                 <a class="hn" th:href="@{/main}" th:classappend="${active == 'home'} ? 'on'"
+                   th:attr="aria-current=${active == 'home' ? 'page' : null}"
                    th:text="#{nav.home}">首页</a>
                 <a class="hn" th:href="@{/category}" th:classappend="${active == 'shop'} ? 'on'"
+                   th:attr="aria-current=${active == 'shop' ? 'page' : null}"
                    th:text="#{nav.all}">全部商品</a>
                 <a class="hn" th:href="@{/fabrics}" th:classappend="${active == 'fabrics'} ? 'on'"
+                   th:attr="aria-current=${active == 'fabrics' ? 'page' : null}"
                    th:text="#{fabrics.title}">面料档案</a>
                 <a class="hn" th:href="@{/crafts}" th:classappend="${active == 'crafts'} ? 'on'"
+                   th:attr="aria-current=${active == 'crafts' ? 'page' : null}"
                    th:text="#{crafts.title}">工艺说明</a>
             </nav>
             <div class="acts">
@@ -34,34 +37,35 @@
                 <form class="inline" th:action="@{/category}" method="get" role="search">
                     <input type="text" name="keyword" maxlength="120" th:placeholder="#{nav.search}"
                            th:aria-label="#{nav.search}"/>
-                    <button type="submit" class="ico plain">
+                    <button type="submit" class="ico plain" th:title="#{nav.search}">
                         <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor"
                              stroke-width="1.3"><circle cx="6.8" cy="6.8" r="4.6"/><path d="M10.3 10.3L14 14"/></svg>
                         <span th:text="#{nav.search}">搜索</span>
                     </button>
                 </form>
-                <a class="ico" th:if="${currentUser == null}" th:href="@{/signon}">
+                <a class="ico" th:title="#{nav.account}" th:if="${currentUser == null}" th:href="@{/signon}">
                     <svg width="13" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor"
                          stroke-width="1.3"><circle cx="8" cy="5" r="2.9"/>
                         <path d="M2.6 14.2c0-2.9 2.4-4.6 5.4-4.6s5.4 1.7 5.4 4.6"/></svg>
                     <span th:text="#{nav.account}">账户</span>
                 </a>
-                <a class="ico" th:if="${currentUser != null}" th:href="@{/orders}">
+                <a class="ico" th:title="${tr.t(currentUser.displayName())}" th:if="${currentUser != null}" th:href="@{/orders}">
                     <svg width="13" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor"
                          stroke-width="1.3"><circle cx="8" cy="5" r="2.9"/>
                         <path d="M2.6 14.2c0-2.9 2.4-4.6 5.4-4.6s5.4 1.7 5.4 4.6"/></svg>
                     <span th:text="${tr.t(currentUser.displayName())}">沈一鸣</span>
                 </a>
-                <a class="ico" th:href="@{/cart}">
+                <a class="ico" th:title="#{nav.bag}" th:href="@{/cart}">
                     <svg width="13" height="15" viewBox="0 0 16 17" fill="none" stroke="currentColor"
                          stroke-width="1.3"><path d="M2.4 5h11.2l-.9 10.6H3.3L2.4 5z"/>
                         <path d="M5.5 5.2V3.7a2.5 2.5 0 015 0v1.5"/></svg>
                     <span th:text="#{nav.bag}">购物袋</span>
                     <span class="cartn nav-cart__badge" th:text="${cartBadge == null ? 0 : cartBadge}">0</span>
                 </a>
-                <!-- 客服入口：独立胶囊，任何页面一键直达客服中心（无需登录即可浏览） -->
+                <!-- 客服入口：与账户、购物袋同组，任何页面一键直达客服中心（无需登录即可浏览） -->
                 <a class="svcnav" th:href="@{/service}" th:classappend="${active == 'service'} ? 'on'"
-                   th:aria-label="#{svc.title}">
+                   th:attr="aria-current=${active == 'service' ? 'page' : null}"
+                   th:aria-label="#{svc.title}" th:title="#{svc.title}">
                     <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor"
                          stroke-width="1.3"><path d="M2.2 3.4h11.6v7.2H6.4l-3.1 2.6V3.4z"/>
                         <path d="M5.2 6.4h5.6M5.2 8.6h3.4"/></svg>
@@ -74,7 +78,7 @@
 
 <!-- ============================================================ 页脚 -->
 <th:block th:fragment="footer">
-    <div class="foot">
+    <footer class="foot">
         <div class="top">
             <div class="c">
                 <div class="mark">
@@ -120,8 +124,8 @@
                 <span>INSTAGRAM</span>
             </div>
         </div>
-    </div>
-    <script th:src="@{/js/app.js?v=20261116k}"></script>
+    </footer>
+    <script th:src="@{/js/app.js?v=20261215a}"></script>
 </th:block>
 
 <!-- ============================================================ 商品卡 -->
@@ -137,7 +141,6 @@
         <span class="pr" th:text="|¥ ${#numbers.formatDecimal(p.price, 1, 2)}|">¥ 0</span>
     </div>
     <div class="sub">
-        <div class="dot"><span style="background:#B9AE9C"></span></div>
         <em th:text="${p.sku}">FL-CM-01</em>
     </div>
 </a>
@@ -159,7 +162,6 @@
         <span class="pr" th:text="|¥ ${#numbers.formatDecimal(p.price, 1, 2)}|">¥ 0</span>
     </div>
     <div class="sub">
-        <div class="dot"><span style="background:#B9AE9C"></span></div>
         <em th:text="${p.sku}">FL-CM-01</em>
     </div>
 </a>
