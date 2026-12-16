@@ -27,7 +27,10 @@
     font: 500 clamp(32px, 4.2vw, 54px)/1.12 var(--ops-serif);
     overflow-wrap: anywhere;
 }
-.care-ops .ops-hero--detail h1 { margin: 4px 0 2px; font-size: 20px; line-height: 1.35; }
+.care-ops .ops-hero--detail { padding-block: 16px 14px; }
+.care-ops .ops-hero--detail .ops-back { margin-bottom: 4px; }
+.care-ops .ops-meta--subject { font-size: 13px; gap: 6px 13px; }
+.care-ops .ops-meta--subject b { font-weight: 650; color: var(--ops-ink); }
 .care-ops .ops-hero p { color: var(--ops-muted); font-size: 13px; line-height: 1.6; }
 .care-ops .ops-kicker { display: flex; align-items: center; gap: 9px; color: var(--ops-clay); font-size: 12px; letter-spacing: .08em; }
 .care-ops .ops-hero__actions { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -88,11 +88,11 @@
 .svc-main:focus-visible { outline: 1px solid var(--rust-ink); outline-offset: -1px; }
 .svc-main__head { align-items: center; flex-wrap: wrap; gap: 14px 24px; padding: var(--care-inset); border-color: var(--care-edge); }
 .svc-main__head h2 { margin-top: 6px; font: 500 clamp(24px, 2.3vw, 34px)/1.28 var(--f-song); }
-.care-thread-head { align-items: flex-start; }
+.care-thread-head { align-items: center; gap: 10px 20px; padding-block: clamp(14px, 1.5vw, 22px); }
 .care-thread-title { flex: 1 1 230px; min-width: 0; }
-.care-thread-head h2 { margin-top: 4px; font-size: 19px; font-weight: 600; line-height: 1.35; text-wrap: pretty; }
-.care-thread-head .svc-meta { padding: 0; margin-top: 11px; color: var(--care-muted); font-size: 14px; line-height: 1.5; }
-.care-thread-state { display: flex; flex-direction: column; align-items: flex-end; gap: 11px; text-align: end; }
+.care-thread-head h2 { margin-top: 0; font-size: 16px; font-weight: 600; line-height: 1.35; text-wrap: pretty; }
+.care-thread-head .svc-meta { padding: 0; margin-top: 0; color: var(--care-muted); font-size: 12px; line-height: 1.4; }
+.care-thread-state { display: flex; flex-direction: row; align-items: center; gap: 10px 16px; text-align: end; flex-wrap: wrap; }
 .care-thread-state .svc-st { padding: 5px 10px; font-size: 12px; }
 .care-thread-time { color: var(--care-muted); font-size: 12px; line-height: 1.4; }
 .care-thread-time dd { margin-top: 2px; font: 13px/1.4 var(--f-din), var(--f-body); font-variant-numeric: tabular-nums; }

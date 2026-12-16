@@ -3,7 +3,7 @@
 <head th:replace="~{fragments :: head('admin.svc.detailTitle')}"></head>
 <body class="care-ops care-ops--support-detail"
       th:with="en=${#locale.language == 'en'},closed=${view.thread.status == 'CLOSED'},waiting=${view.thread.status == 'OPEN'},nextPending=${#lists.isEmpty(pendingRows) ? null : pendingRows[0]}">
-<link rel="stylesheet" th:href="@{/css/care-ops.css?v=20261216c}" />
+<link rel="stylesheet" th:href="@{/css/care-ops.css?v=20261216d}" />
 <a class="skip" href="#main" th:text="#{admin.skip}">跳到主要内容</a>
 <div class="shell">
     <div th:replace="~{fragments :: side('service')}"></div>
@@ -16,10 +16,10 @@
                 <header class="ops-hero ops-hero--detail">
                     <div>
                         <a class="ops-back" th:href="${returnTo}"><span aria-hidden="true">←</span><span th:text="${fromConsole} ? (${en} ? 'Back to dashboard' : '返回控制台') : #{admin.svc.backList}">返回咨询列表</span></a>
-                        <h1 th:text="${view.thread.subject}">咨询主题</h1>
-                        <p class="ops-meta">
+                        <p class="ops-meta ops-meta--subject">
                             <span class="tag ops-tag" th:classappend="${view.thread.status == 'OPEN'} ? 'ops-tag--work' : (${closed} ? 'tag--end' : 'tag--done')"
                                   th:text="#{__${view.statusKey}__}">待回复</span>
+                            <b th:text="${view.thread.subject}">咨询主题</b>
                             <span class="num" th:text="${view.thread.threadNo}">FL-S…</span>
                             <span th:text="#{__${view.categoryKey}__}">尺码版型</span>
                         </p>

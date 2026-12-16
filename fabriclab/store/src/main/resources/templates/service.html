@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="|#{nav.brand} · #{svc.title}|">FABRICLAB · 客服中心</title>
     <link rel="stylesheet" th:href="@{/css/store.css?v=20261216f}"/>
-    <link rel="stylesheet" th:href="@{/css/service-desk.css?v=20261216k}"/>
+    <link rel="stylesheet" th:href="@{/css/service-desk.css?v=20261216m}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
 <div class="page" data-view="service">
@@ -179,7 +179,6 @@
                     <div class="svc-conv" th:if="${view != null}">
                         <header class="svc-main__head care-thread-head">
                             <div class="care-thread-title">
-                                <p class="care-kicker" th:text="#{svc.detailEyebrow}"></p>
                                 <h2 id="care-thread-title" th:text="${view.thread.subject}">咨询主题</h2>
                                 <p class="svc-meta" th:text="#{__${view.categoryKey}__}">尺码版型</p>
                             </div>
@@ -218,9 +217,8 @@
                         <div class="svc-reply" th:unless="${view.thread.status == 'CLOSED'}">
                             <form id="care-reply-form" th:action="@{/service/threads/{id}/reply(id=${view.thread.id})}" method="post">
                                 <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
-                                <label class="svc-f__lb" for="reply" th:text="#{svc.replyPh}"></label>
-                                <p class="reply-hint" id="care-reply-note" th:text="#{svc.replyNote}"></p>
-                                <textarea id="reply" name="body" rows="3" maxlength="1000" required aria-describedby="care-reply-note"
+                                <label class="svc-f__lb" for="reply" th:text="#{svc.replyTitle}">回复</label>
+                                <textarea id="reply" name="body" rows="3" maxlength="1000" required
                                           th:placeholder="#{svc.f.bodyPh}"></textarea>
                             </form>
                             <div class="svc-reply__foot">
