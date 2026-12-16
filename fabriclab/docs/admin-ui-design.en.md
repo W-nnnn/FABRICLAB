@@ -4,6 +4,7 @@
 > Hi-fi prototype: `docs/admin-ui-prototype.html` (single file, five views, toggle ZH / EN in the top bar).
 > Chinese edition: `docs/admin-ui-design.md`.
 >
+> **Implementation note (16 Dec 2026)**: this specification and the prototype define the design language. The shipped stylesheets are split by workspace: `admin.css` (base and rail), `office.css` (console), `catalog-ops.css` (catalogue and albums), `member-ops.css` (members) and `care-ops.css` (orders and service). The console now opens with real work queues; the sample-book feature banner in the prototype is no longer the first screen.
 > **V3 completion pass (14 Nov 2026)** — a hands-on audit showed v2 had turned "restraint" into "absence": zero product imagery, zero rail icons, and 91 of 103 clickable elements produced no response at all. V3 restores imagery, iconography, brand presence, operational density and working interaction. See **§6.13**; where it conflicts with earlier clauses, §6.13 governs.
 
 ## 1. Design thesis

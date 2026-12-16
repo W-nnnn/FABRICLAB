@@ -2,7 +2,7 @@
 
 FABRICLAB 后台管理端，端口 8081，与用户端（`fabriclab/store`，8080）独立部署、共享同一 `FABRICLAB` 库（MySQL 8.4@3306）。当前阶段：商品、相册、顾客账号、订单与客服工作台已全部交付。
 
-设计依据：`docs/admin-design.md`（角色、用例、模块、字段与状态、权限矩阵）；视觉规范见 `docs/admin-ui-design.md` 与 `docs/admin-ui-prototype.html`。
+设计依据：`docs/admin-design.md`（角色、用例、模块、字段与状态、权限矩阵）；视觉规范见 `docs/admin-ui-design.md`、`docs/admin-ui-design.en.md` 与 `docs/admin-ui-prototype.html`。
 
 ## 结构
 
@@ -21,7 +21,7 @@ src/main/resources/
 ├── templates/                  signon / console / categories / category-form / products / product-form / album / albums / users / user-detail / orders / order-detail / support / support-detail / error / fragments
 ├── messages.properties         界面文案（messages_en.properties 为英文版）
 ├── content-en.properties       商品数据英译词典
-├── static/css/admin.css        V3 视觉
+├── static/css/                  admin.css 基础与侧栏；office.css 控制台；catalog-ops.css 商品与相册；member-ops.css 会员；care-ops.css 订单与客服
 └── static/images/products/     相册预览缩略图（320px，与用户端同名路径）
 ```
 
@@ -53,19 +53,19 @@ mvn test
 |---|---|
 | `http://localhost:8081/` | 跳转控制台；未登录再跳登录页 |
 | `http://localhost:8081/admin/signon` | 后台登录：仅启用的 ADMIN、统一失败提示、账号回显口令不回显 |
-| `http://localhost:8081/admin/console` | 控制台：登录身份、会话与访问规则、后台模块范围（不显示经营统计） |
+| `http://localhost:8081/admin/console` | 控制台：登录身份与会话规则；待发货、待回复、低库存与草稿款的具体记录直达处理页；不显示未统计的经营指标 |
 | `http://localhost:8081/admin/categories` | 两级分类：新增、编辑、删除（有子分类或商品引用时拒绝） |
-| `http://localhost:8081/admin/products` | 款号列表：筛选、搜索、分页、批量上下架、行菜单（相册 / 补货 / 上下架 / 删除） |
-| `http://localhost:8081/admin/products/new`、`/{id}/edit` | 新增与编辑；编辑页库存只读，补货走弹窗 |
+| `http://localhost:8081/admin/products` | 款号列表：实物陈列与工作清单切换、筛选、搜索、分页、批量上下架、行菜单（相册 / 补货 / 上下架 / 删除），切换偏好按会话保留 |
+| `http://localhost:8081/admin/products/new`、`/{id}/edit` | 新增与编辑；编辑页按档案、封面、面料文案、销售资料、核对保存分区，库存只读，补货走独立入口 |
 | `http://localhost:8081/admin/albums` | 服装相册列表：按款号列出真实相册张数，逐款进入相册维护 |
 | `http://localhost:8081/admin/albums/{id}` | 服装相册维护：平铺 / 上身 / 细节三组、来源与许可、设为封面、空组入口 |
 | `http://localhost:8081/admin/products/{id}/album` | 款号维护保留的相册跳转页，同一详情页、归属款号模块 |
 | `http://localhost:8081/admin/users` | 顾客账号列表：用户名包含匹配、状态分段、ID 升序分页、订单数与累计 |
-| `http://localhost:8081/admin/users/{id}` | 账号资料：只读身份、联系方式、最近订单；重置口令与启停各自独立提交 |
-| `http://localhost:8081/admin/orders` | 订单列表：订单号完整精确搜索、五状态分段、分页缺省 10、待发货行发货 |
+| `http://localhost:8081/admin/users/{id}` | 账号资料：只读身份、联系方式、最近订单与全部订单入口；资料编辑、重置口令与启停各自独立提交 |
+| `http://localhost:8081/admin/orders` | 订单列表：订单号完整精确搜索或按顾客编号筛选、五状态分段、分页缺省 10、待发货队列快捷发货；查询条件在详情与操作后保留 |
 | `http://localhost:8081/admin/orders/{orderNo}` | 订单详情：明细快照、流转记录、收货与支付信息；改收货、发货、受限删除 |
-| `http://localhost:8081/admin/service` | 客服工作台：咨询列表（状态、关键字筛选），进入详情 |
-| `http://localhost:8081/admin/service/{id}` | 咨询详情：完整对话，回复（OPEN/REPLIED）、关闭（OPEN/REPLIED）、重开（CLOSED→OPEN） |
+| `http://localhost:8081/admin/service` | 客服工作台：待回复与已处理分组、状态与关键字筛选，进入详情 |
+| `http://localhost:8081/admin/service/{id}` | 咨询详情：待回复队列可切换，完整对话，回复并可继续下一条、关闭（OPEN/REPLIED）、重开（CLOSED→OPEN）；回复失败保留草稿 |
 | `POST http://localhost:8081/admin/products/{id}/restock` | 增量补货：正整数，按最新库存加算并递增 `version` |
 | `http://localhost:8081/health` | `{"status":"UP","app":"fabriclab-admin","stage":"T16"}` |
 
@@ -89,8 +89,9 @@ mvn test
 ## 控制台口径
 
 - 不展示订单量、销售额、转化率、访客数等任何后台未真实统计的指标。
-- 只呈现当前管理员身份（账号、显示名、角色、本次登录时间）、会话与访问规则、后台模块范围及其所属需求。
-- 模块入口随对应任务启用；未启用入口不提供链接、不显示数量。
+- 首屏为真实待办：待发货订单、待回复咨询、低库存与草稿款，各自按等待时间或库存排序，最多显示五条，点击直达可处理的记录。
+- 另有当前管理员身份（账号、显示名、角色、本次登录时间）、会话与访问规则、商品资料与模块入口。
+- 所有数字来自当次 SQL；扩展表未初始化时相关队列按空处理，不阻塞其余页面。
 
 ## 账号管理口径
 
@@ -102,7 +103,8 @@ mvn test
 
 ## 订单管理口径
 
-- 查单只走订单号完整精确匹配，超 40 字符 400；五状态分段计数实时，非法状态值 400；页大小缺省 10。
+- 查单走订单号完整精确匹配或会员 ID 筛选，订单号超 40 字符 400；五状态分段计数实时，非法状态值 400；页大小缺省 10。
+- 从列表进入详情、发货、改收货或删除后保留原查询与分页条件；删除落在最后一页时回退到有效页。
 - 详情全部读成交快照：金额、明细、支付方式与凭证只读；流转记录展示下单 / 支付 / 发货 / 完成 / 取消，未发生节点空心。
 - 修改收货信息限待支付、待发货；收货人 / 电话 / 地址必填且限长，更新带状态条件，防并发改单。
 - 发货仅 `PAID → SHIPPED` 条件更新并写首次 `shipped_at`；重复发货不改首次时间，非法状态发货被拒并提示当前状态（AC-29）。
@@ -111,5 +113,6 @@ mvn test
 ## 客服工作台口径
 
 - 售前选购咨询处理，不含退款 / 退换 / 售后工单 / 物流轨迹（需求规约 3.3 排除项）；不显示任何未经真实统计的回复量指标。
+- 详情页侧栏列出同一队列的待回复咨询，回复后可继续处理下一条；来源队列、状态与关键词在迁移中保留。
 - 状态机 OPEN→REPLIED→CLOSED，CLOSED 可重开回 OPEN；回复与关闭对非 CLOSED 状态开放，非法迁移被条件更新拒绝并提示当前状态。
 - 与用户端 `/service` 同库同表（`service_thread` / `service_message`）；模块设计见 `docs/service-design.md`。

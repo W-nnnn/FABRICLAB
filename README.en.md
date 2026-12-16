@@ -67,10 +67,11 @@ Never point tests at the demo database `FABRICLAB`: integration tests clear and 
 
 **Admin · 8081**
 
-- Products: categories, style numbers, listing controls, albums, covers, and stock.
-- Customers: profile maintenance, password resets, and status changes. A role or status change invalidates active sessions.
-- Orders: lookup by order number, state filters, delivery edits, conditional shipping, and restricted deletion.
-- Customer service: the `/admin/service` workbench with inquiry list, detail, reply, close, and reopen.
+- Console: the first screen lists actual pending shipments, unanswered enquiries, low-stock and draft styles, ordered by waiting time or stock; each item opens its own workflow and keeps a way back. Every number comes from the current query.
+- Products: categories, style numbers, listing controls, albums, covers, and stock. The list switches between a visual catalogue and a work table; restocking keeps the current filters, and batch actions report processed and unprocessed records separately.
+- Customers: profile maintenance, password resets, and status changes. A role or status change invalidates active sessions. Lists and details link to all of a customer's orders, and order details link back to the member.
+- Orders: lookup by order number or customer ID, state filters, delivery edits, conditional shipping, and restricted deletion. Queue filters survive detail, shipping and edits.
+- Customer service: the `/admin/service` workbench with a waiting inbox, detail, reply, close, and reopen. Replying can advance to the next real enquiry, and validation failures keep the draft.
 - Language: interface copy and product content support Chinese and English.
 
 Customer service handles pre-purchase questions only. The admin console does not display business metrics that are not measured.
@@ -86,8 +87,8 @@ Customer service handles pre-purchase questions only. The admin console does not
 
 | Item | Result |
 |---|---|
-| Storefront automated tests | 284 passing, 0 skipped |
-| Admin automated tests | 138 passing, 0 skipped |
+| Storefront automated tests | 292 passing, 0 skipped |
+| Admin automated tests | 144 passing, 0 skipped |
 | End-to-end browser walkthrough | 50 / 50 passing, no JS errors and no 4xx / 5xx responses |
 | Live database acceptance | AC-01 to AC-32 mapped to V01 to V18 with records |
 | Concurrency | AC-28 verified with two running applications |

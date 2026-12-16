@@ -9,10 +9,11 @@ src/main/java/com/fabriclab/store/
 ├── StoreApplication.java            启动类
 ├── config/MybatisPlusConfig.java    分页插件（数据库 LIMIT 分页）
 ├── config/WebMvcConfig.java         拦截器装配：CSRF 全 POST 校验、受保护入口访问检查
-├── controller/MainController.java   首页（新品上架 ≤3、精选推荐 ≤4）与健康检查
+├── controller/MainController.java   首页（新品上架 ≤3、精选推荐 ≤4）、系列型录 /lookbook 与健康检查
 ├── controller/BrowseController.java 商品列表 /category：GET 整页刷新
 ├── controller/ProductController.java 商品详情 /product?id=：仅上架可看
 ├── controller/SeriesController.java  系列专题 /series/{id}：一级系列按二级品类归组
+├── controller/LangLinks.java        语言切换链接（常规页与错误页共用）
 ├── controller/SupportController.java 客服中心 /service：FAQ、咨询列表、发起与对话（query 参数路由）
 ├── controller/RegisterController.java 会员注册 /register：GET 表单、POST 提交
 ├── controller/SignonController.java 登录 /signon 与退出 /signout（POST + CSRF）
@@ -30,8 +31,8 @@ src/main/java/com/fabriclab/store/
 ├── service/ProductService.java      单 SKU 商品：款号唯一、必归二级分类、version 递增
 ├── service/BrowseService.java       浏览：分类作用域、名称包含匹配、排序白名单、分页
 ├── service/DetailService.java       详情：ID 定位、相册升序、封面回退、分类路径
-├── service/SeriesService.java       系列专题：一级系列聚合与在售款归组
 ├── service/SupportService.java      客服咨询：会话状态机 OPEN→REPLIED→CLOSED 可重开、按编号判重
+├── service/SeriesService.java       系列专题：一级系列聚合与在售款归组
 ├── service/CaptchaService.java      服务端验证码：一次性消费、5 分钟有效、可注入时钟
 ├── service/RegistrationService.java 注册：仅 CUSTOMER/ENABLED、用户名唯一、BCrypt 存储
 ├── service/AuthService.java         登录：四态统一失败、会话标识更换、站内返回页白名单
@@ -53,6 +54,8 @@ src/main/java/com/fabriclab/store/
 ├── model/CheckoutConfirmation.java  服务端临时结算确认（条目 ID、数量、版本与单价）
 ├── model/SortOption.java            排序四值白名单：DEFAULT / PRICE_ASC / PRICE_DESC / NEWEST
 ├── model/SingleSkuText.java         尺码配色并入名称、面料档案纯文本落点
+├── model/CareGuide.java             纤维归类与洗护建议（面料档案与详情共用）
+├── model/FitGuide.java              尺码版型建议
 ├── exception/BusinessException.java 业务校验异常 → HTTP 400
 ├── exception/NotFoundException.java 资源不存在 → HTTP 404（标题可定制，如商品不存在或已下架）
 ├── exception/CsrfViolationException.java 无效表单防护请求 → HTTP 403
@@ -61,7 +64,7 @@ src/main/java/com/fabriclab/store/
 │   CartItem / SalesOrder / SalesOrderItem / ServiceThread / ServiceMessage
 └── mapper/                          对应 Mapper，继承 BaseMapper
 src/main/resources/application.yml   端口、数据源、MyBatis-Plus
-src/main/resources/templates/        index 首页 / category 列表 / product 详情 / cart 购物车 / checkout 结算确认 / orders 订单列表 / order 订单详情 / payment 模拟支付 / signon 登录 / register 注册 / series 系列专题 / service 客服中心 / fabrics 面料档案 / crafts 工艺说明 / error 错误 / fragments 片段
+src/main/resources/templates/        index 首页 / category 列表 / product 详情 / cart 购物车 / checkout 结算确认 / orders 订单列表 / order 订单详情 / payment 模拟支付 / signon 登录 / register 注册 / series 系列专题 / lookbook 系列型录 / service 客服中心 / fabrics 面料档案 / crafts 工艺说明 / error 错误 / fragments 片段
 src/test/java/com/fabriclab/store/
 ├── controller/MainControllerTest.java   首页渲染（Mock 服务层）
 ├── controller/BrowseControllerTest.java 列表 400 / 404 / 条件回显
