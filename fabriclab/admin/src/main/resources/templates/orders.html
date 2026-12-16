@@ -2,7 +2,7 @@
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag()}">
 <head th:replace="~{fragments :: head('admin.order.title')}"></head>
 <body class="care-ops care-ops--order-list" th:with="en=${#locale.language == 'en'},state=${#strings.toLowerCase(status)}">
-<link rel="stylesheet" th:href="@{/css/care-ops.css?v=20261216a}" />
+<link rel="stylesheet" th:href="@{/css/care-ops.css?v=20261216b}" />
 <a class="skip" href="#main" th:text="#{admin.skip}">跳到主要内容</a>
 <div class="shell">
     <div th:replace="~{fragments :: side('orders')}"></div>

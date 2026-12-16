@@ -3,7 +3,7 @@
 <head th:replace="~{fragments :: head('admin.svc.detailTitle')}"></head>
 <body class="care-ops care-ops--support-detail"
       th:with="en=${#locale.language == 'en'},closed=${view.thread.status == 'CLOSED'},waiting=${view.thread.status == 'OPEN'},nextPending=${#lists.isEmpty(pendingRows) ? null : pendingRows[0]}">
-<link rel="stylesheet" th:href="@{/css/care-ops.css?v=20261216a}" />
+<link rel="stylesheet" th:href="@{/css/care-ops.css?v=20261216b}" />
 <a class="skip" href="#main" th:text="#{admin.skip}">跳到主要内容</a>
 <div class="shell">
     <div th:replace="~{fragments :: side('service')}"></div>
@@ -87,7 +87,7 @@
                                 <input type="hidden" name="returnTo" th:value="${returnTo}" />
                                 <label for="reply" th:text="${en} ? 'Reply to customer' : '回复会员'">回复会员</label>
                                 <p id="reply-guidance" th:text="#{admin.svc.replyPh}">输入回复内容，会员会在用户端看到。</p>
-                                <textarea id="reply" class="ctl" name="body" rows="8" maxlength="1000" required
+                                <textarea id="reply" class="ctl" name="body" rows="3" maxlength="1000" required
                                           th:classappend="${replyError != null} ? 'err'"
                                           th:aria-invalid="${replyError != null} ? 'true' : 'false'"
                                           th:aria-describedby="${replyError != null} ? 'reply-guidance reply-error' : 'reply-guidance'"

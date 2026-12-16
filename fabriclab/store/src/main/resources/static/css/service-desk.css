@@ -123,7 +123,7 @@
 .care-close .tlink { min-height: 44px; display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: 4px; white-space: normal; }
 .reply-hint, .compose-lead { font-size: 13px; line-height: 1.65; color: var(--care-muted); }
 .reply-hint { margin-bottom: 13px; }
-.svc-reply textarea { min-height: 160px; padding: 13px 16px; }
+.svc-reply textarea { min-height: 0; padding: 11px 14px; }
 .care-length { display: block; text-align: end; color: var(--care-muted); margin-top: 6px; font: 12px/1.25 var(--f-din); }
 .svc-pick { min-height: 368px; padding: 22px; }
 .svc-pick .care-avatar { width: 52px; height: 52px; }

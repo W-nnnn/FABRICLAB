@@ -284,7 +284,7 @@
 .care-ops .ops-compose, .care-ops .ops-closed { padding: 18px var(--ops-pad); border-top: 1px solid var(--ops-rule); }
 .care-ops .ops-compose label, .care-ops .ops-closed strong { display: block; font: 600 17px/1.3 var(--ops-serif); }
 .care-ops .ops-compose p, .care-ops .ops-closed p { margin: 5px 0; color: var(--ops-muted); font-size: 12px; }
-.care-ops .ops-compose textarea { display: block; width: 100%; height: auto; min-height: 160px; padding: 13px 15px; border: 1px solid #bdb8a4; border-radius: 4px; background: var(--ops-paper); color: var(--ops-ink); font-family: inherit; font-size: 15px; line-height: 1.7; resize: vertical; }
+.care-ops .ops-compose textarea { display: block; width: 100%; height: auto; min-height: 0; padding: 10px 12px; border: 1px solid #bdb8a4; border-radius: 4px; background: var(--ops-paper); color: var(--ops-ink); font-family: inherit; font-size: 15px; line-height: 1.7; resize: vertical; }
 .care-ops .ops-compose textarea.err { border-color: var(--ops-clay); background: var(--ops-clay-wash); }
 .care-ops .ops-compose .ops-reply-error { color: var(--ops-clay); }
 .care-ops .ops-compose__bar, .care-ops .ops-closed { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
