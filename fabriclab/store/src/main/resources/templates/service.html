@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="|#{nav.brand} · #{svc.title}|">FABRICLAB · 客服中心</title>
     <link rel="stylesheet" th:href="@{/css/store.css?v=20261216f}"/>
-    <link rel="stylesheet" th:href="@{/css/service-desk.css?v=20261216e}"/>
+    <link rel="stylesheet" th:href="@{/css/service-desk.css?v=20261216g}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
 <div class="page" data-view="service">
@@ -220,7 +220,7 @@
                                 <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
                                 <label class="svc-f__lb" for="reply" th:text="#{svc.replyPh}"></label>
                                 <p class="reply-hint" id="care-reply-note" th:text="#{svc.replyNote}"></p>
-                                <textarea id="reply" name="body" rows="3" maxlength="1000" required aria-describedby="care-reply-note"
+                                <textarea id="reply" name="body" rows="7" maxlength="1000" required aria-describedby="care-reply-note"
                                           th:placeholder="#{svc.f.bodyPh}"></textarea>
                             </form>
                             <div class="svc-reply__foot">
