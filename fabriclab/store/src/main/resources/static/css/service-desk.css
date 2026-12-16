@@ -98,11 +98,11 @@
 .care-thread-time dd { margin-top: 2px; font: 13px/1.4 var(--f-din), var(--f-body); font-variant-numeric: tabular-nums; }
 .svc-conv { height: auto; min-height: 0; }
 .svc-thread {
-    min-height: clamp(380px, 54svh, 620px); max-height: clamp(520px, 76svh, 900px);
+    min-height: calc(100vh - 280px); max-height: none; height: auto;
     padding: clamp(18px, 2.2vw, 30px) var(--care-inset); gap: clamp(18px, 2vw, 28px);
     overflow-y: auto; flex: auto; scrollbar-width: thin; background: #f7f3ed;
 }
-.svc-page .svc-thread--brief { min-height: clamp(240px, 34svh, 400px); }
+.svc-page .svc-thread--brief { min-height: calc(100vh - 280px); }
 .svc-thread:focus-visible { outline-offset: -3px; }
 .care-message { display: flex; flex: none; align-items: start; gap: clamp(10px, 1vw, 16px); max-width: min(86%, 650px); min-width: 0; }
 .care-message .care-avatar { margin-top: 1px; }
@@ -195,7 +195,7 @@
     .care-thread-time { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 8px; }
     .care-thread-time dd { margin-top: 0; }
     .svc-list { max-height: 205px; }
-    .svc-thread { min-height: 340px; max-height: clamp(440px, 68svh, 820px); }
+    .svc-thread { min-height: calc(100svh - 250px); max-height: none; }
     .care-reference { grid-column: auto; grid-template-columns: minmax(0, 1fr); }
     .care-message { max-width: 95%; }
     .care-message .care-avatar { width: 28px; height: 28px; }
