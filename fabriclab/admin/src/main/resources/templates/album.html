@@ -53,7 +53,7 @@
                     </dl>
                 </div>
 
-                <div class="alert alert--ok" th:if="${total == 0}">
+                <div class="alert alert--ok album-empty-note" th:if="${total == 0}">
                     <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" style="flex:none;margin-top:2px"><use href="#i-box"/></svg>
                     <span><b th:text="#{admin.album.fallbackTitle}">相册为空时回退封面</b>
                         <span th:text="${' · ' + #messages.msg('admin.album.fallbackText')}"></span></span>
@@ -119,6 +119,7 @@
                     </div>
 
                     <aside class="aside-col aside-col--album">
+                        <div class="aside-sec album-side-alert">
                         <div class="aside-sec" id="album-upload">
                             <h3 th:text="#{admin.album.newTitle}">新增一张</h3>
                             <form id="albumUploadForm" th:action="@{|${albumBase}/upload|}" method="post"

@@ -98,6 +98,37 @@
 .catalog-ops .co-section-links {margin-bottom:14px}
 .catalog-ops .co-upload-file {color:var(--co-muted); max-width:100%; width:100%; overflow:hidden; border:1px dashed var(--co-line); border-radius:3px; padding:8px; background:var(--co-wash)}
 .catalog-ops .co-upload-file::file-selector-button {margin-right:7px; border:1px solid var(--co-line); border-radius:3px; background:var(--co-surface); color:var(--co-ink); padding:6px 8px; cursor:pointer}
+
+/* 相册：封面墙优先，上传区作为侧工具；缩小窗口时保持网格可用。 */
+.catalog-ops .ph {padding-block:26px 20px}
+.catalog-ops .shot__frame {position:relative;display:block;background:#ece7dd;aspect-ratio:3/4;max-height:none;overflow:hidden}
+.catalog-ops .shot__frame img {width:100%;height:100%;object-fit:cover;transition:transform .45s var(--ease, ease)}
+.catalog-ops .shot__frame:hover img {transform:scale(1.04)}
+.catalog-ops .shot__flag {position:absolute;top:8px;left:8px;letter-spacing:.05em;padding:3px 7px}
+.catalog-ops .shot {gap:8px;padding-bottom:12px}
+.catalog-ops .shot__meta {display:grid;gap:3px;font-size:12px;color:var(--co-muted);min-height:31px}
+.catalog-ops .shot__alt.is-empty {color:#b9b1a2}
+.catalog-ops .shot__credit {font-size:11px;letter-spacing:.03em}
+.catalog-ops .shot__kind {width:100%;height:34px;border:1px solid var(--co-line);background:var(--co-surface);padding:0 9px;cursor:pointer}
+.catalog-ops .shot__acts {align-items:center;border-top:1px solid var(--co-line);margin-top:6px;padding-top:9px}
+.catalog-ops .shot__acts .txt {min-height:26px}
+.catalog-ops .co-worklist--albums .pimg {width:44px;height:56px;border-radius:3px}
+.catalog-ops .co-worklist--albums .co-shot-count {font-weight:650}
+.catalog-ops .co-worklist--albums .tbl tbody td {height:64px}
+.catalog-ops .aside-col--album {gap:12px;display:grid;position:sticky;top:12px}
+.catalog-ops #albumUploadForm {display:grid;gap:12px}
+.catalog-ops #albumUploadForm .pick {display:flex;gap:8px;flex-wrap:wrap}
+.catalog-ops #albumUploadForm .pick label {display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border:1px solid var(--co-line);background:var(--co-surface);cursor:pointer;font-size:13px}
+.catalog-ops #albumUploadForm .pick input {accent-color:var(--co-olive)}
+.catalog-ops #albumUploadForm .pick label:has(input:checked) {border-color:var(--co-olive);background:var(--co-olive-soft);color:var(--co-olive)}
+.catalog-ops .adv {margin-top:13px;border-top:1px solid var(--co-line);padding-top:9px}
+.catalog-ops .adv summary {cursor:pointer;color:var(--co-muted);font-size:12px}
+.catalog-ops .adv[open] summary {color:var(--co-olive)}
+.catalog-ops .adv form {display:grid;gap:12px;margin-top:11px}
+.catalog-ops .album-empty-note {border:1px dashed var(--co-line);background:var(--co-wash);padding:13px 15px;color:var(--co-muted);font-size:13px}
+.catalog-ops .co-tabs.co-section-links {position:sticky;top:12px;z-index:2;background:var(--paper);border-color:var(--co-line)}
+.catalog-ops .co-tabs.co-section-links a {scroll-behavior:smooth}
+@media(max-width:830px){.catalog-ops .aside-col--album{position:static}.catalog-ops .shot__frame{aspect-ratio:4/5}.catalog-ops .shots{grid-template-columns:repeat(auto-fill,minmax(min(140px,100%),1fr))}}
 .catalog-ops :is(a,button,summary,select,input,textarea,[tabindex]):focus-visible {outline:2px solid var(--co-olive); outline-offset:2px}
 .catalog-ops .tblwrap:focus-visible {outline-offset:-2px}
 @media(max-width:1050px) {
