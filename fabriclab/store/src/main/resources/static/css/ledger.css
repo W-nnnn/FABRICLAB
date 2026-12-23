@@ -97,6 +97,9 @@
 }
 .ledger-panel, .ledger-slip { min-width: 0; border: 1px solid var(--ledger-line); border-radius: var(--ledger-radius); box-shadow: var(--ledger-shadow); }
 .ledger-panel { padding: clamp(16px, 1.8vw, 26px); background: var(--ledger-card); }
+.checkout-workspace { border-radius: 12px; box-shadow: 0 10px 24px -23px #49271890; }
+.checkout-workspace .ledger-title { padding-bottom: 4px; border-bottom: 1px solid color-mix(in srgb, var(--ledger-line) 72%, transparent); }
+.checkout-workspace .ledger-icon { width: 32px; height: 32px; padding: 7px; border-radius: 8px; }
 .ledger-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .ledger-icon {
     display: block;
@@ -181,12 +184,17 @@
 
 /* 结算顾问桌 */
 .checkout-desk { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 20px); }
+.checkout-workspace { position: relative; overflow: hidden; }
+.checkout-workspace::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: var(--ledger-accent); opacity: .78; }
 .checkout-contact { grid-column: 1 / -1; }
+.checkout-contact::before { background: #9b5232; }
+.checkout-option::before { background: #677553; }
 .ledger #receiver { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; margin-top: 14px; }
 .ledger .field { min-width: 0; margin: 0; padding: 0; border: 0; }
 .ledger .field:last-child { grid-column: 1 / -1; }
 .ledger .field .lb { margin: 0 0 5px; color: var(--ledger-ink); font-size: 13px; font-weight: 650; letter-spacing: 0; }
-.ledger .field input {
+.ledger .field input,
+.ledger .field textarea {
     width: 100%;
     min-width: 0;
     min-height: 44px;
@@ -198,9 +206,13 @@
     font-size: 16px;
     letter-spacing: normal;
 }
-.ledger .field input::placeholder { color: #6d5d50; }
-.ledger .field input:focus { border-color: var(--ledger-accent); }
-.ledger .field.error input { border-color: #a33525; background: #fff0ec; }
+.ledger .field textarea { min-height: 76px; resize: vertical; line-height: 1.45; }
+.ledger .field input::placeholder,
+.ledger .field textarea::placeholder { color: #6d5d50; }
+.ledger .field input:focus,
+.ledger .field textarea:focus { border-color: var(--ledger-accent); }
+.ledger .field.error input,
+.ledger .field.error textarea { border-color: #a33525; background: #fff0ec; }
 .checkout-option { background: #fcf6ec; }
 .checkout-method {
     display: flex;
@@ -299,6 +311,9 @@
     box-shadow: 0 14px 33px -23px #293b28b5;
 }
 .order-front { min-width: 0; }
+.order-next { display: inline-flex; align-items: center; justify-content: space-between; gap: 26px; max-width: 100%; min-height: 44px; margin-top: 14px; padding: 9px 15px; background: #f5e6d4; color: #34251d; font-size: 14px; font-weight: 650; }
+.order-next:hover { background: #fff5e5; }
+.order-next:focus-visible { outline-color: #fff5e5; }
 .order-tab {
     display: inline-flex;
     align-items: center;
@@ -409,17 +424,110 @@
     .ledger-lines .ledger-line-list { max-height: min(28vh, 245px); }
     .payment-fabric { min-height: 95px; }
 }
+.ledger-checkout .checkout-desk { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 3px solid #7b4431; background: #fffbf5; }
+.ledger-checkout { max-width: 1580px; }
+.ledger-checkout .checkout-workspace { padding: clamp(22px, 3vw, 38px); }
+.ledger-checkout .checkout-slip { min-height: 100%; }
+.ledger-order {
+    width: 100%;
+    max-width: 1840px;
+    padding-inline: clamp(14px, 2.2vw, 36px);
+    font-size: clamp(15px, 1.1vw, 18px);
+}
+.ledger-order .ledger-back { font-size: 15px; min-height: 42px; }
+.ledger-order h2 { font-size: clamp(18px, 1.55vw, 23px); }
+.ledger-order small, .ledger-order .ledger-note { font-size: 13px; }
+.ledger-order .order-jacket { min-height: clamp(190px, 19vw, 280px); }
+.ledger-order .order-tab, .ledger-order .order-record dt { font-size: 14px; }
+.ledger-order .order-record dd { font-size: clamp(15px, 1.26vw, 20px); }
+.ledger-order .order-next { min-height: 54px; min-width: min(100%, 176px); font-size: 17px; }
+.ledger-order .order-layout { column-gap: clamp(18px, 2vw, 36px); }
+@media (min-width: 821px) {
+    .ledger-order .order-layout { grid-template-columns: minmax(0, 1.18fr) minmax(350px, 1fr); }
+}
+.ledger-order .order-slip h2 { font-size: clamp(21px, 1.85vw, 28px); }
+.ledger-order .order-slip :is(.ledger-slip-head, .ledger-slip-body) { padding-inline: clamp(17px, 2vw, 35px); }
+.ledger-order .order-slip .ledger-slip-body { padding-block: 20px clamp(22px, 2vw, 34px); }
+.ledger-order .order-slip .ledger-cost { font-size: clamp(16px, 1.3vw, 20px); }
+.ledger-order .order-slip .ledger-total .din { font-size: clamp(30px, 3.1vw, 51px); }
+.ledger-order .order-slip .ledger-actions .btn { min-height: 54px; font-size: 16px; }
+.ledger-order .ledger-actions .order-invoice-button:disabled {
+    background: #edece2;
+    border: 1px solid #b1b3a4;
+    color: #505447;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+.ledger-order .order-invoice { margin-top: 20px; padding-top: 17px; border-top: 1px solid var(--ledger-line); }
+.ledger-order .order-invoice h3 { font-size: 1em; }
+.ledger-order .order-invoice .ledger-actions { margin-top: 8px; }
+.ledger-order .order-invoice .ledger-note { margin-top: 8px; }
+.ledger-order .order-invoice .order-invoice-notice { color: #733e27; font-weight: 700; }
+.ledger-order .ledger-proof > div { min-width: 0; }
+.ledger-order .order-items .ledger-line { padding-block: clamp(16px, 2vw, 27px); }
+.ledger-order :is(.order-tracking, .order-items, .order-slip) { --ledger-radius: 14px; }
+.ledger-order :is(.order-tracking, .order-items) { padding: clamp(19px, 2.3vw, 37px); }
+.ledger-order .order-tracking .ledger-trail { margin-top: 20px; }
+.ledger-order .order-delivery .ledger-panel { padding-block: clamp(22px, 2.6vw, 38px); }
+.ledger-payment { max-width: 1420px; }
+.ledger-payment .payment-layout { gap: clamp(20px, 3vw, 44px); }
+.ledger-payment .payment-receipt, .ledger-payment .payment-controls { border-radius: var(--ledger-radius); }
+.ledger-payment .payment-fabric { border-radius: var(--ledger-radius) var(--ledger-radius) 0 0; }
+.ledger-payment .payment-disclosure { border-radius: 8px; }
+
+.ledger-checkout .checkout-workspace { display: grid; grid-template-columns: minmax(132px, .54fr) minmax(0, 1fr); gap: 10px clamp(12px, 2vw, 30px); border: 0; border-bottom: 1px solid var(--ledger-line); border-radius: 0; box-shadow: none; background: transparent; }
+.ledger-checkout .checkout-workspace::before { content: none; }
+.ledger-checkout .checkout-workspace .ledger-title { align-self: start; align-items: center; border: 0; padding: 0; }
+.ledger-checkout .checkout-workspace .option-note { grid-column: 2; }
+.ledger-checkout #receiver { margin-top: 0; }
+.ledger-checkout .checkout-slip { border-radius: 0; background: #f1e5d4; }
+.ledger-checkout .checkout-slip .ledger-slip-head { background: #533023; }
+.checkout-plate img { width: 100%; height: clamp(70px, 7vw, 112px); object-fit: cover; object-position: center 54%; }
+.ledger-order .order-jacket { grid-template-columns: minmax(140px, .76fr) minmax(0, 1fr) minmax(200px, .85fr); align-items: center; border: 0; border-radius: 0; background: #3a2c24; }
+.order-plate { position: relative; align-self: stretch; min-height: 156px; background: #897460; }
+.order-plate img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 46%; }
+.ledger-order .order-tab { padding: 0; border-radius: 0; background: transparent; color: #f0d7be; }
+.ledger-order .order-jacket h1 { padding: 0; background: none; color: #fff8ee; }
+.ledger-order .order-jacket .order-status-dot { background: var(--status-bg); }
+.ledger-order .order-record { grid-template-columns: minmax(0, 1fr); border: 0; border-inline-start: 1px solid #c6a892; border-radius: 0; background: none; }
+.ledger-order .order-record dt { color: #f0d7be; }
+.ledger-checkout .checkout-method { margin: 0; background: #f1e7da; border-radius: 0; }
+.ledger-payment .payment-controls { background: #ebd8c3; border: 1px solid #d1b59d; }
+.ledger-payment .payment-receipt { border-radius: var(--ledger-radius); overflow: hidden; }
+.ledger-payment .payment-receipt .payment-fabric { border-radius: 0; }
+.ledger-payment .payment-status { margin-inline-start: auto; }
+.ledger-order .order-delivery { gap: 0; background: #ede4d6; border-block: 1px solid #d1c3b1; }
+.ledger-order .order-delivery .ledger-panel { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.ledger-order .order-delivery .ledger-panel + .ledger-panel { border-inline-start: 1px solid #d1c3b1; }
+@media (max-width: 760px) {
+    .ledger-order .order-jacket { grid-template-columns: minmax(0, 1fr) minmax(0, .85fr); min-height: 0; }
+    .order-plate { grid-column: 1 / -1; min-height: clamp(130px, 32vw, 220px); }
+    .checkout-plate img { height: 76px; }
+    .ledger-checkout .checkout-workspace { grid-template-columns: minmax(0, 1fr); }
+    .ledger-checkout .checkout-workspace .option-note { grid-column: auto; }
+}
 @media (max-width: 560px) {
-    .ledger-services, .order-delivery, .order-jacket { grid-template-columns: minmax(0, 1fr); }
+    .ledger-services, .order-delivery, .ledger-order .order-jacket { grid-template-columns: minmax(0, 1fr); }
+    .ledger-checkout .checkout-workspace { padding: 18px 16px; }
+    .ledger-checkout .checkout-slip { min-height: 0; }
+
+    .ledger-order .order-delivery .ledger-panel + .ledger-panel { border-inline-start: 0; border-top: 1px solid #d1c3b1; }
+    .ledger-order .order-record { border-inline-start: 0; border-top: 1px solid #c6a892; padding-inline: 0; }
     .checkout-desk { display: contents; }
     .checkout-contact { grid-row: 1; }
-    .checkout-slip { grid-row: 2; }
+    .checkout-option { grid-row: 2; }
+    .checkout-option + .checkout-option { grid-row: 3; }
+    .checkout-slip { grid-row: 4; }
+    .checkout-workspace { border-radius: 10px; }
+    .checkout-workspace .ledger-title { align-items: flex-start; }
+    .checkout-workspace .ledger-title h2 { font-size: 15px; }
     .order-slip { grid-row: 1; }
     .ledger .steps .st { gap: 5px; padding-inline: 6px; }
     .ledger .steps .bar { flex-basis: 5px; width: 5px; }
     .ledger .steps .st .no { width: 20px; height: 20px; flex-basis: 20px; }
     .ledger-services > section + section { border-left: 0; border-top: 1px solid #cfb89d; }
     .order-record { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 10px; }
+    .order-next { width: 100%; box-sizing: border-box; justify-content: space-between; }
     .ledger-trail { grid-auto-flow: row; }
     .ledger-trail li { display: grid; grid-template-columns: 27px minmax(0, 1fr); align-items: start; gap: 8px; }
     .ledger-trail li:not(:last-child)::before { inset: 16px auto -8px 13px; border-top: 0; border-left: 1px solid #94a38d; }

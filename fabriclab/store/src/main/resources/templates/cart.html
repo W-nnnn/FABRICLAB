@@ -5,8 +5,8 @@
     <link rel="icon" type="image/png" th:href="@{/images/mark.png}"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="|#{nav.brand} · #{cart.title}|">FABRICLAB · 购物袋</title>
-    <link rel="stylesheet" th:href="@{/css/store.css?v=20261216f}"/>
-    <link rel="stylesheet" th:href="@{/css/bag.css?v=20261216g}"/>
+    <th:block th:replace="~{fragments :: storeStyles}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bag.css?v=20261223d}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
 <div class="page" data-view="cart">
@@ -40,9 +40,10 @@
                     <p th:text="#{issue.bag(${view.lines.size()})}"></p>
                 </div>
                 <div class="bag-title-stage"><span>01 / 03</span><th:block th:replace="~{fragments :: steps(1)}"></th:block></div>
+                <figure class="bag-title-plate" aria-hidden="true"><img th:src="@{/images/look/bag-selection.webp}" alt="" fetchpriority="high"/></figure>
             </header>
             <p class="flash warn" role="alert" th:if="${view.hasInvalid}" th:text="#{cart.invalid}"></p>
-            <div class="cart-layout">
+            <div class="cart-layout" th:attr="data-save-failed=#{cart.autosave.failed},data-session-expired=#{cart.autosave.session},data-stale=#{cart.autosave.stale}">
                 <section class="bag-list" th:aria-label="#{cart.eyebrow}">
                     <div class="bag-labels"><span th:text="#{cart.col.item}"></span><span th:text="#{cart.qty.aria}"></span><span th:text="#{cart.total}"></span></div>
                     <article class="cart-row" th:each="line,s : ${view.lines}" th:with="label=${tr.t(line.name)}" th:classappend="${line.unavailable} ? 'invalid'" th:id="|piece-${line.itemId}|">
@@ -74,11 +75,12 @@
                                        th:value="${line.quantity}" th:aria-label="|${label} · #{cart.qty.aria}|"/>
                                 <button type="button" data-plus th:aria-label="#{cart.qty.plus}">+</button>
                             </span>
-                            <button class="bag-save" type="submit" th:text="#{cart.update}"></button>
+                            <button class="bag-save" type="submit"><span class="cart-save-manual" th:text="#{cart.update}"></span><span class="cart-save-retry" hidden th:text="#{cart.autosave.retry}"></span></button>
+                            <span class="cart-save-state" role="status" aria-live="polite"></span>
                         </form>
                         <span class="bag-count" th:if="${line.unavailable}" th:text="|× ${line.quantity}|"></span>
                         <div class="bag-price"><span th:text="#{cart.total}"></span>
-                            <strong th:text="|¥ ${#numbers.formatDecimal(line.subtotal(), 1, 2)}|"></strong>
+                            <strong data-cart-subtotal th:text="|¥ ${#numbers.formatDecimal(line.subtotal(), 1, 2)}|"></strong>
                         </div>
                     </article>
                     <a class="tlink" data-nav="back" th:href="@{/category}" th:text="#{cart.continue}"></a>
@@ -94,10 +96,10 @@
                             </a>
                         </nav>
                         <dl>
-                            <div><dt th:text="#{cart.subtotal}"></dt><dd th:text="${view.totalQuantity}"></dd></div>
+                            <div><dt th:text="#{cart.subtotal}"></dt><dd data-cart-total-quantity th:text="${view.totalQuantity}"></dd></div>
                             <div><dt th:text="#{cart.k.ship}"></dt><dd th:text="#{checkout.free}"></dd></div>
                             <div class="bag-due"><dt th:text="${view.hasInvalid} ? #{cart.payable} : #{cart.total}"></dt>
-                                <dd th:text="|¥ ${#numbers.formatDecimal(view.payableTotal, 1, 2)}|"></dd></div>
+                                <dd data-cart-payable-total th:text="|¥ ${#numbers.formatDecimal(view.payableTotal, 1, 2)}|"></dd></div>
                         </dl>
                         <p class="tax" th:text="#{cart.tax}"></p>
                         <div class="cart-pending" role="status" hidden><p th:text="#{issue.unsaved}"></p>
@@ -133,7 +135,8 @@
             </div>
         </section>
     </main>
-    <th:block th:replace="~{fragments :: footer}"></th:block>
+    <script th:src="@{/js/cart-editor.js?v=20261223c}"></script>
+    <th:block th:with="pageCartEditor=${true}"><th:block th:replace="~{fragments :: footer}"></th:block></th:block>
 </div>
 </body>
 </html>

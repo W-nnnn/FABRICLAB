@@ -5,8 +5,8 @@
     <link rel="icon" type="image/png" th:href="@{/images/mark.png}"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="|#{nav.brand} · #{order.title}|">FABRICLAB · 订单详情</title>
-    <link rel="stylesheet" th:href="@{/css/store.css?v=20261216f}"/>
-    <link rel="stylesheet" th:href="@{/css/ledger.css?v=20261216b}"/>
+    <th:block th:replace="~{fragments :: storeStyles}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/ledger.css?v=20261223f}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
 <div class="page" data-view="order">
@@ -17,9 +17,14 @@
         <p class="flash" role="status" th:if="${orderFlash != null}" th:text="${tr.t(orderFlash)}">提示</p>
 
         <div class="order-jacket">
+            <figure class="order-plate" aria-hidden="true"><img th:src="@{/images/look/order-parcel.webp}" alt=""/></figure>
             <div class="order-front">
                 <div class="order-tab"><img th:src="@{/images/mark.png}" width="17" height="20" alt=""/><span th:text="#{order.eyebrow}">订单详情</span></div>
                 <h1><span class="order-status-dot" aria-hidden="true"></span><span th:text="${tr.t(detail.status.label())}">待支付</span></h1>
+                <a class="order-next" th:if="${detail.status.name() == 'PENDING_PAYMENT'}"
+                   th:href="@{/orders/{id}/payment(id=${detail.order.id})}">
+                    <span th:text="#{order.pay.now}">立即支付</span><span aria-hidden="true">→</span>
+                </a>
             </div>
             <dl class="order-record">
                 <div>
@@ -92,8 +97,21 @@
                         <span th:text="${detail.status.name() == 'PENDING_PAYMENT'} ? #{order.amount.due} : (${detail.status.name() == 'CANCELLED'} ? #{order.amount.total} : #{order.amount.paid})">应付金额</span>
                         <strong class="din" th:text="|¥ ${#numbers.formatDecimal(detail.order.totalAmount, 1, 2)}|">¥ 0.00</strong>
                     </div>
+                    <section class="order-invoice" id="order-invoice" aria-labelledby="order-invoice-heading">
+                        <h3 id="order-invoice-heading" th:text="#{order.invoice.section}">演示开票</h3>
+                        <div class="ledger-actions">
+                            <a class="btn ledger-primary order-invoice-button" th:if="${invoiceUnavailableReason == null}"
+                               th:href="@{/orders/{id}/invoice-demo(id=${detail.order.id})}" aria-describedby="order-invoice-note order-invoice-notice">
+                                <span th:text="#{order.invoice.action}">生成电子发票（演示）</span><span aria-hidden="true">→</span>
+                            </a>
+                            <button type="button" class="btn ledger-primary order-invoice-button" th:if="${invoiceUnavailableReason != null}"
+                                    disabled aria-describedby="order-invoice-note order-invoice-notice" th:text="#{order.invoice.action}">生成电子发票（演示）</button>
+                        </div>
+                        <p class="ledger-note" id="order-invoice-note"
+                           th:text="${invoiceUnavailableReason == null} ? #{order.invoice.ready} : #{${invoiceUnavailableReason}}">演示单说明</p>
+                        <p class="ledger-note order-invoice-notice" id="order-invoice-notice" th:text="#{order.invoice.notice}">仅供演示 · 非税务凭证 · 不可报销</p>
+                    </section>
                     <div class="ledger-actions" th:if="${detail.status.name() == 'PENDING_PAYMENT'}">
-                        <a class="btn ledger-primary" th:href="@{/orders/{id}/payment(id=${detail.order.id})}"><span th:text="#{order.pay.now}">立即支付</span><span aria-hidden="true">→</span></a>
                         <form th:action="@{/orders/{id}/cancel(id=${detail.order.id})}" method="post"
                               th:attr="data-confirm=#{order.cancel.confirm}" onsubmit="return confirm(this.dataset.confirm);">
                             <input type="hidden" name="_csrf" th:value="${csrfToken}"/>

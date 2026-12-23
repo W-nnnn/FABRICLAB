@@ -1,0 +1,19 @@
+/* 错误页：先给恢复动作，再让摄影退到辅助位置。 */
+.editorial-error .erratum { grid-template-columns: minmax(0, 1fr) minmax(0, .58fr); gap: clamp(30px, 7vw, 120px); max-width: 1320px; margin-inline: auto; padding: clamp(56px, 8vw, 130px) var(--gx); align-items: start; }
+.editorial-error .erratum section { grid-column: 1; grid-row: 1; max-width: 690px; padding: 0; }
+.editorial-error .erratum figure { grid-column: 2; grid-row: 1; order: 0; margin-top: clamp(20px, 5vw, 88px); }
+.editorial-error .erratum img { height: clamp(300px, 52svh, 620px); min-height: 0; filter: saturate(.56) contrast(1.04); }
+.editorial-error .erratum figcaption { font-size: clamp(80px, 12vw, 180px); }
+.editorial-error .erratum h1 { max-width: 12em; font-size: clamp(42px, 5.4vw, 88px); }
+.editorial-error .erratum .lead { max-width: 34em; margin-block: 22px 34px; font-size: 16px; line-height: 1.9; }
+.editorial-error .directory-search { max-width: 620px; margin-bottom: 22px; }
+.editorial-error .restart { gap: 14px; }
+.editorial-error .restart .btn { min-width: 170px; }
+.editorial-error .erratum nav { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
+@media (max-width: 720px) {
+    .editorial-error .erratum { grid-template-columns: 1fr; padding-block: 42px 64px; }
+    .editorial-error .erratum section, .editorial-error .erratum figure { grid-column: 1; grid-row: auto; }
+    .editorial-error .erratum figure { order: 2; margin-top: 18px; }
+    .editorial-error .erratum img { height: min(58vw, 340px); }
+    .editorial-error .erratum h1 { font-size: clamp(38px, 11vw, 60px); }
+}

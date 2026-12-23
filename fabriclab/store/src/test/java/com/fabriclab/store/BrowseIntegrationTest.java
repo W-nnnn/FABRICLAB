@@ -56,6 +56,24 @@ class BrowseIntegrationTest {
     }
 
     @Test
+    void chinesePagesPreloadSharedFontsWithoutCachingHtml() throws Exception {
+        for (String path : List.of("/main", "/category", "/signon")) {
+            MvcResult result = mockMvc.perform(get(path)).andExpect(status().isOk()).andReturn();
+            assertEquals("no-store", result.getResponse().getHeader("Cache-Control"));
+            String html = htmlOf(result);
+            assertTrue(html.contains("/fonts/NotoSansSC-400.woff2"));
+            assertTrue(html.contains("/fonts/NotoSerifSC-500.woff2"));
+        }
+        MvcResult font = mockMvc.perform(get("/fonts/NotoSansSC-400.woff2"))
+                .andExpect(status().isOk()).andReturn();
+        String policy = font.getResponse().getHeader("Cache-Control");
+        assertTrue(policy != null && policy.contains("max-age=604800") && policy.contains("public"));
+        String english = htmlOf(mockMvc.perform(get("/category").queryParam("lang", "en"))
+                .andExpect(status().isOk()).andReturn());
+        assertFalse(english.contains("rel=\"preload\" as=\"font\""));
+    }
+
+    @Test
     void homeSectionsMatchSeedRulesExactly() throws Exception {
         MvcResult mvc = mockMvc.perform(get("/main")).andExpect(status().isOk()).andReturn();
         HomeView home = (HomeView) mvc.getModelAndView().getModel().get("home");

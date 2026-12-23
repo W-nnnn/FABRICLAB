@@ -12,6 +12,7 @@ import com.fabriclab.store.model.ServiceStatus;
 import com.fabriclab.store.service.BrandService;
 import com.fabriclab.store.service.CurrentUserService;
 import com.fabriclab.store.service.SupportService;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -35,6 +36,8 @@ import java.util.List;
 @RequestMapping("/service")
 public class SupportController {
 
+    private static final String NO_THREAD = "none";
+
     /** 常见问题条目：文案键与「按此问题发起咨询」的预选类别。 */
     public record Faq(String qKey, String aKey, String category) {}
 
@@ -56,9 +59,36 @@ public class SupportController {
         this.brandService = brandService;
     }
 
+    /** 仅为已登录会员渲染咨询侧栏；完整页面和无脚本降级仍使用相同地址。 */
+    @GetMapping(value = {"", "/"}, headers = "X-Service-View=inbox")
+    public String inbox(@RequestParam(required = false) String status,
+                        @RequestParam(required = false) String page,
+                        @RequestParam(required = false) String size,
+                        @RequestParam(required = false) String thread,
+                        @RequestParam(required = false) String ask,
+                        @RequestParam(required = false) String sku,
+                        @RequestParam(required = false) String orderNo,
+                        @RequestParam(required = false) String category,
+                        HttpSession session, HttpServletResponse response, Model model) {
+        response.addHeader("Vary", "X-Service-View");
+        CurrentUser current = currentUserService.from(session);
+        if (current == null) {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            return null;
+        }
+        ServiceQuery query = ServiceQuery.parse(status, page, size);
+        Page<ServiceThread> result = supportService.list(current.id(), query);
+        boolean asking = isAsking(ask);
+        // 局部筛选不会因候选列表改变而重选对话。
+        Long selected = selectedThread(thread, List.of());
+        fillInbox(current, model, query, result, selected, asking,
+                ServiceForm.of(category, null, null, orderNo, sku));
+        return "service :: inbox";
+    }
+
     /**
      * 客服中心单页：游客只读 FAQ；会员在同一页切换咨询列表、发起表单与对话。
-     * ?ask=1 打开发起表单，?thread=id 指定会话，不传时默认选最近一条。
+     * ?ask=1 打开发起表单，?thread=id 指定会话，不传时默认选列表首条。
      */
     @GetMapping({"", "/"})
     public String center(@RequestParam(required = false) String status,
@@ -69,7 +99,8 @@ public class SupportController {
                          @RequestParam(required = false) String sku,
                          @RequestParam(required = false) String orderNo,
                          @RequestParam(required = false) String category,
-                         HttpSession session, Model model) {
+                         HttpSession session, HttpServletResponse response, Model model) {
+        response.addHeader("Vary", "X-Service-View");
         fillCommon(model);
         model.addAttribute("faqs", FAQS);
         CurrentUser current = currentUserService.from(session);
@@ -79,10 +110,9 @@ public class SupportController {
         }
         ServiceQuery query = ServiceQuery.parse(status, page, size);
         Page<ServiceThread> result = supportService.list(current.id(), query);
-        boolean asking = "1".equals(ask) || "true".equalsIgnoreCase(ask);
         String initialCategory = category == null || category.isBlank()
                 ? ServiceCategory.SIZING.name() : category;
-        fillWorkspace(current, model, query, result, asking, thread,
+        fillWorkspace(current, model, query, result, isAsking(ask), thread,
                 ServiceForm.of(initialCategory, null, null, orderNo, sku));
         return "service";
     }
@@ -180,25 +210,35 @@ public class SupportController {
     private void fillWorkspace(CurrentUser current, Model model, ServiceQuery query,
                                Page<ServiceThread> result, boolean asking, String threadRaw,
                                ServiceForm form) {
+        Long selected = selectedThread(threadRaw, result.getRecords());
+        fillInbox(current, model, query, result, selected, asking, form);
+        model.addAttribute("categories", List.of(ServiceCategory.values()));
+        if (!asking && selected != null) {
+            model.addAttribute("view", supportService.view(current, selected));
+        }
+    }
+
+    private void fillInbox(CurrentUser current, Model model, ServiceQuery query, Page<ServiceThread> result,
+                           Long selected, boolean asking, ServiceForm form) {
         model.addAttribute("query", query);
         model.addAttribute("result", result);
         model.addAttribute("rows", supportService.rows(result.getRecords()));
         model.addAttribute("statuses", List.of(ServiceStatus.values()));
         model.addAttribute("openCount", supportService.openCount(current.id()));
+        model.addAttribute("currentThreadId", selected);
+        model.addAttribute("threadParam", selected == null ? NO_THREAD : selected.toString());
         model.addAttribute("asking", asking);
         model.addAttribute("form", form);
-        model.addAttribute("categories", List.of(ServiceCategory.values()));
+    }
 
-        Long selected = null;
-        if (threadRaw != null && !threadRaw.isBlank()) {
-            selected = parseId(threadRaw);
-        } else if (!result.getRecords().isEmpty()) {
-            selected = result.getRecords().get(0).getId();
-        }
-        model.addAttribute("currentThreadId", selected);
-        if (!asking && selected != null) {
-            model.addAttribute("view", supportService.view(current, selected));
-        }
+    private boolean isAsking(String ask) {
+        return "1".equals(ask) || "true".equalsIgnoreCase(ask);
+    }
+
+    private Long selectedThread(String raw, List<ServiceThread> defaults) {
+        if (NO_THREAD.equals(raw)) return null;
+        if (raw != null && !raw.isBlank()) return parseId(raw);
+        return defaults.isEmpty() ? null : defaults.get(0).getId();
     }
 
     private CurrentUser require(HttpSession session) {

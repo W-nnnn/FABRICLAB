@@ -194,6 +194,57 @@ class ServiceIntegrationTest {
     }
 
     @Test
+    void inboxFragmentOnlyRendersMemberListAndKeepsWorkspaceInLinks() throws Exception {
+        SignIn alice = signIn("alice");
+        create(alice, PREFIX + "筛选保留对话", "局部筛选不渲染此消息", null, null);
+        long id = threadIdOf(PREFIX + "筛选保留对话");
+        String url = "/service?status=CLOSED&size=1&thread=" + id + "&ask=1&sku=FL-CM-01";
+        MvcResult partial = mockMvc.perform(get(url).session(alice.session())
+                .header("X-Service-View", "inbox")).andReturn();
+        assertEquals(200, partial.getResponse().getStatus());
+        assertEquals("service :: inbox", partial.getModelAndView().getViewName());
+        String list = html(partial);
+        assertTrue(list.contains("data-service-inbox=\"zh\""));
+        assertTrue(list.contains("data-inbox-link=\"CLOSED\""));
+        assertTrue(list.contains("size=1&amp;thread=" + id + "&amp;ask=1"));
+        assertTrue(list.contains("sku=FL-CM-01"));
+        assertFalse(list.contains("id=\"conversation\""));
+        assertFalse(list.contains("局部筛选不渲染此消息"));
+
+        MvcResult page = mockMvc.perform(get(url).session(alice.session())).andReturn();
+        assertTrue(html(page).contains("id=\"conversation\""));
+        assertTrue(html(page).contains("id=\"subject\""));
+        MvcResult anonymous = mockMvc.perform(get(url).header("X-Service-View", "inbox")).andReturn();
+        assertEquals(401, anonymous.getResponse().getStatus());
+        assertFalse(html(anonymous).contains("data-service-inbox"));
+    }
+
+    @Test
+    void languagePreferenceSurvivesSignoutAndFreshSession() throws Exception {
+        SignIn alice = signIn("alice");
+        MvcResult english = mockMvc.perform(get("/service?lang=en").session(alice.session())).andReturn();
+        String cookie = english.getResponse().getHeader("Set-Cookie");
+        assertNotNull(cookie);
+        assertTrue(cookie.startsWith("STORE_LOCALE=en;"));
+        assertTrue(cookie.contains("Max-Age=31536000"));
+        assertTrue(cookie.contains("HttpOnly"));
+        assertTrue(cookie.contains("SameSite=Lax"));
+        assertFalse(cookie.contains("Domain="));
+        assertTrue(html(english).contains("<html lang=\"en\""));
+
+        var preference = new jakarta.servlet.http.Cookie("STORE_LOCALE", "en");
+        MvcResult logout = mockMvc.perform(post("/signout").session(alice.session())
+                .cookie(preference).param("_csrf", alice.csrf())).andReturn();
+        assertEquals(302, logout.getResponse().getStatus());
+        MvcResult next = mockMvc.perform(get("/service?lang=unsupported").cookie(preference)).andReturn();
+        assertTrue(html(next).contains("<html lang=\"en\""));
+        assertNull(next.getResponse().getHeader("Set-Cookie"));
+        assertTrue(html(mockMvc.perform(get("/service")).andReturn()).contains("<html lang=\"zh-CN\""));
+        assertTrue(html(mockMvc.perform(get("/service?lang=zh").cookie(preference)).andReturn())
+                .contains("<html lang=\"zh-CN\""));
+    }
+
+    @Test
     void appendCloseAndReopenFollowStateMachine() throws Exception {
         SignIn alice = signIn("alice");
         create(alice, PREFIX + "状态迁移", "第一条", null, null);

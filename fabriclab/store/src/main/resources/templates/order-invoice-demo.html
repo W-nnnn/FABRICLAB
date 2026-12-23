@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN" th:lang="${lang == 'en' ? 'en' : 'zh-CN'}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="#{order.invoice.title}">电子发票演示单</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #f2efe9; color: #27231f; font: 16px/1.5 system-ui, "Microsoft YaHei", sans-serif; }
+        main { max-width: 900px; margin: 28px auto; padding: clamp(16px, 4vw, 44px); background: #fff; overflow-wrap: anywhere; }
+        .invoice-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 22px; }
+        .invoice-tools a { color: #3c523e; text-underline-offset: 4px; }
+        .invoice-tools button { min-height: 44px; padding: 8px 15px; border: 1px solid #3c523e; border-radius: 5px; background: #3c523e; color: #fff; font: inherit; cursor: pointer; }
+        h1 { margin: 0; font-size: clamp(24px, 4vw, 36px); }
+        h2 { margin: 24px 0 8px; font-size: 20px; }
+        .demo-notice { margin: 10px 0 20px; padding: 10px; border: 2px solid currentColor; color: #762c22; font-weight: 750; }
+        dl { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 0; }
+        dt { font-weight: 650; }
+        dd { margin: 0; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 8px 5px; border-bottom: 1px solid #aaa39b; text-align: start; }
+        .amount { text-align: end; font-variant-numeric: tabular-nums; }
+        .invoice-total { margin-block: 14px 0; text-align: end; font-size: 1.2em; }
+        @page { margin: 14mm; }
+        @media print {
+            body { background: #fff; color: #000; font-size: 11pt; }
+            main { max-width: none; margin: 0; padding: 0; }
+            header, tr, .invoice-total { break-inside: avoid; }
+            h2 { break-after: avoid; }
+            thead { display: table-header-group; }
+            .invoice-tools { display: none; }
+            .demo-notice { color: #000; }
+        }
+    </style>
+</head>
+<body>
+<main>
+    <nav class="invoice-tools">
+        <a th:href="@{/orders/{id}(id=${detail.order.id})}" th:text="#{order.invoice.back}">返回订单详情</a>
+        <button type="button" onclick="window.print()" th:text="#{order.invoice.print}">打印 / 另存为 PDF</button>
+    </nav>
+    <header>
+        <h1 th:text="#{order.invoice.title}">电子发票演示单</h1>
+        <p class="demo-notice" th:text="#{order.invoice.notice}">仅供演示 · 非税务凭证 · 不可报销</p>
+        <dl>
+            <div>
+                <dt th:text="#{orders.no}">订单号</dt>
+                <dd th:text="${detail.order.orderNo}">订单号</dd>
+            </div>
+            <div>
+                <dt th:text="#{order.invoice.paid-at}">模拟支付时间</dt>
+                <dd><time th:attr="datetime=${detail.order.paidAt}" th:text="${#temporals.format(detail.order.paidAt, 'yyyy-MM-dd HH:mm')}">时间</time></dd>
+            </div>
+        </dl>
+    </header>
+    <section aria-labelledby="invoice-items-title">
+        <h2 id="invoice-items-title" th:text="#{order.items}">商品明细</h2>
+        <table>
+            <thead>
+            <tr>
+                <th scope="col" th:text="#{order.items}">商品明细</th>
+                <th scope="col" class="amount" th:text="#{order.invoice.quantity}">数量</th>
+                <th scope="col" class="amount" th:text="#{order.invoice.unit-price}">快照单价</th>
+                <th scope="col" class="amount" th:text="#{order.invoice.line-total}">小计</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${detail.items}">
+                <th scope="row" th:text="${tr.t(item.productNameSnapshot)}">商品名称</th>
+                <td class="amount" th:text="${item.quantity}">1</td>
+                <td class="amount" th:text="|¥ ${#numbers.formatDecimal(item.unitPrice, 1, 2)}|">¥ 0.00</td>
+                <td class="amount" th:text="|¥ ${#numbers.formatDecimal(item.lineAmount, 1, 2)}|">¥ 0.00</td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="invoice-total"><span th:text="#{order.amount.paid}">已模拟支付</span>
+            <strong th:text="|¥ ${#numbers.formatDecimal(detail.order.totalAmount, 1, 2)}|">¥ 0.00</strong></p>
+    </section>
+</main>
+</body>
+</html>

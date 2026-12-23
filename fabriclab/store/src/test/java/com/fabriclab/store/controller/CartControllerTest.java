@@ -28,6 +28,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
@@ -150,6 +151,37 @@ class CartControllerTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/cart"));
         verify(cartService).updateQuantity(1L, "1", "0", "3");
+    }
+
+    @Test
+    void ajaxUpdateReturnsLocalCartSnapshotWithoutRedirect() throws Exception {
+        when(cartService.view(1L)).thenReturn(new CartView(
+                List.of(line(1, 3, false)), new BigDecimal("597.00"), 3, false, false));
+
+        mockMvc.perform(post("/cart/update").session(session)
+                        .header("X-Requested-With", "XMLHttpRequest")
+                        .param("itemId", "1").param("version", "0").param("quantity", "3").param("_csrf", "token"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ok").value(true))
+                .andExpect(jsonPath("$.itemId").value(1))
+                .andExpect(jsonPath("$.quantity").value(3))
+                .andExpect(jsonPath("$.version").value(0))
+                .andExpect(jsonPath("$.totalQuantity").value(3))
+                .andExpect(jsonPath("$.payableTotal").value("597.00"));
+        verify(cartService).updateQuantity(1L, "1", "0", "3");
+    }
+
+    @Test
+    void ajaxUpdateConflictReturnsJsonAndDoesNotRedirect() throws Exception {
+        org.mockito.Mockito.doThrow(new BusinessException("购物车已在其他页面更新，请刷新后重试"))
+                .when(cartService).updateQuantity(eq(1L), eq("1"), eq("0"), eq("3"));
+
+        mockMvc.perform(post("/cart/update").session(session)
+                        .header("X-Requested-With", "XMLHttpRequest")
+                        .param("itemId", "1").param("version", "0").param("quantity", "3").param("_csrf", "token"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.ok").value(false))
+                .andExpect(jsonPath("$.code").value("UPDATE_REJECTED"));
     }
 
     @Test

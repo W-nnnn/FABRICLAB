@@ -1,0 +1,151 @@
+/* 访客入口：欢迎、咨询主题和型录组成同一首屏。 */
+.svc-page {
+    --care-editorial-line: #dfd4c8;
+    --care-editorial-accent: #884b31;
+    --care-editorial-paper: #fffaf3;
+}
+.svc-page.guest-care { background: #f5efe7; }
+.care-welcome {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, .85fr);
+    grid-template-areas: 'intro photo' 'topics photo';
+    border: 1px solid var(--care-editorial-line);
+    background: var(--care-editorial-paper);
+}
+.care-welcome .care-hero__content {
+    grid-area: intro;
+    padding: clamp(24px, 4.2vw, 62px);
+    background: var(--care-coal);
+    color: #fff8ed;
+}
+.care-welcome .care-kicker::before, .care-work-heading .care-kicker::before { content: none; }
+.care-welcome .care-hero__content .care-kicker { color: #f1cdb0; }
+.care-welcome .care-hero__content .care-avatar { background: #fff3e21a; border: 1px solid #f7d6ac56; }
+.care-welcome h1 {
+    margin-top: 14px;
+    max-width: 15ch;
+    font: 500 clamp(31px, 4vw, 62px)/1.18 var(--f-song);
+    text-wrap: balance;
+}
+.care-welcome .care-hero__content .lead { margin: 13px 0 22px; color: #f0e2d4; font-size: 15px; line-height: 1.7; }
+.care-welcome .care-actions .btn { border-radius: 5px; background: #f8e8d6; color: #392820; }
+.care-welcome .care-actions .btn:hover { background: #fff7ea; color: #392820; }
+.care-welcome .care-actions .tlink { display: inline-flex; align-items: center; min-height: 44px; color: #f5e2cd; border-color: #e6c4a485; }
+.care-welcome .care-hero__content :focus-visible { outline-color: #ffcfaa; }
+.care-welcome .care-hero__photo { grid-area: photo; }
+.care-welcome .care-hero__photo img { object-position: 50% 28%; }
+.care-welcome .care-hero__photo figcaption { border-radius: 3px; }
+.care-welcome .care-topics {
+    grid-area: topics;
+    min-width: 0;
+    margin: 0;
+    padding: clamp(19px, 2.6vw, 38px) clamp(24px, 4.2vw, 62px);
+}
+.care-welcome .care-section-head { display: block; margin-bottom: 13px; }
+.care-welcome .care-section-head h2 { margin-top: 5px; font-size: clamp(23px, 2.55vw, 38px); }
+.care-welcome .care-topics-note { margin-top: 6px; }
+.care-welcome .care-topics__links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.care-welcome .care-topics__links a {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    min-height: 54px;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: 4px;
+    border-color: var(--care-editorial-line);
+    box-shadow: none;
+    line-height: 1.4;
+}
+.care-welcome .care-topic-icon { width: 32px; height: 32px; border-radius: 3px; }
+.care-welcome .care-arrow { display: inline; }
+.guest-care .question-book { border-radius: 4px; box-shadow: none; }
+
+/* 会员工作台：固定分工，保持既有对话容器与消息区几何规则。 */
+.svc-page.member-care { background: linear-gradient(180deg, #f3ece2 0%, var(--wall) 35%); }
+.member-care .care-work-head {
+    padding: 16px clamp(14px, 2vw, 28px);
+    margin-bottom: 22px;
+    border: 1px solid var(--care-editorial-line);
+    border-radius: 5px;
+    background: var(--care-editorial-paper);
+}
+.care-work-heading { display: flex; align-items: center; gap: 13px; }
+.care-work-heading > .care-avatar { border-radius: 5px; width: 46px; height: 46px; }
+.member-care .care-work-head h1 { font-size: clamp(25px, 2.6vw, 39px); }
+.member-care .care-work-head .tlink { display: inline-flex; align-items: center; min-height: 44px; }
+.member-care .care-work-head .btn { border-radius: 5px; }
+.svc-page.member-care .svc-grid {
+    grid-template-columns: clamp(214px, 19vw, 285px) minmax(0, 1fr) clamp(160px, 13vw, 200px);
+    gap: clamp(19px, 2.5vw, 37px);
+}
+.member-care .svc-aside {
+    padding: 0;
+    border: 1px solid var(--care-editorial-line);
+    border-radius: 5px;
+    background: var(--care-editorial-paper);
+}
+.member-care .svc-aside__head {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 9px;
+    padding: 13px 12px;
+    background: var(--care-coal);
+    color: #fff8ed;
+    border-radius: 4px 4px 0 0;
+}
+.member-care .svc-aside__head h2 { font-size: 21px; }
+.member-care .care-open { color: #f6d5bc; font-size: 12px; }
+.care-inbox-tools { padding-inline: 9px; }
+.member-care .svc-tabs { gap: 3px; padding: 8px 0; border-bottom-color: var(--care-editorial-line); }
+.member-care .svc-tabs a { padding-inline: 6px; min-height: 36px; border: 1px solid transparent; border-radius: 3px; }
+.member-care .svc-tabs a.on { border-color: #d8b9a2; background: #f2e2d3; }
+.care-inbox-count { padding: 8px 2px 0; font-size: 12px; color: var(--care-muted); }
+.member-care .svc-list { max-height: min(62svh, 650px); margin: 3px 5px 7px; }
+.member-care .svc-card { padding: 11px 9px; border-bottom-color: var(--care-editorial-line); border-radius: 3px; }
+.member-care .svc-card__top { margin: 0 0 6px; }
+.member-care .svc-card.on { border-color: #d7bfa9; background: #f6ebe0; box-shadow: inset 3px 0 var(--care-editorial-accent); }
+.member-care .svc-main { min-width: 0; border-radius: 5px; box-shadow: 0 15px 36px #3928190b; }
+.member-care .care-thread-head { padding-block: 18px; background: #fbf7f0; border-radius: 4px 4px 0 0; }
+.svc-page.member-care .svc-thread { background: #f4eee7; }
+.member-care .care-message:not(.care-message--me) .svc-msg p { box-shadow: inset 0 0 0 1px #e1d7cb; }
+.member-care .svc-reply, .member-care .svc-closed { background: #fffaf3; border-top-color: #cbb7a5; }
+.member-care .svc-reply textarea { border-radius: 5px; }
+.member-care .svc-reply .btn { border-radius: 5px; }
+.member-care .svc-reply .care-close .tlink { color: #754933; }
+.member-care .care-reference { padding-top: 0; gap: 12px; }
+.member-care .care-reference > section { padding: 12px; border: 1px solid var(--care-editorial-line); border-radius: 5px; background: var(--care-editorial-paper); }
+.member-care .care-reference__body { margin-top: 0; }
+.member-care .care-reference__body p { margin-top: 10px; }
+.member-care .care-reference__photo { margin-top: 12px; border-radius: 3px; }
+.member-care .care-reference nav a { min-height: 39px; }
+.member-care .question-book { margin-top: clamp(42px, 5vw, 74px); border-radius: 5px; box-shadow: none; }
+@media (max-width: 1110px) {
+    .svc-page.member-care .svc-grid { grid-template-columns: clamp(190px, 23vw, 250px) minmax(0, 1fr); }
+    .member-care .care-reference__guide:only-child { grid-column: 1 / -1; }
+}
+@media (max-width: 740px) {
+    .svc-page.member-care .svc-grid { grid-template-columns: minmax(0, 1fr); }
+    /* 单列时列表在对话上方；给空状态和分页预留同一高度，避免筛选推移对话。 */
+    .member-care .svc-aside { position: relative; }
+    .member-care .svc-tabs a { font-weight: 600; }
+    .member-care .care-inbox-results { height: 252px; display: flex; flex-direction: column; }
+    .member-care .care-inbox-error {
+        position: absolute; inset: auto 5px 3px; z-index: 1;
+        padding: 5px; background: var(--care-editorial-paper);
+    }
+    .member-care .svc-list { max-height: 205px; }
+    .member-care .svc-pager { padding-top: 9px; }
+}
+@media (min-width: 540px) and (max-width: 740px) {
+    .member-care .svc-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 675px) {
+    .care-welcome { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'intro' 'topics' 'photo'; }
+    .care-welcome .care-hero__photo { min-height: clamp(185px, 42vw, 260px); }
+    .care-welcome .care-hero__photo img { object-position: 50% 34%; }
+}
+@media (max-width: 620px) {
+    .member-care .question-book .svc-faq[open] .tlink { display: inline-flex; }
+}
+@media (max-width: 360px) {
+    .care-welcome .care-topics__links { grid-template-columns: minmax(0, 1fr); }
+}

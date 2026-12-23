@@ -10,21 +10,17 @@
         rail.scrollLeft += offset - (rail.clientWidth - current.offsetWidth) / 2;
     };
     const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-    const ease = 'cubic-bezier(.22,.61,.36,1)';
-    catalogue.addEventListener('fl:catalogue', event => {
-        reveal();
-        if (!motion.matches || event.detail?.quiet) return;
-        if (event.detail?.coverChanged) {
-            const picture = catalogue.querySelector('.catalogue-cover__picture img');
-            const copy = catalogue.querySelector('.catalogue-cover__copy');
-            picture?.animate?.([{opacity:.38, transform:'scale(1.045)'},{opacity:1, transform:'none'}], {duration:480,easing:ease});
-            copy?.animate?.([{opacity:.5, transform:'translateY(12px)'},{opacity:1, transform:'none'}], {duration:340,easing:ease});
-        }
-        const grid = catalogue.querySelector('.catgrid');
-        if (!grid || grid.getBoundingClientRect().top >= innerHeight) return;
-        Array.from(grid.querySelectorAll('.card')).slice(0, 8).forEach((card, index) => {
-            card.animate?.([{opacity:.55,transform:'translateY(12px)'},{opacity:1,transform:'none'}], {duration:280,delay:Math.min(index, 4)*26,easing:ease,fill:'backwards'});
-        });
+    // 商品网格边缘由浏览器原生滚动链路接力，脚本只负责页内按钮。
+    catalogue.addEventListener('click', event => {
+        if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = event.target.closest('.catalogue-cover__browse');
+        const target = catalogue.querySelector('#catalogue-results');
+        if (!link || !target) return;
+        event.preventDefault();
+        if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+        target.focus({preventScroll: true});
+        target.scrollIntoView({behavior: motion.matches ? 'smooth' : 'instant', block: 'start'});
     });
+    catalogue.addEventListener('fl:catalogue', reveal);
     reveal();
 })();

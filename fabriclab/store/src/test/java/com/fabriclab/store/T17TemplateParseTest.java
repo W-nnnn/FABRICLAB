@@ -106,8 +106,9 @@ class T17TemplateParseTest {
             assertEquals(4, count(html, "class=\"cr-figure fa-reveal\""), "每道一张实拍：" + locale);
             assertTrue(html.contains("/images/fibres/cotton-02.jpg"), "第一步：布面");
             assertTrue(html.contains("/images/fibres/linen-01.jpg"), "第二步：织纹");
-            assertTrue(html.contains("/images/look/lb-07.jpg"), "第三步：版型");
-            assertTrue(html.contains("/images/look/lb-03.jpg"), "第四步：缝合");
+            assertTrue(html.contains("/images/look/pattern-piece-schematic.svg"), "第三步：专用裁片示意");
+            assertTrue(!html.contains("/images/look/lb-07.jpg"), "裁片章节不再复用型录成衣照片");
+            assertTrue(html.contains("/images/look/craft-sewing-study.webp"), "第四步：缝合专用图");
             assertTrue(html.contains("fa-facts"), "每道三道事实卡");
             assertTrue(html.contains("/category"), "页尾回选购页");
             assertTrue(!html.contains("??"), "不得出现未解析的文案键：" + locale);

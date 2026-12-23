@@ -5,11 +5,12 @@
     <link rel="icon" type="image/png" th:href="@{/images/mark.png}"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="|#{nav.brand} · #{crafts.title}|">FABRICLAB · 工艺说明</title>
-    <link rel="stylesheet" th:href="@{/css/store.css?v=20261216f}"/>
+    <th:block th:replace="~{fragments :: storeStyles}"></th:block>
     <link rel="stylesheet" th:href="@{/css/journal.css?v=20261216a}"/>
+    <link rel="stylesheet" th:href="@{/css/crafts-editorial.css?v=20261223d}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
-<div class="page journal" data-view="crafts">
+<div class="page journal editorial-crafts" data-view="crafts">
     <th:block th:replace="~{fragments :: header('crafts')}"></th:block>
     <progress class="fa-progress" value="0" max="1" aria-hidden="true"></progress>
     <main id="main" tabindex="-1">
@@ -27,7 +28,7 @@
             </div>
         </header>
 
-        <div class="journal-pages" th:with="photos=${ {'/images/fibres/cotton-02.jpg','/images/fibres/linen-01.jpg','/images/look/lb-07.jpg','/images/look/lb-03.jpg'} }">
+        <div class="journal-pages" th:with="photos=${ {'/images/fibres/cotton-02.jpg','/images/fibres/linen-01.jpg','/images/look/pattern-piece-schematic.svg','/images/look/craft-sewing-study.webp'} }">
             <nav class="journal-index" th:aria-label="#{crafts.index}">
                 <span class="eyebrow" th:text="#{crafts.index}">工序索引</span>
                 <a class="fa-index__item" th:each="n : ${#numbers.sequence(1, 4)}" th:href="|#ch${n}|">
@@ -36,7 +37,7 @@
                 </a>
             </nav>
             <section class="fa-chapter stitch-step" tabindex="-1" th:each="n, st : ${#numbers.sequence(1, 4)}" th:id="|ch${n}|" th:attr="aria-labelledby=|title-${n}|"
-                     th:with="k=${'crafts.c' + n}, photo=${photos[st.index]}, caption=${#messages.msg(k + '.imgcap')}">
+                     th:with="k=${'crafts.c' + n}, photo=${photos[st.index]}, caption=${n == 4 ? #messages.msg('crafts.sewing.study') : #messages.msg(k + '.imgcap')}">
                 <div class="fa-chapter__inner">
                     <div class="journal-copy">
                         <header class="journal-heading fa-reveal">
@@ -59,7 +60,7 @@
                     </div>
                     <figure class="cr-figure fa-reveal">
                         <div class="fa-material__frame"><img th:src="@{${photo}}" th:alt="${caption}" loading="lazy"/></div>
-                        <figcaption><span th:text="${caption}"></span><small th:text="${n <= 2 ? 'PEXELS' : 'ARCHIVE'}"></small></figcaption>
+                        <figcaption><span th:text="${caption}"></span><small th:text="${n == 3 ? 'SCHEMATIC · NOT A PHOTO' : (n == 4 ? #messages.msg('crafts.sewing.credit') : (n <= 2 ? 'PEXELS' : 'ARCHIVE'))}"></small></figcaption>
                     </figure>
                 </div>
                 <dl class="fa-facts journal-facts">
@@ -94,6 +95,6 @@
     </main>
     <th:block th:replace="~{fragments :: footer}"></th:block>
 </div>
-<script th:src="@{/js/fabric-story.js?v=20261216a}"></script>
+<script defer th:src="@{/js/fabric-story.js?v=20261223-nav}"></script>
 </body>
 </html>

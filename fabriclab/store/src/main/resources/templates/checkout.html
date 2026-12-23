@@ -5,8 +5,8 @@
     <link rel="icon" type="image/png" th:href="@{/images/mark.png}"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="|#{nav.brand} · #{checkout.title}|">FABRICLAB · 确认订单</title>
-    <link rel="stylesheet" th:href="@{/css/store.css?v=20261216f}"/>
-    <link rel="stylesheet" th:href="@{/css/ledger.css?v=20261216b}"/>
+    <th:block th:replace="~{fragments :: storeStyles}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/ledger.css?v=20261223d}"/>
 </head>
 <body th:classappend="${lang == 'en' ? 'lang-en' : 'lang-cn'}">
 <div class="page" data-view="checkout">
@@ -27,7 +27,7 @@
 
         <div class="ledger-layout checkout-layout">
             <div class="checkout-desk">
-                <section class="ledger-panel checkout-contact" aria-labelledby="checkout-contact-title">
+                <section class="ledger-panel checkout-workspace checkout-contact" aria-labelledby="checkout-contact-title">
                     <div class="ledger-title">
                         <svg class="ledger-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
                         <h2 id="checkout-contact-title" th:text="#{checkout.s1}">01 / 收货信息</h2>
@@ -49,13 +49,14 @@
                         </div>
                         <div class="field" th:classappend="${errorField == 'address'} ? ' error'">
                             <label class="lb" for="receiverAddress" th:text="#{checkout.address}">详细地址</label>
-                            <input id="receiverAddress" autocomplete="street-address" type="text" name="receiverAddress" maxlength="255" required
-                                   th:value="${receiverAddress}" th:placeholder="#{checkout.address.ph}"
-                                   th:attr="aria-invalid=${errorField == 'address'} ? 'true' : 'false',aria-describedby=${errorField == 'address'} ? 'checkoutError' : null"/>
+                            <textarea id="receiverAddress" autocomplete="street-address" name="receiverAddress" maxlength="255" rows="2" required
+                                      th:placeholder="#{checkout.address.ph}"
+                                      th:attr="aria-invalid=${errorField == 'address'} ? 'true' : 'false',aria-describedby=${errorField == 'address'} ? 'checkoutError' : null"
+                                      th:text="${receiverAddress}"></textarea>
                         </div>
                     </form>
                 </section>
-                <section class="ledger-panel checkout-option" aria-labelledby="checkout-shipping-title">
+                <section class="ledger-panel checkout-workspace checkout-option" aria-labelledby="checkout-shipping-title">
                     <div class="ledger-title">
                         <svg class="ledger-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h12v12H9m-4 0H3V5m12 4h3l3 4v4h-2m-4 0h-6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
                         <h2 id="checkout-shipping-title" th:text="#{checkout.s2}">02 / 配送方式</h2>
@@ -70,7 +71,7 @@
                     <p class="ledger-note option-note"><span th:text="#{checkout.ship2}">内环配送（暂不可选）</span> · ¥ 30<br/>
                         <span th:text="#{checkout.ship2.d}">20:00 前下单，次日送达</span></p>
                 </section>
-                <section class="ledger-panel checkout-option" aria-labelledby="checkout-payment-title">
+                <section class="ledger-panel checkout-workspace checkout-option" aria-labelledby="checkout-payment-title">
                     <div class="ledger-title">
                         <svg class="ledger-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg>
                         <h2 id="checkout-payment-title" th:text="#{checkout.s3}">03 / 支付方式</h2>
@@ -88,6 +89,7 @@
             </div>
 
             <aside class="ledger-slip checkout-slip" aria-labelledby="checkout-summary-title">
+                <figure class="checkout-plate" aria-hidden="true"><img th:src="@{/images/look/checkout-wrapping.webp}" alt="" loading="lazy"/></figure>
                 <div class="ledger-slip-head">
                     <div class="ledger-title">
                         <svg class="ledger-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l1 12H4L5 9Zm4 2V6a3 3 0 0 1 6 0v5"/></svg>
