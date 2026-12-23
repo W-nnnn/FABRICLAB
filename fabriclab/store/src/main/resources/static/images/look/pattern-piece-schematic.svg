@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-labelledby="title desc">
+  <title id="title">裁片线稿示意</title>
+  <desc id="desc">以纸样轮廓、缝份线、布纹线和编号标注表现裁剪示意，非实拍。</desc>
+  <rect width="800" height="1000" fill="#eee8dc"/>
+  <path d="M76 88H724M76 912H724" stroke="#c8bca9" stroke-width="2"/>
+  <path d="M164 130 320 84 540 116 650 274 594 838 420 902 196 824 122 410Z" fill="#f8f4ed" stroke="#4b4035" stroke-width="4"/>
+  <path d="M164 130 320 84 540 116 650 274M122 410 196 824 420 902 594 838" fill="none" stroke="#956044" stroke-width="3" stroke-dasharray="11 10"/>
+  <path d="M320 84C326 156 314 246 286 330M540 116C498 184 454 230 402 298M122 410c95-20 183-20 264 0 83 22 174 22 264 0" fill="none" stroke="#4b4035" stroke-width="3"/>
+  <path d="M356 154v598M328 190h56M328 716h56" stroke="#956044" stroke-width="3" stroke-dasharray="7 9"/>
+  <path d="M687 182v190M674 202l13-20 13 20M674 352l13 20 13-20" fill="none" stroke="#956044" stroke-width="3"/>
+  <path d="M681 390h-56M681 390h56" stroke="#956044" stroke-width="3"/>
+  <g fill="#4b4035" font-family="Arial, sans-serif" font-size="23" letter-spacing="2">
+    <text x="92" y="60">PATTERN CUT / 03</text><text x="622" y="168">GRAIN</text>
+    <text x="510" y="930">SEAM ALLOWANCE</text><text x="92" y="948">PAPER PIECE STUDY</text>
+  </g>
+  <g fill="#956044" font-family="Arial, sans-serif" font-size="18"><text x="196" y="308">A · FRONT</text><text x="410" y="284">B · NECK</text><text x="236" y="858">C · HEM</text></g>
+</svg>

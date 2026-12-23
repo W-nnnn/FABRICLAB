@@ -1,0 +1,31 @@
+/* 工艺说明：让每道工序成为独立的工作台，图像沿着时间线推进。 */
+.editorial-crafts .fa-hero { grid-template-columns: minmax(0, 1.22fr) minmax(0, .78fr); min-height: min(82svh, 880px); }
+.editorial-crafts .journal-cover-image { order: 2; min-height: 100%; }
+.editorial-crafts .journal-cover-image img { object-position: 48% 30%; filter: saturate(.66) contrast(1.08); }
+.editorial-crafts .journal-intro { padding-inline: clamp(30px, 5vw, 100px); }
+.editorial-crafts .journal-intro h1 { max-width: 6em; }
+.editorial-crafts .journal-pages { background: #e5ded3; }
+.editorial-crafts .journal-index { background: #f4f0e9; }
+.editorial-crafts .stitch-step:nth-of-type(1) { background: #f0ebe4; }
+.editorial-crafts .stitch-step:nth-of-type(2) { background: #e0e5e1; }
+.editorial-crafts .stitch-step:nth-of-type(3) { background: #e9dfd4; }
+.editorial-crafts .stitch-step:nth-of-type(4) { background: #dfe4e6; }
+.editorial-crafts .stitch-step:nth-of-type(n) { padding-left: clamp(76px, 13vw, 210px); padding-right: clamp(30px, 5vw, 94px); }
+.editorial-crafts .stitch-step:nth-of-type(n) .fa-chapter__inner { grid-template-columns: minmax(0, 1.16fr) minmax(0, .84fr); gap: clamp(36px, 7vw, 130px); }
+.editorial-crafts .stitch-step:nth-of-type(even) .fa-chapter__inner { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); }
+.editorial-crafts .stitch-step:nth-of-type(even) .cr-figure { order: -1; }
+.editorial-crafts .cr-figure .fa-material__frame { aspect-ratio: 4 / 5; }
+.editorial-crafts .stitch-step:nth-of-type(2) .cr-figure .fa-material__frame { aspect-ratio: 16 / 10; }
+.editorial-crafts .stitch-step:nth-of-type(4) .cr-figure .fa-material__frame { aspect-ratio: 1 / 1; }
+.editorial-crafts .journal-heading h2 { font-size: clamp(40px, 4.8vw, 82px); }
+.editorial-crafts .journal-note { max-width: 34em; border-left: 2px solid var(--rust); border-top: 0; padding: 2px 0 2px 20px; }
+.editorial-crafts .journal-facts { margin-top: clamp(30px, 4vw, 66px); padding-block: 20px; }
+.editorial-crafts .journal-edit { background: var(--paper); }
+@media (max-width: 800px) {
+    .editorial-crafts .fa-hero { grid-template-columns: 1fr; min-height: 0; }
+    .editorial-crafts .journal-cover-image { order: -1; min-height: min(88vw, 560px); }
+    .editorial-crafts .stitch-step:nth-of-type(n) { padding-inline: calc(var(--gx) + 20px) var(--gx); }
+    .editorial-crafts .stitch-step:nth-of-type(n) .fa-chapter__inner,
+    .editorial-crafts .stitch-step:nth-of-type(even) .fa-chapter__inner { grid-template-columns: 1fr; }
+    .editorial-crafts .stitch-step:nth-of-type(even) .cr-figure { order: initial; }
+}

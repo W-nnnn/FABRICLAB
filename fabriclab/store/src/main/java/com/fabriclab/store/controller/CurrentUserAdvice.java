@@ -33,7 +33,7 @@ public class CurrentUserAdvice {
 
     @ModelAttribute
     public void populate(Model model, HttpSession session, HttpServletRequest request) {
-        // 头部 EN / 中文 切换按钮据此高亮当前语言，取自会话语言而非请求头
+        // 头部 EN / 中文 切换按钮使用当前解析的界面语言，而非浏览器请求头
         LangLinks.fill(model, request);
         // 头部系列线激活项：由请求路径与 category 参数推导，控制器无需各自传入
         model.addAttribute("navActive", navActive(request));

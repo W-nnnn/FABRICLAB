@@ -601,6 +601,38 @@ class OrderIntegrationTest {
     }
 
     @Test
+    void demoInvoiceReadsPaidOrderSnapshotWithoutWritesAndRejectsAnotherAccount() throws Exception {
+        String orderNo = "FLT-INVOICE-DEMO-01";
+        Long orderId = insertOrder(aliceId, "SHIPPED", orderNo, LocalDateTime.of(2026, 1, 1, 9, 0));
+        jdbcTemplate.update("""
+                INSERT INTO sales_order_item
+                    (order_id, product_id, sku_snapshot, product_name_snapshot, cover_image_snapshot,
+                     unit_price, quantity, line_amount)
+                VALUES (?, ?, ?, '历史亚麻衬衫', 'images/demo.jpg', 199.00, 1, 199.00)
+                """, orderId, productA, SKU_A);
+        String route = "/orders/" + orderId + "/invoice-demo";
+        var before = jdbcTemplate.queryForMap("SELECT * FROM sales_order WHERE id = ?", orderId);
+        var itemsBefore = jdbcTemplate.queryForList("SELECT * FROM sales_order_item WHERE order_id = ?", orderId);
+
+        SignIn alice = signIn("alice");
+        SignIn bob = signIn("bob");
+        MvcResult own = mockMvc.perform(get(route).session(alice.session())).andReturn();
+        assertEquals(200, own.getResponse().getStatus());
+        assertEquals("no-store", own.getResponse().getHeader("Cache-Control"));
+        assertTrue(html(own).contains(orderNo));
+        assertTrue(html(own).contains("历史亚麻衬衫"));
+        assertTrue(html(own).contains("非税务凭证 · 不可报销"));
+        assertFalse(html(own).contains("MOCK-" + orderNo));
+
+        MvcResult other = mockMvc.perform(get(route).session(bob.session())).andReturn();
+        assertEquals(404, other.getResponse().getStatus());
+        assertFalse(html(other).contains(orderNo));
+        assertFalse(html(other).contains("历史亚麻衬衫"));
+        assertEquals(before, jdbcTemplate.queryForMap("SELECT * FROM sales_order WHERE id = ?", orderId));
+        assertEquals(itemsBefore, jdbcTemplate.queryForList("SELECT * FROM sales_order_item WHERE order_id = ?", orderId));
+    }
+
+    @Test
     void cancelRejectsPaidOrderAndOtherUsersOrder() throws Exception {
         Long paidOrderId = insertOrder(aliceId, "PAID", "FLT-AC30-PAID-2", LocalDateTime.of(2026, 1, 1, 9, 0));
         SignIn alice = signIn("alice");

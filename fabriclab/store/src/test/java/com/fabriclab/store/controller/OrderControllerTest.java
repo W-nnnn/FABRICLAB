@@ -16,6 +16,10 @@ import com.fabriclab.store.service.OrderService;
 import com.fabriclab.store.service.OrderService.OrderDetail;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.mock.web.MockHttpSession;
@@ -27,14 +31,19 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.matchesPattern;
+import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
@@ -170,6 +179,121 @@ class OrderControllerTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/orders/7"));
         verify(orderService).cancel(1L, "7");
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = OrderStatus.class, names = {"PAID", "SHIPPED", "COMPLETED"})
+    void paidStatesExposeDemoInvoiceAndRenderOrderSnapshots(OrderStatus state) throws Exception {
+        SalesOrder order = mockPaidOrder(state);
+        when(orderService.detail(1L, "7")).thenReturn(new OrderDetail(order, List.of(item()), state));
+
+        mockMvc.perform(get("/orders/7").session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("href=\"/orders/7/invoice-demo\"")))
+                .andExpect(content().string(containsString("生成电子发票（演示）")));
+
+        mockMvc.perform(get("/orders/7/invoice-demo").session(session).param("amount", "0.01"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(view().name("order-invoice-demo"))
+                .andExpect(content().string(containsString("电子发票演示单")))
+                .andExpect(content().string(containsString("仅供演示 · 非税务凭证 · 不可报销")))
+                .andExpect(content().string(containsString("打印 / 另存为 PDF")))
+                .andExpect(content().string(containsString("onclick=\"window.print()\"")))
+                .andExpect(content().string(containsString("FL20260101000000000001")))
+                .andExpect(content().string(containsString("2026-01-01 10:05")))
+                .andExpect(content().string(containsString("亚麻衬衫")))
+                .andExpect(content().string(containsString("¥ 199.00")))
+                .andExpect(content().string(containsString("¥ 398.00")))
+                .andExpect(content().string(containsString("¥ 456.00")))
+                .andExpect(content().string(not(containsString("¥ 0.01"))))
+                .andExpect(content().string(not(containsString(order.getPaymentNo()))))
+                .andExpect(content().string(not(containsString(order.getReceiverPhone()))));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "PENDING_PAYMENT, 完成模拟支付后才可生成演示单。",
+            "CANCELLED, 订单已取消，无法生成演示单。"
+    })
+    void nonPaidStatesShowDisabledActionAndRejectDirectRequest(OrderStatus state, String reason) throws Exception {
+        SalesOrder order = mockPaidOrder(state);
+        when(orderService.detail(1L, "7")).thenReturn(new OrderDetail(order, List.of(item()), state));
+        assertInvoiceUnavailable(reason);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"method", "number", "time"})
+    void paidOrderWithoutCompleteMockCredentialsIsNotEligible(String missing) throws Exception {
+        SalesOrder order = mockPaidOrder(OrderStatus.PAID);
+        switch (missing) {
+            case "method" -> order.setPaymentMethod("OTHER");
+            case "number" -> order.setPaymentNo(" ");
+            case "time" -> order.setPaidAt(null);
+        }
+        when(orderService.detail(1L, "7")).thenReturn(new OrderDetail(order, List.of(item()), OrderStatus.PAID));
+        assertInvoiceUnavailable("订单缺少有效的模拟支付凭证，无法生成演示单。");
+    }
+
+    @Test
+    void demoInvoiceOfOtherUserIsNotFound() throws Exception {
+        when(orderService.detail(1L, "9"))
+                .thenThrow(new NotFoundException("内容不存在", "内容不存在或已被移除"));
+        mockMvc.perform(get("/orders/9/invoice-demo").session(session))
+                .andExpect(status().isNotFound())
+                .andExpect(content().string(not(containsString("电子发票演示单"))));
+        verify(orderService).detail(1L, "9");
+        verifyNoMoreInteractions(orderService);
+    }
+
+    @Test
+    void guestCannotReadDemoInvoice() throws Exception {
+        mockMvc.perform(get("/orders/7/invoice-demo"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/signon?returnTo=%2Forders%2F7%2Finvoice-demo"));
+        verifyNoInteractions(orderService);
+    }
+
+    @Test
+    void staleSessionCredentialCannotReadDemoInvoice() throws Exception {
+        session.setAttribute(CurrentUserService.KEY_CREDENTIAL_TAG, "old-credential-tag");
+        mockMvc.perform(get("/orders/7/invoice-demo").session(session))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/signon?returnTo=%2Forders%2F7%2Finvoice-demo"));
+        verifyNoInteractions(orderService);
+    }
+
+    @Test
+    void englishDemoInvoiceRetainsTheNonTaxWarning() throws Exception {
+        SalesOrder order = mockPaidOrder(OrderStatus.PAID);
+        when(orderService.detail(1L, "7")).thenReturn(new OrderDetail(order, List.of(item()), OrderStatus.PAID));
+
+        mockMvc.perform(get("/orders/7/invoice-demo").session(session).param("lang", "en"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Electronic invoice demo sheet")))
+                .andExpect(content().string(containsString("Not a tax document · Not valid for reimbursement")));
+    }
+
+    private void assertInvoiceUnavailable(String reason) throws Exception {
+        mockMvc.perform(get("/orders/7").session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("生成电子发票（演示）")))
+                .andExpect(content().string(matchesPattern(
+                        "(?s).*<button[^>]*order-invoice-button[^>]*\\bdisabled\\b[^>]*>.*")))
+                .andExpect(content().string(containsString(reason)))
+                .andExpect(content().string(not(containsString("href=\"/orders/7/invoice-demo\""))));
+        mockMvc.perform(get("/orders/7/invoice-demo").session(session))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/orders/7#order-invoice"))
+                .andExpect(content().string(not(containsString("电子发票演示单"))));
+    }
+
+    private SalesOrder mockPaidOrder(OrderStatus state) {
+        SalesOrder order = order(7L, state.name());
+        order.setPaymentMethod("MOCK");
+        order.setPaymentNo("MOCK-DEMO-PAYMENT-7");
+        order.setPaidAt(order.getCreatedAt().plusMinutes(5));
+        return order;
     }
 
     private SalesOrderItem item() {

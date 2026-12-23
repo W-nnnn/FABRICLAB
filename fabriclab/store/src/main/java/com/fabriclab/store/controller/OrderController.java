@@ -12,6 +12,7 @@ import com.fabriclab.store.service.CurrentUserService;
 import com.fabriclab.store.service.OrderService;
 import com.fabriclab.store.service.OrderService.OrderDetail;
 import com.fabriclab.store.service.OrderService.OrderThumb;
+import com.fabriclab.store.service.PaymentService;
 import com.fabriclab.store.mapper.StoreUserMapper;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
@@ -100,7 +101,36 @@ public class OrderController {
         OrderDetail detail = orderService.detail(current.id(), orderId);
         fillCommon(model);
         model.addAttribute("detail", detail);
+        model.addAttribute("invoiceUnavailableReason", invoiceUnavailableReason(detail));
         return "order";
+    }
+
+    @GetMapping("/orders/{orderId}/invoice-demo")
+    public String demoInvoice(@PathVariable String orderId, HttpSession session, Model model) {
+        CurrentUser current = currentUserService.from(session);
+        if (current == null) {
+            return "redirect:/signon";
+        }
+        OrderDetail detail = orderService.detail(current.id(), orderId);
+        if (invoiceUnavailableReason(detail) != null) {
+            return "redirect:/orders/" + detail.order().getId() + "#order-invoice";
+        }
+        model.addAttribute("detail", detail);
+        return "order-invoice-demo";
+    }
+
+    private static String invoiceUnavailableReason(OrderDetail detail) {
+        return switch (detail.status()) {
+            case PENDING_PAYMENT -> "order.invoice.waiting";
+            case CANCELLED -> "order.invoice.cancelled";
+            case PAID, SHIPPED, COMPLETED -> {
+                SalesOrder order = detail.order();
+                boolean paid = PaymentService.METHOD.equals(order.getPaymentMethod())
+                        && order.getPaymentNo() != null && !order.getPaymentNo().isBlank()
+                        && order.getPaidAt() != null;
+                yield paid ? null : "order.invoice.missing-payment";
+            }
+        };
     }
 
     /** 取消待支付订单：成功回详情；已取消或状态不允许时回详情提示原因。 */

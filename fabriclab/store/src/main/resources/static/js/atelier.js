@@ -174,12 +174,15 @@
       event.stopPropagation();
       other.focus();
     }
-    bag.addEventListener('click', guardEdit, true);
-    bag.addEventListener('beforeinput', guardEdit, true);
-    bag.addEventListener('input', pending);
-    bag.addEventListener('change', pending);
-    bag.addEventListener('click', e => { if (e.target.closest('[data-qty]')) pending(); });
-    $('[data-reset-bag]', bag).addEventListener('click', () => { quantities.forEach(el => { el.value = el.defaultValue; }); pending(); });
+    const liveCart = document.documentElement.classList.contains('cart-js');
+    if (!liveCart) {
+      bag.addEventListener('click', guardEdit, true);
+      bag.addEventListener('beforeinput', guardEdit, true);
+      bag.addEventListener('input', pending);
+      bag.addEventListener('change', pending);
+      bag.addEventListener('click', e => { if (e.target.closest('[data-qty]')) pending(); });
+      $('[data-reset-bag]', bag).addEventListener('click', () => { quantities.forEach(el => { el.value = el.defaultValue; }); pending(); });
+    }
     // 每个更新表单使用自己的版本号，编辑中的其他行不应因一次提交被静默覆盖。
     const removal = $('.confirm-removal');
     let intent;
@@ -203,14 +206,16 @@
       $('[data-dismiss]', removal).addEventListener('click', () => removal.close());
       removal.addEventListener('close', () => { intent = null; });
     }
-    bag.addEventListener('submit', e => {
-      const other = quantities.find(input => input.form !== e.target && input.value !== input.defaultValue);
-      if (!other) return;
-      e.preventDefault();
-      other.focus();
-    }, true);
-    addEventListener('pageshow', pending);
-    pending();
+    if (!liveCart) {
+      bag.addEventListener('submit', e => {
+        const other = quantities.find(input => input.form !== e.target && input.value !== input.defaultValue);
+        if (!other) return;
+        e.preventDefault();
+        other.focus();
+      }, true);
+      addEventListener('pageshow', pending);
+      pending();
+    }
   }
   const faq = $('.faq-search');
   if (faq) {

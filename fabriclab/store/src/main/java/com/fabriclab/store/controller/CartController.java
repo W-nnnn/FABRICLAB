@@ -1,6 +1,7 @@
 package com.fabriclab.store.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.fabriclab.store.config.ContentI18n;
 import com.fabriclab.store.entity.Product;
 import com.fabriclab.store.exception.BusinessException;
 import com.fabriclab.store.mapper.ProductMapper;
@@ -10,14 +11,18 @@ import com.fabriclab.store.service.CartService;
 import com.fabriclab.store.service.CurrentUserService;
 import com.fabriclab.store.service.ProductService;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 购物车页与写操作（FR-C-01、FR-C-02）：本人车从服务端会话身份取得，
@@ -75,22 +80,57 @@ public class CartController {
         }
     }
 
-    /** 绝对修改数量：成功回购物车页；旧版本或非法输入被拒且不覆盖当前车。 */
+    /** 绝对修改数量：普通表单成功回购物车页；异步请求返回最新行与摘要数据。 */
     @PostMapping("/cart/update")
-    public String update(@RequestParam(required = false) String itemId,
+    public Object update(@RequestParam(required = false) String itemId,
                          @RequestParam(required = false) String version,
                          @RequestParam(required = false) String quantity,
-                         HttpSession session, RedirectAttributes redirect) {
+                         @RequestHeader(value = "X-Requested-With", required = false) String requestedWith,
+                         HttpSession session, RedirectAttributes redirect,
+                         @ModelAttribute(binding = false, value = "tr") ContentI18n translator) {
         CurrentUser current = requireCurrent(session);
         if (current == null) {
-            return "redirect:/signon";
+            return isAjax(requestedWith)
+                    ? ResponseEntity.status(401).body(Map.of("ok", false, "code", "SESSION_EXPIRED"))
+                    : "redirect:/signon";
         }
         try {
             cartService.updateQuantity(current.id(), itemId, version, quantity);
+            if (isAjax(requestedWith)) {
+                CartService.CartView view = cartService.view(current.id());
+                long id = Long.parseLong(itemId.trim());
+                CartService.CartLine line = view.lines().stream()
+                        .filter(candidate -> candidate.itemId() == id)
+                        .findFirst().orElse(null);
+                if (line == null || line.unavailable()) {
+                    return ResponseEntity.status(409).body(Map.of("ok", false, "code", "UPDATE_REJECTED"));
+                }
+                return ResponseEntity.ok(cartResponse(view, line));
+            }
         } catch (BusinessException e) {
+            if (isAjax(requestedWith)) {
+                return ResponseEntity.status(409).body(Map.of("ok", false, "code", "UPDATE_REJECTED", "message", translator.t(e.getMessage())));
+            }
             redirect.addFlashAttribute("cartError", e.getMessage());
         }
         return "redirect:/cart";
+    }
+
+    private boolean isAjax(String requestedWith) {
+        return "XMLHttpRequest".equalsIgnoreCase(requestedWith);
+    }
+
+    private Map<String, Object> cartResponse(CartService.CartView view, CartService.CartLine line) {
+        return Map.of(
+                "ok", true,
+                "itemId", line.itemId(),
+                "quantity", line.quantity(),
+                "version", line.version(),
+                "subtotal", line.subtotal().setScale(2).toPlainString(),
+                "totalQuantity", view.totalQuantity(),
+                "payableTotal", view.payableTotal().setScale(2).toPlainString(),
+                "hasInvalid", view.hasInvalid()
+        );
     }
 
     /** 移除条目：失效与有效条目均可移除；旧版本被拒。 */

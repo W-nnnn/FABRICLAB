@@ -1,4 +1,4 @@
-// 章节位置反馈独立于动画；不接管原生锚点或键盘滚动。
+// 页内锚点独立滚动，不触发换页动效。
 (() => {
     const root = document.querySelector('.lookbook');
     if (!root) return;
@@ -6,6 +6,16 @@
     const links = Array.from(root.querySelectorAll('.lookbook-chapters a'));
     const motion = matchMedia('(prefers-reduced-motion: no-preference)');
     const rail = root.querySelector('.lookbook-chapters');
+    root.addEventListener('click', event => {
+        if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = event.target.closest('.lookbook-cta, .lookbook-chapters a');
+        const target = link && document.getElementById(link.hash.slice(1));
+        if (!target) return;
+        event.preventDefault();
+        if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+        target.focus({preventScroll: true});
+        target.scrollIntoView({behavior: motion.matches ? 'smooth' : 'instant', block: 'start'});
+    });
     if (!rail || !chapters.length || !('IntersectionObserver' in window)) return;
     let frame = 0;
     const paint = () => {
@@ -23,13 +33,10 @@
     window.addEventListener('scroll', schedule, {passive:true});
     window.addEventListener('resize', schedule);
     window.addEventListener('hashchange', schedule);
+    window.addEventListener('popstate', schedule);
     const observer = new IntersectionObserver(entries => {
         for (const entry of entries) {
             if (!entry.isIntersecting) continue;
-            if (motion.matches) entry.target.animate?.(
-                [{opacity:.5, transform:'translateY(18px)'}, {opacity:1, transform:'none'}],
-                {duration:470, easing:'cubic-bezier(.22,.61,.36,1)'}
-            );
             observer.unobserve(entry.target);
         }
         schedule();

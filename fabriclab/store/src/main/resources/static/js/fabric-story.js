@@ -12,12 +12,14 @@
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
-        entry.target.classList.add('in');
+        entry.target.animate?.([{opacity: .8, transform: 'translateY(4px)'}, {opacity: 1, transform: 'none'}],
+          {duration: 180, easing: 'ease-out'});
         observer.unobserve(entry.target);
       }
     });
-    document.querySelectorAll('.fa-reveal').forEach(el => observer.observe(el));
-    root.classList.add('fa-anim');
+    document.querySelectorAll('.fa-reveal').forEach(el => {
+      if (el.getBoundingClientRect().top >= innerHeight) observer.observe(el);
+    });
   }
 
   let current = -1;
